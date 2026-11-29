@@ -9,6 +9,7 @@ import {
   filterArticles,
   formatRelativeTime,
   getAdjacentPosterIndex,
+  getAdditionalChannelArticles,
   getBreakingArticle,
   getChannelLayout,
   getLatestNewsStories,
@@ -104,8 +105,8 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
     } else if (channel.id === 'pro-sports') {
       assert.equal(
         layout.compact.length,
-        10,
-        `Expected 10 compact stories for channel ${channel.id}`,
+        5,
+        `Expected 5 compact stories on Front Page for channel ${channel.id}`,
       );
       assert.ok(layout.secondaryLead, 'Expected stacked secondary lead story for Pro Sports');
       const ids = new Set([
@@ -113,7 +114,7 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
         layout.secondaryLead.id,
         ...layout.compact.map((c) => c.id),
       ]);
-      assert.equal(ids.size, 12, `Duplicate article ID found in channel ${channel.id}`);
+      assert.equal(ids.size, 7, `Duplicate article ID found in channel ${channel.id}`);
     } else {
       assert.equal(
         layout.compact.length,
@@ -582,12 +583,21 @@ test('buildArticleShareUrl, extractArticleIdFromUrl, and buildArticleSharePayloa
   assert.equal(payload.url, `https://pgnewsroom.ca/?article=${encodeURIComponent(sample.id)}`);
 });
 
-test('Pro Sports surfaces both Vancouver FC Aug 1 (DSC00246 cover & lead) and Aug 14 Salish Sea Derby dispatches', () => {
+test('All Sports surfaces Vancouver FC Aug 1 (DSC00246 cover & lead) and Aug 14 Salish Sea Derby dispatches outside the front page', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
-  const visibleIds = [proLayout.lead?.id, ...proLayout.compact.map((item) => item.id)];
+  const frontPageIds = [
+    proLayout.lead?.id,
+    proLayout.secondaryLead?.id,
+    ...proLayout.compact.map((item) => item.id),
+  ];
+  const allSportsExtraIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
+    (item) => item.id,
+  );
 
-  assert.ok(visibleIds.includes('pro-vancouver-fc-ottawa'));
-  assert.ok(visibleIds.includes('pro-vancouver-fc-pacific'));
+  assert.equal(frontPageIds.includes('pro-vancouver-fc-ottawa'), false);
+  assert.equal(frontPageIds.includes('pro-vancouver-fc-pacific'), false);
+  assert.ok(allSportsExtraIds.includes('pro-vancouver-fc-ottawa'));
+  assert.ok(allSportsExtraIds.includes('pro-vancouver-fc-pacific'));
 
   const ottawa = ARTICLES.find((a) => a.id === 'pro-vancouver-fc-ottawa');
   assert.ok(ottawa);
@@ -609,18 +619,26 @@ test('Pro Sports surfaces both Vancouver FC Aug 1 (DSC00246 cover & lead) and Au
   );
 });
 
-test('Pro Sports surfaces September 9 Vancouver Canadians Game 2 six-frame walk-off dispatch alongside Game 1', () => {
+test('Pro Sports front page keeps top 5 compact stories while Game 1 sits in All Sports archive', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
-  const visibleIds = [proLayout.lead?.id, ...proLayout.compact.map((item) => item.id)];
+  const allSportsExtraIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
+    (item) => item.id,
+  );
 
   assert.equal(proLayout.lead?.id, 'pro-vancouver-canadians-g2');
   assert.equal(proLayout.lead?.preserveAspectRatio, true);
-  assert.equal(proLayout.compact[0]?.id, 'pro-vfc-callum-irving-retirement');
-  assert.equal(proLayout.compact[1]?.id, 'pro-vfc-inter-toronto-3-3');
-  assert.equal(proLayout.compact[2]?.id, 'pro-vancouver-fc-finale');
+  assert.deepEqual(
+    proLayout.compact.map((item) => item.id),
+    [
+      'pro-vfc-callum-irving-retirement',
+      'pro-vfc-inter-toronto-3-3',
+      'pro-vancouver-fc-finale',
+      'pro-whitecaps-playoff-march',
+      'pro-whitecaps-march-amber-hao',
+    ],
+  );
   assert.equal(proLayout.compact[2]?.preserveAspectRatio, true);
-  assert.ok(visibleIds.includes('pro-vancouver-canadians-g2'));
-  assert.ok(visibleIds.includes('pro-vancouver-canadians-g1'));
+  assert.ok(allSportsExtraIds.includes('pro-vancouver-canadians-g1'));
 
   const g2 = ARTICLES.find((a) => a.id === 'pro-vancouver-canadians-g2');
   assert.ok(g2);
@@ -644,16 +662,35 @@ test('Pro Sports surfaces September 9 Vancouver Canadians Game 2 six-frame walk-
   );
 });
 
-test('Pro Sports surfaces September 6 Vancouver FC 3-2 FC Supra du Québec four-frame comeback dispatch', () => {
+test('All Sports archive places Tri-City, FC Supra, Pacific FC, Ottawa, Game 1, and Vancouver Rise FC first outside the front page', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
-  const visibleIds = [proLayout.lead?.id, ...proLayout.compact.map((item) => item.id)];
+  const frontPageCompactIds = proLayout.compact.map((item) => item.id);
+  const additionalIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
+    (item) => item.id,
+  );
 
-  assert.ok(visibleIds.includes('pro-vancouver-fc-supra'));
-  assert.ok(visibleIds.includes('pro-vancouver-fc-finale'));
-  assert.ok(visibleIds.includes('pro-vancouver-canadians-g2'));
-  assert.ok(visibleIds.includes('pro-vancouver-fc-pacific'));
-  assert.ok(visibleIds.includes('pro-vancouver-fc-ottawa'));
-  assert.ok(visibleIds.includes('pro-vancouver-canadians-g1'));
+  assert.deepEqual(additionalIds, [
+    'pro-vancouver-canadians-tricity',
+    'pro-vancouver-fc-supra',
+    'pro-vancouver-fc-pacific',
+    'pro-vancouver-fc-ottawa',
+    'pro-vancouver-canadians-g1',
+    'hero-stanford-sideline',
+  ]);
+  for (const removedId of ['latest-3', 'pro-lead', 'pro-c3', 'pro-c4']) {
+    assert.equal(
+      ARTICLES.some((a) => a.id === removedId),
+      false,
+      `Deleted archive article ${removedId} must not remain in ARTICLES`,
+    );
+  }
+  for (const movedId of additionalIds) {
+    assert.equal(
+      frontPageCompactIds.includes(movedId),
+      false,
+      `Moved story ${movedId} should not appear in Front Page Pro Sports compact list`,
+    );
+  }
 
   const supra = ARTICLES.find((a) => a.id === 'pro-vancouver-fc-supra');
   assert.ok(supra);
@@ -727,13 +764,15 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
   }
 });
 
-test('Pro Sports surfaces August 13 Vancouver Canadians 14-4 Tri-City Dust Devils four-frame dispatch and links it in Weekly Match Reports', () => {
+test('All Sports surfaces August 13 Vancouver Canadians 14-4 Tri-City Dust Devils four-frame dispatch and links it in Weekly Match Reports', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
-  const visibleIds = [proLayout.lead?.id, ...proLayout.compact.map((item) => item.id)];
+  const additionalIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
+    (item) => item.id,
+  );
 
-  assert.ok(visibleIds.includes('pro-vancouver-canadians-tricity'));
+  assert.equal(additionalIds[0], 'pro-vancouver-canadians-tricity');
   assert.equal(proLayout.lead?.id, 'pro-vancouver-canadians-g2');
-  assert.ok(visibleIds.includes('pro-vancouver-fc-finale'));
+  assert.ok(proLayout.compact.some((item) => item.id === 'pro-vancouver-fc-finale'));
 
   const tricity = ARTICLES.find((a) => a.id === 'pro-vancouver-canadians-tricity');
   assert.ok(tricity);
@@ -789,6 +828,36 @@ test('Pro Sports surfaces Vancouver Whitecaps FC Round One playoff march four-fr
     WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-whitecaps-playoff-march'),
     'Expected Weekly Match Reports ticker to link to pro-whitecaps-playoff-march',
   );
+
+  assert.ok(visibleIds.includes('pro-whitecaps-march-amber-hao'));
+  const amberMarch = ARTICLES.find((a) => a.id === 'pro-whitecaps-march-amber-hao');
+  assert.ok(amberMarch);
+  assert.equal(amberMarch.author, 'Amber Hao');
+  assert.equal(amberMarch.footerByline, 'by Amber Hao');
+  assert.equal(amberMarch.preserveAspectRatio, true);
+  assert.equal(
+    amberMarch.imageUrl,
+    '/assets/aistudio/b99aa1_78a262e40ef042a5bc93389108b43265_mv2_18567cf0.jpeg',
+  );
+  assert.equal(amberMarch.galleryFrames?.length, 5);
+  assert.deepEqual(
+    amberMarch.galleryFrames?.map((f) => f.imageUrl),
+    [
+      '/assets/aistudio/b99aa1_78a262e40ef042a5bc93389108b43265_mv2_18567cf0.jpeg',
+      '/assets/aistudio/b99aa1_6cd4df8b1b0141fdb978ab3500b84411_mv2_c5460add.jpeg',
+      '/assets/aistudio/b99aa1_e44eba793e554f5c946680029590df6f_mv2_ffc54d65.jpeg',
+      '/assets/aistudio/b99aa1_2d1ac64d8f2149719284d10c45f7b6aa_mv2_ff731f0f.jpeg',
+      '/assets/aistudio/b99aa1_9c0e3647fc6d4769aca9fe1f3caab250_mv2_f98c9377.jpeg',
+    ],
+  );
+  assert.deepEqual(
+    amberMarch.galleryFrames?.map((f) => f.orientation),
+    ['landscape', 'landscape', 'landscape', 'portrait', 'landscape'],
+  );
+  assert.ok(
+    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-whitecaps-march-amber-hao'),
+    'Expected Weekly Match Reports ticker to link to pro-whitecaps-march-amber-hao',
+  );
 });
 
 test('Vancouver Rise FC remains front-page Hero AND appears inside Pro Sports while BC Lions vs. Ottawa REDBLACKS sits as the second large lead directly below Vancouver Canadians', () => {
@@ -820,10 +889,12 @@ test('Vancouver Rise FC remains front-page Hero AND appears inside Pro Sports wh
   );
   assert.equal(bcLions.galleryFrames?.[6]?.orientation, 'portrait');
 
-  const visibleCompactIds = proLayout.compact.map((item) => item.id);
+  const additionalIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
+    (item) => item.id,
+  );
   assert.ok(
-    visibleCompactIds.includes('hero-stanford-sideline'),
-    'Vancouver Rise FC front-page hero dispatch must also appear inside Pro Sports',
+    additionalIds.includes('hero-stanford-sideline'),
+    'Vancouver Rise FC front-page hero dispatch must appear inside All Sports archive',
   );
 
   assert.ok(

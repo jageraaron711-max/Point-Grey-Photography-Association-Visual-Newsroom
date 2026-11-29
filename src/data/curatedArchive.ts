@@ -122,6 +122,12 @@ export const WEEKLY_MATCH_REPORTS: WeeklyReportItem[] = [
     articleId: 'pro-whitecaps-playoff-march',
   },
   {
+    id: 'wk-whitecaps-march-amber',
+    tag: 'WHITECAPS · AMBER HAO',
+    summary: 'Megaphones, twin blue-and-white smoke & Granville dusk: 5-frame street-level Whitecaps playoff march essay by Amber Hao',
+    articleId: 'pro-whitecaps-march-amber-hao',
+  },
+  {
     id: 'wk-canadians-g2',
     tag: 'CANADIANS · SEP 9',
     summary: 'Vancouver Canadians walk off Eugene 5–4 in 10 innings at Nat Bailey Stadium to take a 2–0 playoff series lead (6-frame gallery)',
@@ -156,24 +162,6 @@ export const WEEKLY_MATCH_REPORTS: WeeklyReportItem[] = [
     tag: 'VANCOUVER RISE FC',
     summary: 'NSL Playoff Semifinal Leg 1 at Swangard: 4-frame touchline study from Vancouver Rise FC vs. Montréal Roses FC (0–3)',
     articleId: 'hero-stanford-sideline',
-  },
-  {
-    id: 'wk-3',
-    tag: 'COASTAL REGATTA',
-    summary: 'Pacific Cup Rowing Trials: national selection crews cut through glassy dawn fog',
-    articleId: 'pro-c4',
-  },
-  {
-    id: 'wk-4',
-    tag: 'TRACK & FIELD',
-    summary: 'Pacific Invitational twilight 100m finals captured in rain-slicked stadium light',
-    articleId: 'pro-lead',
-  },
-  {
-    id: 'wk-5',
-    tag: 'PRO HOCKEY',
-    summary: 'Glass-level arena dispatch: freezing corner battles at 1/2500s during Friday home stand',
-    articleId: 'latest-3',
   },
 ];
 

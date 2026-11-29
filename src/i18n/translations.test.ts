@@ -258,8 +258,9 @@ test('Beijing Workers Stadium and Vancouver FC 3-3 stoppage-time thriller locali
   assert.equal(pgChurchillSrZh.galleryFrames?.length, 3);
 });
 
-test('all articles except Jerry Wang, Justin Zhang, Bruce Guo, Bela Hartmann, and Lyna Hu are credited to Aaron Peng in English and Chinese', () => {
+test('all articles except Jerry Wang, Amber Hao, Justin Zhang, Bruce Guo, Bela Hartmann, and Lyna Hu are credited to Aaron Peng in English and Chinese', () => {
   const jerryIds = new Set(['pro-whitecaps-playoff-march']);
+  const amberIds = new Set(['pro-whitecaps-march-amber-hao']);
   const bruceIds = new Set(['campus-cs-club-2026-27']);
   const belaIds = new Set(['campus-pg-magee-soccer', 'campus-pg-uhill-volleyball']);
   const lynaIds = new Set([
@@ -285,15 +286,17 @@ test('all articles except Jerry Wang, Justin Zhang, Bruce Guo, Bela Hartmann, an
     const zh = localizeArticle(en, 'zh');
     const expected = jerryIds.has(en.id)
       ? 'Jerry Wang'
-      : bruceIds.has(en.id)
-        ? 'Bruce Guo'
-        : belaIds.has(en.id)
-          ? 'Bela Hartmann'
-          : lynaIds.has(en.id)
-            ? 'Lyna Hu'
-            : justinIds.has(en.id)
-              ? 'Justin Zhang'
-              : 'Aaron Peng';
+      : amberIds.has(en.id)
+        ? 'Amber Hao'
+        : bruceIds.has(en.id)
+          ? 'Bruce Guo'
+          : belaIds.has(en.id)
+            ? 'Bela Hartmann'
+            : lynaIds.has(en.id)
+              ? 'Lyna Hu'
+              : justinIds.has(en.id)
+                ? 'Justin Zhang'
+                : 'Aaron Peng';
 
     if (expected === 'Aaron Peng') aaronCount += 1;
 
@@ -314,7 +317,13 @@ test('all articles except Jerry Wang, Justin Zhang, Bruce Guo, Bela Hartmann, an
 
   assert.equal(
     aaronCount,
-    ARTICLES.length - jerryIds.size - justinIds.size - bruceIds.size - belaIds.size - lynaIds.size,
+    ARTICLES.length -
+      jerryIds.size -
+      amberIds.size -
+      justinIds.size -
+      bruceIds.size -
+      belaIds.size -
+      lynaIds.size,
   );
 });
 

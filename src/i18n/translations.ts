@@ -751,6 +751,10 @@ const WEEKLY_MATCH_REPORTS_ZH: Record<string, { tag: string; summary: string }> 
     tag: '白浪队 · MLS 季后赛',
     summary: 'Southsiders、Rain City Brigade 与 The Sisters 赛前从 Dublin Calling 游行至 BC Place，助威白浪队首轮 2–0 取胜（摄影：Jerry Wang）',
   },
+  'wk-whitecaps-march-amber': {
+    tag: '白浪队 · AMBER HAO',
+    summary: '扩音器、双筒蓝白烟雾与 Granville 暮色：Amber Hao 街头近距纪实白浪队季后赛游行（5 帧图集）',
+  },
   'wk-canadians-g2': {
     tag: '加拿大人队 · 9 月 9 日',
     summary: '温哥华加拿大人队十局 5–4 再见尤金夺下第二战，系列赛 2–0 占得先机（6 帧图集）',
@@ -774,18 +778,6 @@ const WEEKLY_MATCH_REPORTS_ZH: Record<string, { tag: string; summary: string }> 
   'wk-2': {
     tag: '温哥华 RISE FC',
     summary: 'NSL 季后赛半决赛首回合斯旺加德体育场：温哥华 Rise FC 对阵蒙特利尔 Roses FC 四帧边线纪实',
-  },
-  'wk-3': {
-    tag: '海岸赛艇',
-    summary: '太平洋杯赛艇选拔赛：国家选拔队划破清晨海雾',
-  },
-  'wk-4': {
-    tag: '田径赛场',
-    summary: '太平洋邀请赛黄昏百米决赛：雨后跑道上的极速定格',
-  },
-  'wk-5': {
-    tag: '职业冰球',
-    summary: '冰面护板视角直击：周五主场之夜 1/2500 秒定格底角激战',
   },
 };
 

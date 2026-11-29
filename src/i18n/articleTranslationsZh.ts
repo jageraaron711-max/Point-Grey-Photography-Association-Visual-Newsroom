@@ -216,26 +216,6 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     footerByline: '摄影与报道：Aaron Peng',
   },
 
-  'latest-3': {
-    categoryLabel: '职业体育',
-    seriesLabel: '冰球现场',
-    headline: '贴近护板玻璃：以 1/2500 秒快门穿透划痕定格职业冰球瞬间',
-    deck: '校外冰场拍摄小队如何在周五主场比赛中平衡手动白平衡与冰屑飞溅的快门时机。',
-    authorRole: '职业体育特约摄影师',
-    photoCredit: '摄影：Aaron Peng / PG 视觉新闻社',
-    photoCaption: '第二节少打多阶段，球员在南侧底角护板前急停甩起大片冰花。',
-    topics: ['斯坦福橄榄球'],
-    body: [
-      '球馆 LED 灯光在高于 1/1000 秒的快门下会产生肉眼难察的频闪，摄影师必须在热身前完成防频闪校准。透过冰面高度的摄影预留窗口拍摄，每一次急刹都会化作雕塑般凝固的冰晶云雾。',
-    ],
-    videoChapters: {
-      '00:00': '赛前冰面机位与镜头配置',
-      '01:12': '70-200mm 追焦高速反击',
-      '02:24': '选片与高反差黑白调色流程',
-    },
-    footerByline: '摄影与报道：Aaron Peng',
-  },
-
   'school-lead': {
     categoryLabel: 'UBC 雷鸟队',
     seriesLabel: 'Canada West 主场揭幕战',
@@ -893,6 +873,55 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     },
   },
 
+  'pro-whitecaps-march-amber-hao': {
+    categoryLabel: '职业体育',
+    seriesLabel: 'MLS 季后赛 · 街头近距纪实',
+    headline: '扩音器、双筒蓝白烟雾与 Granville 暮色：Amber Hao 镜头下的白浪队季后赛游行',
+    deck: '置身 Vancouver Southsiders 与 Rain City Brigade 游行队列最前排，从 Dublin Calling 一路行至 Homer Street，Amber Hao 以五帧近距离街头纪实定格震耳助威声、蓝白浓烟与 Granville 街头的宁静蓝调时刻。',
+    authorRole: '街头与球迷文化纪实摄影 · PG 视觉新闻社',
+    photoCredit: '摄影：Amber Hao / PG 视觉新闻社',
+    photoCaption: '在 Homer Street 张开双臂：领喊高举蓝白扩音器，在冬日雪花街灯下指挥 Southsiders 与 Rain City Brigade 球迷大军。',
+    topics: ['温哥华白浪队', 'MLS 季后赛'],
+    body: [
+      '置身温哥华白浪队赛前助威游行（March to the Match）的最前排队列中，摄影师 Amber Hao 放弃远距离长焦，选择贴近人群的街头沉浸视角。从 Smithe 与 Granville 交口处绿光闪烁的 Dublin Calling 门前出发，她的镜头直面横幅前呐喊助威的每一张面孔——张口高唱的神情、紧系颈间的围巾与指向前方的手势，将出发瞬间的张力凝固在画面中。',
+      '当浩荡队伍沿着市中心亮起冬日雪花街灯的街区转入 Homer Street，整场游行化作一场气势磅礴的街头交响。站在领喊身后的低角度视角里，一只蓝白扩音器高高举过 Southsiders 巨幅横幅，远处 Rain City Brigade 的“No Pity in Rain City”乌鸦双杆旗与加拿大国旗在夜雾中翻涌向前。',
+      '片刻之后，高举过顶的双筒烟雾罐在 Rain City Brigade 黑色横幅前喷涌出漫天蓝白浓烟；而在前排横幅沿线，身穿 TELUS 白浪球衣、颈挂“Our Club & City, Since 1974”围巾的球迷紧握 Southsiders 旗布，右侧翻腾的橙红烟雾将夜色映照得炽热滚烫。',
+      '这组五帧专题以 Granville 与 Smithe 街口 The Pearl 霓虹招牌下的一帧静谧蓝调街景收尾：暮色车流旁，一位裹着黑色羽绒服的街头身影抱着小狗静坐翻书——在赛日喧嚣几步之外，温柔而真实地锚定了温哥华市中心的城市呼吸。',
+    ],
+    pullQuote: {
+      text: '贴近最前排横幅时，游行不再是遥远的人群——而是一片汇聚的声浪、翻涌的蓝白烟雾，以及四周真实呼吸着的市中心街头。',
+      attribution: 'Amber Hao · 白浪队赛前助威游行',
+    },
+    footerByline: '摄影与报道：Amber Hao',
+    galleryFrames: {
+      'wc-amber-capo-homer': {
+        caption: '指挥 Homer Street：领喊背对镜头高举蓝白扩音器、张开双臂，迎向 Southsiders 横幅、“No Pity in Rain City”双杆旗与沸腾的暮色人群。',
+        exif: 'Homer Street · 温哥华市中心 · 白浪队季后赛游行',
+        photographer: 'Amber Hao',
+      },
+      'wc-amber-dublin-chant': {
+        caption: 'Dublin Calling 门前的呐喊：前排白浪队球迷在绿色霓虹招牌下指向 Smithe Street 放声高唱，正式拉响游行号角。',
+        exif: 'Dublin Calling · Smithe 与 Granville 街口 · 赛前集结',
+        photographer: 'Amber Hao',
+      },
+      'wc-amber-southsiders-front': {
+        caption: '紧握前排横幅：身穿 TELUS 球衣、佩戴“Our Club & City, Since 1974”围巾的球迷紧抓 Vancouver Southsiders 横幅，右侧橙色烟雾翻腾而起。',
+        exif: '温哥华市中心 · Vancouver Southsiders 前排横幅',
+        photographer: 'Amber Hao',
+      },
+      'wc-amber-twin-smoke': {
+        caption: '蓝白烟浪：身着天蓝色白浪外套的球迷在 Rain City Brigade“Our City / Our Club / Our ’Caps”横幅前高举双筒烟雾罐，蓝白浓烟直冲夜空。',
+        exif: '温哥华市中心 · Rain City Brigade · 双筒蓝白烟雾',
+        photographer: 'Amber Hao',
+      },
+      'wc-amber-granville-dusk': {
+        caption: 'Granville 与 Smithe 的静谧蓝调时刻：在 The Pearl 霓虹招牌与暮色车流之间，一位裹着羽绒服的身影怀抱小狗静坐读书，与几步之外的赛日热浪形成温柔对照。',
+        exif: 'Granville 与 Smithe 街口 · 温哥华市中心 · 蓝调街头纪实',
+        photographer: 'Amber Hao',
+      },
+    },
+  },
+
   'pro-vancouver-canadians-tricity': {
     categoryLabel: '职业体育',
     seriesLabel: 'NWL · 8 月 13 日夜赛',
@@ -1082,62 +1111,6 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
         exif: 'Nat Bailey 球场 · NWL 总决赛第一场 · 赛后欢庆',
       },
     },
-    footerByline: '摄影与报道：Aaron Peng',
-  },
-
-  'pro-lead': {
-    categoryLabel: '职业体育',
-    seriesLabel: '太平洋田径巡回赛',
-    headline: '雨中起跑：直击太平洋田径邀请赛黄昏百米决赛爆发瞬间',
-    deck: '紧贴湿润跑道与高空泛光灯之间，我们的校外记者记录下精英百米决赛毫秒间的爆发几何。',
-    authorRole: '田径与动态摄影师',
-    photoCredit: '摄影：Aaron Peng / PG 视觉新闻社',
-    photoCaption: '夜灯之下，四条赛道的短跑选手同时蹬离起跑器，踏碎雨后殷红跑道上的水雾。',
-    topics: ['田径', '斯坦福橄榄球'],
-    body: [
-      '匍匐在起跑器前方十米湿润的草坪边缘，体育摄影师在发令员喊出“预备”到碳板钉鞋撕裂湿润塑胶跑道之间，只有一次完整的呼吸时间。',
-      '不同于灯光平淡均匀的室内赛场，海岸黄昏邀请赛以深邃钴蓝夜空衬托炽烈 LED 灯塔，让每一次呼出的白气与飞溅水雾都镶上锐利的轮廓光。',
-      '秉持对画面质感与节奏的极致追求，校外拍摄小组将 120 帧高速动态片段与利落的静态连拍结合，同时呈现起跑前的沉静与第一步加速的爆发力。',
-    ],
-    pullQuote: {
-      text: '在百米赛道上，整场比赛的故事早已写在冲出起跑器后的前十步里。',
-      attribution: 'Aaron Peng · 职业与高校体育组',
-    },
-    videoChapters: {
-      '00:00': '场馆薄雾中的热身赛道聚焦',
-      '01:35': '百米决赛多机位拆解',
-      '03:02': '跑道旁快门与调色笔记',
-    },
-    footerByline: '摄影与报道：Aaron Peng',
-  },
-
-  'pro-c3': {
-    categoryLabel: '职业体育',
-    seriesLabel: '印刷专集',
-    headline: '独立体育摄影志如何让“慢速编辑叙事”重回视野',
-    deck: '跳出 1 秒划过的社交媒体信息流，回归精心编排的黑白纸质跨页。',
-    authorRole: '平面与海报设计师',
-    photoCredit: '摄影：Aaron Peng / PG 视觉新闻社',
-    photoCaption: '冬季校外体育摄影专集的双页并置校样。',
-    topics: ['独立摄影志'],
-    body: [
-      '将二十张照片按纸面顺序编排，迫使摄影师把大场景建筑环境照与贴近运动员情绪的肖像彼此呼应，而不仅仅是零散堆砌高光瞬间。',
-    ],
-    footerByline: '摄影与报道：Aaron Peng',
-  },
-
-  'pro-c4': {
-    categoryLabel: '职业体育',
-    seriesLabel: '海岸赛艇',
-    headline: '太平洋杯赛艇选拔赛：长焦镜头下划破晨雾的国家队赛艇',
-    deck: '追拍初冬清晨如镜海面上劈波斩浪的奥运备战赛艇队伍。',
-    authorRole: '纪实体育摄影师',
-    photoCredit: '摄影：Aaron Peng / PG 视觉新闻社',
-    photoCaption: '清晨 6:30，国家选拔队赛艇平稳滑过低垂海雾。',
-    topics: ['校队赛艇'],
-    body: [
-      '将成年国家队与我校赛艇队并排观察，能直观体会细微的入水桨角控制如何在无风静水上化作毫不费力的极速。',
-    ],
     footerByline: '摄影与报道：Aaron Peng',
   },
 

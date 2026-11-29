@@ -21,6 +21,7 @@ import {
   extractArticleIdFromUrl,
   filterArticles,
   getAdjacentPosterIndex,
+  getAdditionalChannelArticles,
   getBreakingArticle,
   getChannelLayout,
   getLatestNewsStories,
@@ -612,15 +613,10 @@ function NewsroomApp() {
 
             {(() => {
               if (!activeStandaloneChannelId) return null;
-              const shownIds = new Set(
-                [
-                  standaloneLayout.lead.id,
-                  standaloneLayout.secondaryLead?.id,
-                  ...standaloneLayout.compact.map((s) => s.id),
-                ].filter((id): id is string => Boolean(id)),
-              );
-              const additional = localizedArticles.filter(
-                (a) => a.channel === activeStandaloneChannelId && !shownIds.has(a.id),
+              const additional = getAdditionalChannelArticles(
+                localizedArticles,
+                activeStandaloneChannelId,
+                standaloneLayout,
               );
               if (additional.length === 0) return null;
 

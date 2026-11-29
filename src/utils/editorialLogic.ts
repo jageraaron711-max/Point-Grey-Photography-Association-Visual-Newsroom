@@ -102,31 +102,26 @@ export function getChannelLayout(articles: Article[], channelId: ChannelId): Cha
 
   const maxCompact =
     channelId === 'pro-sports'
-      ? 10
+      ? 5
       : channelId === 'cityscapes' ||
           channelId === 'campus-sports' ||
           channelId === 'campus-events'
         ? 8
         : 4;
 
-  // Ensure any channel story featured as the Front Page Hero also appears inside its channel feed
-  let compactCandidates: Article[];
-  if (heroForChannel.length > 0) {
-    const slotsForRegular = Math.max(0, maxCompact - heroForChannel.length);
-    compactCandidates = [...explicitCompact.slice(0, slotsForRegular), ...heroForChannel];
-  } else {
-    compactCandidates = explicitCompact;
-  }
+  const compactCandidates = explicitCompact;
 
   const fallbackCandidates =
     compactCandidates.length >= maxCompact
       ? compactCandidates
       : [
           ...compactCandidates,
+          ...heroForChannel,
           ...channelArticles.filter(
             (item) =>
               !excludedLeadIds.has(item.id) &&
-              !compactCandidates.some((existing) => existing.id === item.id),
+              !compactCandidates.some((existing) => existing.id === item.id) &&
+              !heroForChannel.some((existing) => existing.id === item.id),
           ),
         ];
 
@@ -135,6 +130,42 @@ export function getChannelLayout(articles: Article[], channelId: ChannelId): Cha
     secondaryLead,
     compact: fallbackCandidates.slice(0, maxCompact),
   };
+}
+
+/**
+ * Returns remaining channel articles not already shown in the primary layout block,
+ * prioritizing photo-essay compact overflow and front-page hero dispatches ahead of older archive entries.
+ */
+export function getAdditionalChannelArticles(
+  articles: Article[],
+  channelId: ChannelId,
+  layout: ChannelBlockLayout,
+): Article[] {
+  const shownIds = new Set(
+    [
+      layout.lead?.id,
+      layout.secondaryLead?.id,
+      ...layout.compact.map((item) => item.id),
+    ].filter((id): id is string => Boolean(id)),
+  );
+
+  const remaining = articles.filter(
+    (article) => article.channel === channelId && !shownIds.has(article.id),
+  );
+
+  const featuredCompactOverflow = remaining.filter(
+    (article) =>
+      article.placement === 'channel-compact' &&
+      Boolean(article.galleryFrames && article.galleryFrames.length > 0),
+  );
+  const heroOverflow = remaining.filter((article) => article.placement === 'hero');
+  const prioritizedIds = new Set([
+    ...featuredCompactOverflow.map((article) => article.id),
+    ...heroOverflow.map((article) => article.id),
+  ]);
+  const otherArchive = remaining.filter((article) => !prioritizedIds.has(article.id));
+
+  return [...featuredCompactOverflow, ...heroOverflow, ...otherArchive];
 }
 
 export const LATEST_NEWS_FEATURED_IDS = [

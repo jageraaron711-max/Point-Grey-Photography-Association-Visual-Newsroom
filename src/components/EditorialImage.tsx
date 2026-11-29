@@ -43,6 +43,7 @@ export function EditorialImage({
           src={src}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
           className={imgClassName}
