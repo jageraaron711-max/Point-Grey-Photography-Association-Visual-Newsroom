@@ -1,0 +1,236 @@
+import { useEffect } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import type { PosterEdition } from '../types/editorial';
+import { useLocale } from '../i18n/LocaleContext';
+import { localizePosterMeta } from '../i18n/translations';
+
+interface PosterLightboxModalProps {
+  poster: PosterEdition | null;
+  currentIndex: number;
+  totalCount: number;
+  onNavigate: (direction: 'prev' | 'next') => void;
+  onClose: () => void;
+}
+
+export function PosterLightboxModal({
+  poster,
+  currentIndex,
+  totalCount,
+  onNavigate,
+  onClose,
+}: PosterLightboxModalProps) {
+  const { locale, t } = useLocale();
+  const archiveMeta = localizePosterMeta(locale);
+
+  useEffect(() => {
+    if (!poster) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      } else if (event.key === 'ArrowLeft') {
+        onNavigate('prev');
+      } else if (event.key === 'ArrowRight') {
+        onNavigate('next');
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [poster, onClose, onNavigate]);
+
+  if (!poster) return null;
+
+  const plateCounter = `${String(currentIndex + 1).padStart(2, '0')} / ${String(totalCount).padStart(2, '0')}`;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-0 sm:p-5 lg:p-8"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="poster-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-full w-full max-w-[1140px] flex-col overflow-hidden border border-[var(--accent-rule)] bg-[var(--bg-elevated)] sm:h-auto sm:max-h-[92vh]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {/* Zero-Bleed Modal Header */}
+        <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-5 py-3.5 sm:px-7">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
+            <span className="text-[var(--accent-blue)]">{archiveMeta.codeName}</span>
+            <span className="text-[var(--border-strong)]" aria-hidden="true">
+              /
+            </span>
+            <span className="font-mono text-[var(--text-primary)]">{poster.editionCode}</span>
+            <span className="hidden font-mono text-[var(--text-muted)] sm:inline">
+              · {plateCounter}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {totalCount > 1 && (
+              <div className="flex items-center border border-[var(--border-hairline)]">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('prev')}
+                  aria-label={t.prevPosterAria}
+                  className="inline-flex h-8 w-8 items-center justify-center border-r border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('next')}
+                  aria-label={t.nextPosterAria}
+                  className="inline-flex h-8 w-8 items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t.closePosterAria}
+              className="inline-flex h-8 w-8 items-center justify-center border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Two-Column Inspector */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Left Full-Scale Poster Plate */}
+            <div className="flex items-start justify-center border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-6 sm:p-8 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-9">
+              <figure className="w-full max-w-[420px] lg:sticky lg:top-8">
+                <div
+                  className={`w-full overflow-hidden border border-[var(--border-strong)] bg-white ${
+                    poster.preserveFullPlate ? 'aspect-[4/5]' : 'aspect-[3/4]'
+                  }`}
+                >
+                  <img
+                    src={poster.imageUrl}
+                    alt={poster.imageAlt}
+                    className={`h-full w-full ${
+                      poster.preserveFullPlate ? 'object-contain' : 'object-cover'
+                    }`}
+                  />
+                </div>
+                <figcaption className="mt-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                  <span>{poster.editionCode} · {t.archivalProofSuffix}</span>
+                  <span>{poster.dimensions}</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            {/* Right Background Story & Technical Colophon */}
+            <div className="p-6 sm:p-8 lg:col-span-6 lg:p-10">
+              <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-[var(--accent-blue)]">
+                <span>{poster.category}</span>
+                <span className="text-[var(--border-strong)]" aria-hidden="true">
+                  /
+                </span>
+                <span className="font-mono text-[var(--text-muted)]">{poster.year}</span>
+              </div>
+
+              <h2
+                id="poster-modal-title"
+                className="mt-2 font-serif text-[1.75rem] font-bold leading-[1.14] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[2.1rem]"
+              >
+                {poster.title}
+              </h2>
+
+              <p className="mt-3 text-[15px] leading-[1.58] text-[var(--text-secondary)]">
+                {poster.subtitle}
+              </p>
+
+              {/* Background Story */}
+              <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.13em] text-[var(--accent-blue)]">
+                  {t.backgroundStoryHeading}
+                </h3>
+                <div className="mt-3 space-y-3.5 text-[14.5px] leading-[1.72] text-[var(--text-secondary)]">
+                  {poster.backgroundStory.map((paragraph, idx) => (
+                    <p key={idx}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+
+              {/* Design & Grid Rationale */}
+              <div className="mt-6 border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+                <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.13em] text-[var(--accent-blue)]">
+                  {t.designPrintNotesHeading}
+                </h3>
+                <p className="mt-1.5 text-[13px] leading-[1.6] text-[var(--text-secondary)]">
+                  {poster.designNotes}
+                </p>
+              </div>
+
+              {/* Clean Archival Spec Sheet */}
+              <dl className="mt-6 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-[12.5px]">
+                {poster.designer && (
+                  <div className="grid grid-cols-3 gap-3 py-2.5">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                      {t.posterDesignLabel}
+                    </dt>
+                    <dd className="col-span-2 font-medium text-[var(--text-primary)]">
+                      {poster.designer}
+                    </dd>
+                  </div>
+                )}
+                {poster.photographer && (
+                  <div className="grid grid-cols-3 gap-3 py-2.5">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                      {t.photographyByLabel}
+                    </dt>
+                    <dd className="col-span-2 font-medium text-[var(--text-primary)]">
+                      {poster.photographer}
+                    </dd>
+                  </div>
+                )}
+                <div className="grid grid-cols-3 gap-3 py-2.5">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                    {t.locationLabel}
+                  </dt>
+                  <dd className="col-span-2 text-[var(--text-primary)]">{poster.location}</dd>
+                </div>
+                <div className="grid grid-cols-3 gap-3 py-2.5">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                    {t.cameraOpticsLabel}
+                  </dt>
+                  <dd className="col-span-2 font-mono text-[11.5px] text-[var(--text-primary)]">
+                    {poster.cameraSpec}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-3 gap-3 py-2.5">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                    {t.printSpecLabel}
+                  </dt>
+                  <dd className="col-span-2 text-[var(--text-primary)]">
+                    {poster.dimensions} · {poster.paperStock}
+                  </dd>
+                </div>
+                <div className="grid grid-cols-3 gap-3 py-2.5">
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                    {t.editionLabel}
+                  </dt>
+                  <dd className="col-span-2 text-[var(--text-primary)]">{poster.editionRun}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

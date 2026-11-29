@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --font-masthead: "Bodoni Moda", "Playfair Display", Georgia, "Noto Serif SC", "Songti SC", serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", "Noto Serif SC", "Songti SC", "STSong", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f5f8fc;
+  --bg-hover: #edf3fa;
+  --text-primary: #0b1220;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-hairline: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent-blue: #0f4c97;
+  --accent-blue-hover: #0a356b;
+  --accent-button-bg: #0f4c97;
+  --accent-button-hover: #0a356b;
+  --accent-button-text: #ffffff;
+  --accent-rule: #0f4c97;
+}
+
+html.dark {
+  color-scheme: dark;
+  --bg-canvas: #0a0f1a;
+  --bg-elevated: #111827;
+  --bg-subtle: #141e30;
+  --bg-hover: #1c2940;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-hairline: #1e2d45;
+  --border-strong: #334866;
+  --accent-blue: #60a5fa;
+  --accent-blue-hover: #93c5fd;
+  --accent-button-bg: #2563eb;
+  --accent-button-hover: #3b82f6;
+  --accent-button-text: #ffffff;
+  --accent-rule: #3b82f6;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-masthead {
+  font-family: var(--font-masthead);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes pg-weekly-ticker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* High-refresh-rate GPU-composited ticker (native 60Hz/120Hz+ VSync, zero subpixel glyph snapping) */
+.pg-ticker-viewport {
+  contain: layout paint style;
+  transform: translateZ(0);
+}
+
+.pg-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: pg-weekly-ticker 210s linear infinite;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  perspective: 1000px;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.pg-ticker-viewport:hover .pg-ticker-track,
+.pg-ticker-viewport:focus-within .pg-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
