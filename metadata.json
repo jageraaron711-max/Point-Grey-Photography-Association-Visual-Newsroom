@@ -1,10 +1,7 @@
 {
   "name": "Remix Meridian — Visual Journalism \u0026 Metropolitan Dispatch",
   "description": "An editorial digital news and visual journalism platform blending minimalist documentary photography aesthetics with structured metropolitan broadsheet reporting.",
-  "requestFramePermissions": [
-    "microphone",
-    "geolocation"
-  ],
+  "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]

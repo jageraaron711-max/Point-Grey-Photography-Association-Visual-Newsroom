@@ -569,6 +569,48 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     footerByline: '摄影与报道：Lyna Hu',
   },
 
+  'campus-pg-field-hockey-bela': {
+    categoryLabel: '校园生活',
+    seriesLabel: '校园体育 · 女子曲棍球',
+    headline: '队长控球推进与门将头盔凝视：Point Grey 女子曲棍球四帧视觉特写（摄影：Bela Hartmann）',
+    deck: '从阳光草坪上持 Mazon 球杆稳健带球、黄色 CAPTAIN 队长护腿带特写，到高调黑白门将面罩眼神与头盔双重曝光创意构图——Bela Hartmann 镜头下的 Point Grey 女子曲棍球四帧纪实。',
+    authorRole: '校园体育摄影 · PG 视觉新闻社',
+    photoCredit: '摄影：Bela Hartmann / PG 视觉新闻社 · Point Grey 中学草坪球场',
+    photoCaption: '主场草坪从容推进：Point Grey 女子曲棍球队长身着白衣与黄色队长袖标式护带，在秋日阳光下持 Mazon 球杆带球突破。',
+    topics: ['PG 灰狗校队', '女子曲棍球'],
+    body: [
+      '由 Bela Hartmann 在 Point Grey 中学草坪边线拍摄，这组四帧女子曲棍球视觉专题将疾驰的赛场动态与富有张力的高调肖像语言并置呈现。',
+      '首帧定格白衣队长紧盯脚下白球、持 Mazon 球杆迎着绿衣对手稳健推进；随后镜头压低至草皮齐平，特写黑白条纹球袜上的黄色 CAPTAIN 队长标识；第三帧以极简高调黑白剥离背景，只留门将透过金属面罩格栅投射出的沉静目光；收官则以通透的双重曝光将走上阳光球场的 22 号队员融入 Mazon 门将头盔轮廓之中。',
+    ],
+    pullQuote: {
+      text: '草坪推进的速度、队长标识的微距细节、门将面罩后的冷峻凝视与双重曝光实验——四帧影像勾勒出女子曲棍球的四重质感。',
+      attribution: 'Bela Hartmann · Point Grey 中学草坪球场',
+    },
+    galleryFrames: {
+      'pg-fh-bela-turf-drive': {
+        caption: '核心领衔：身着白色战袍并佩戴黄色队长标识带的 Point Grey 队长在阳光草坪上稳健控球，迎面突破绿衣防守队员。',
+        exif: 'Point Grey 中学草坪球场 · 女子曲棍球 · 赛场控球',
+        photographer: 'Bela Hartmann',
+      },
+      'pg-fh-bela-captain-band': {
+        caption: '领袖印记：贴地微距镜头将系在黑白条纹球袜外的黄色 CAPTAIN 标识从柔焦绿茵背景中清晰凸显。',
+        exif: 'Point Grey 中学草坪球场 · 女子曲棍球 · 细节特写',
+        photographer: 'Bela Hartmann',
+      },
+      'pg-fh-bela-cage-gaze': {
+        caption: '铁网凝视：高调黑白侧脸特写，定格 Point Grey 门将透过头盔金属护网紧锁赛场的专注眼神。',
+        exif: 'Point Grey 中学草坪球场 · 女子曲棍球 · 黑白肖像',
+        photographer: 'Bela Hartmann',
+      },
+      'pg-fh-bela-double-exposure': {
+        caption: '双重曝光构图：迈步走向阳光草坪的 Point Grey 22 号身影，与半透明的 Mazon 门将头盔巧妙叠合。',
+        exif: 'Point Grey 中学草坪球场 · 女子曲棍球 · 双重曝光',
+        photographer: 'Bela Hartmann',
+      },
+    },
+    footerByline: '摄影与报道：Bela Hartmann',
+  },
+
   'campus-pg-pw-soccer': {
     categoryLabel: '校园生活',
     seriesLabel: '校园体育 · 男子足球',
@@ -799,7 +841,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     headline: '兰里夜灯之下：温哥华 FC 2–1 力克哈利法克斯，以季后赛冲刺胜利收官主场',
     deck: 'Thierno Bah 首开纪录，Matteo Campagna 第 76 分钟头球制胜，温哥华 FC 在兰里 Willoughby Community Park 奉上荡气回肠的常规赛主场收官之夜。',
     authorRole: '职业体育摄影师 · PG 摄影社',
-    photoCredit: '摄影：Aaron Peng / PG 视觉新闻社',
+    photoCredit: '摄影：Tiger Zhao / PG 视觉新闻社',
     photoCaption: '身着纯白球衣的温哥华 FC 与中场 Emrick Fotsing（17 号）在兰里主场收官战中向哈利法克斯流浪者队腹地推进。',
     topics: ['温哥华 FC', '加拿大超级联赛'],
     body: [
@@ -810,21 +852,24 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     ],
     pullQuote: {
       text: '当大屏幕在漆黑的兰里夜空亮起 GOAL，五件白色球衣冲到镜头前撞作一团，整整一个赛季的情绪都在那一帧被彻底压缩。',
-      attribution: 'Aaron Peng · PG 视觉新闻社',
+      attribution: 'Tiger Zhao · PG 视觉新闻社',
     },
-    footerByline: '摄影与报道：Aaron Peng',
+    footerByline: '摄影与报道：Tiger Zhao',
     galleryFrames: {
       'vfc-finale-action': {
         caption: '兰里中场提速：温哥华 FC 与 Emrick Fotsing（17 号）在主场收官战中突入哈利法克斯防线空档。',
         exif: 'Willoughby Community Park · 温哥华 FC 2–1 哈利法克斯 · 比赛实况',
+        photographer: 'Tiger Zhao',
       },
       'vfc-finale-goal': {
         caption: '温哥华 FC 球员在点亮“GOAL!”字样的巨型屏幕下紧紧相拥，庆祝 2–1 再度领先。',
         exif: 'Willoughby Community Park · 温哥华 FC 2–1 哈利法克斯 · 进球庆祝',
+        photographer: 'Tiger Zhao',
       },
       'vfc-finale-panning': {
         caption: '慢门边线追拍将兰里草坪化作纯粹的动感流线，温哥华 FC 球员甩开两名哈利法克斯防守队员加速突破。',
         exif: 'Willoughby Community Park · 温哥华 FC 2–1 哈利法克斯 · 动态追拍',
+        photographer: 'Tiger Zhao',
       },
     },
   },

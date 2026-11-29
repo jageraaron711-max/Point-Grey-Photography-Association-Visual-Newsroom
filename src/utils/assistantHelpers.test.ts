@@ -5,17 +5,15 @@ import {
   normalizeChatTurns,
 } from './assistantHelpers';
 
-test('extractGroundingSources extracts deduplicated web and maps sources with review snippets', () => {
+test('extractGroundingSources extracts deduplicated web sources and ignores non-web chunks', () => {
   const rawChunks = [
     { web: { uri: 'https://example.com/game', title: 'Vancouver Sports Recap' } },
     { web: { uri: 'https://example.com/game', title: 'Duplicate URL' } },
+    { web: { uri: 'https://example.com/standings', title: 'BC High School Standings' } },
     {
       maps: {
         uri: 'https://maps.google.com/?cid=12345',
         title: 'Stanley Park Seawall',
-        placeAnswerSources: {
-          reviewSnippets: [{ content: 'Crisp skyline reflections after rainfall.' }],
-        },
       },
     },
   ];
@@ -28,10 +26,9 @@ test('extractGroundingSources extracts deduplicated web and maps sources with re
     uri: 'https://example.com/game',
   });
   assert.deepEqual(sources[1], {
-    kind: 'maps',
-    title: 'Stanley Park Seawall',
-    uri: 'https://maps.google.com/?cid=12345',
-    reviewSnippets: ['Crisp skyline reflections after rainfall.'],
+    kind: 'web',
+    title: 'BC High School Standings',
+    uri: 'https://example.com/standings',
   });
 });
 

@@ -26,6 +26,12 @@ export const WEEKLY_MATCH_REPORTS: WeeklyReportItem[] = [
     articleId: 'campus-pg-vantech-field-hockey',
   },
   {
+    id: 'wk-pg-field-hockey-bela',
+    tag: 'CAMPUS SPORTS · FIELD HOCKEY',
+    summary: 'Captain’s stride, steel-cage focus & helmet double exposure: Point Grey Girls Field Hockey — 4-frame gallery by Bela Hartmann',
+    articleId: 'campus-pg-field-hockey-bela',
+  },
+  {
     id: 'wk-pg-stuco-pumpkin-pie',
     tag: 'CAMPUS EVENTS · OCT 26',
     summary: 'Point Grey StuCo Halloween Week Pumpkin Pie Eating Contest fills the auditorium stage — 4-frame gallery by Lyna Hu',
@@ -112,7 +118,7 @@ export const WEEKLY_MATCH_REPORTS: WeeklyReportItem[] = [
   {
     id: 'wk-vfc',
     tag: 'VANCOUVER FC',
-    summary: 'Vancouver FC close home regular season with 2–1 win over Halifax Wanderers under Langley floodlights',
+    summary: 'Vancouver FC close home regular season with 2–1 win over Halifax Wanderers under Langley floodlights (Photo by Tiger Zhao)',
     articleId: 'pro-vancouver-fc-finale',
   },
   {
@@ -335,5 +341,29 @@ export const POSTER_EDITIONS: PosterEdition[] = [
     ],
     designNotes:
       'Two-tone charcoal-navy and warm cream palette with sepia-neutral photographic toning and interlocking typographic blocks.',
+  },
+  {
+    id: 'sf-pgfh-06-double-exposure',
+    editionCode: 'SF-06',
+    title: 'BEYOND THE CAGE — #22 Double Exposure',
+    subtitle: 'High-key double-exposure art print blending Point Grey #22 striding onto sunlit turf into the translucent silhouette of a Mazon goalkeeper helmet.',
+    category: 'PG Girls Field Hockey · Poster',
+    imageUrl: '/assets/aistudio/_____20261128211544_1620_19_03eea5ea.jpg',
+    imageAlt:
+      'Point Grey Girls Field Hockey double-exposure poster by Bela Hartmann blending white-jersey player number 22 walking across sunlit green turf into an oversized translucent Mazon goalkeeper helmet against pure white space',
+    preserveFullPlate: true,
+    photographer: 'Bela Hartmann',
+    location: 'Point Grey Secondary Turf · Vancouver',
+    year: '2026',
+    dimensions: '4:5 · 1280 × 1600 px Digital & Print Edition',
+    paperStock: '300 gsm Matte Gallery Cotton Rag',
+    cameraSpec: 'Photography & Double Exposure by Bela Hartmann',
+    editionRun: 'PG Girls Field Hockey · 2026 Visual Folio',
+    backgroundStory: [
+      'Created by Point Grey photographer Bela Hartmann during Girls Field Hockey home turf coverage, BEYOND THE CAGE merges two contrasting scales of matchday poise into a single sculptural composition.',
+      'Against an expansive field of pure white negative space, Greyhounds #22 walks toward sunlit green turf with stick in hand, seamlessly framed inside the translucent charcoal shell and steel face cage of an oversized Mazon goalkeeper helmet.',
+    ],
+    designNotes:
+      'High-key white negative space with layered double-exposure masking, pairing crisp sunlit turf greens with muted slate helmet tones in a clean 4:5 gallery plate.',
   },
 ];

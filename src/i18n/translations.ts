@@ -111,15 +111,6 @@ export interface UIStrings {
   alertListCount: (count: number) => string;
 
   // Article Modal
-  listenUnsupportedAria: string;
-  listenUnsupportedTitle: string;
-  pauseNarrationAria: string;
-  resumeNarrationAria: string;
-  listenStoryAria: (minutes: number) => string;
-  listenStoryTitle: (minutes: number) => string;
-  pauseLabel: string;
-  resumeLabel: string;
-  listenLabel: string;
   sharedAria: string;
   copiedAria: string;
   shareAria: string;
@@ -131,15 +122,6 @@ export interface UIStrings {
   savedLabel: string;
   saveLabel: string;
   closeArticleAria: string;
-  narrationError: string;
-  dismissLabel: string;
-  listeningStatus: string;
-  pausedStatus: string;
-  storyAudioFallback: string;
-  minUnit: string;
-  speedAria: (rate: number) => string;
-  stopNarrationAria: string;
-  stopLabel: string;
   playingVideoPrefix: string;
   dispatchFallback: string;
   previewVideoLabel: (duration: string) => string;
@@ -180,40 +162,23 @@ export interface UIStrings {
   groundingModeAria: string;
   modeSearchLabel: string;
   modeSearchDesc: string;
-  modeMapsLabel: string;
-  modeMapsDesc: string;
   modeFastLabel: string;
   modeFastDesc: string;
   assistantWelcome: string;
   suggestedPrompts: string;
   starterPrompts: {
     search: string[];
-    maps: string[];
     fast: string[];
   };
-  mapsSourcesHeading: string;
   searchSourcesHeading: string;
   consultingDesk: string;
-  recordingStatus: string;
-  transcribingStatus: string;
-  stopVoiceAria: string;
-  startVoiceAria: string;
-  stopVoiceTitle: string;
-  startVoiceTitle: string;
   askDeskInputSr: string;
-  placeholderMaps: string;
   placeholderSearch: string;
   placeholderFast: string;
   sendAria: string;
   sendLabel: string;
-  micUnsupported: string;
-  recordingTooShort: string;
-  transcribeFailed: string;
-  noSpeechDetected: string;
-  micDenied: string;
   assistantReachError: string;
   assistantGenericError: string;
-  audioReadError: string;
 }
 
 export const UI_STRINGS: Record<Locale, UIStrings> = {
@@ -231,7 +196,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     campusEvents: 'Campus Events',
     askDesk: 'Ask Desk',
     askDeskAria: 'Open Newsroom Desk assistant',
-    askDeskTitle: 'Open Newsroom Desk (Search, Maps & Voice)',
+    askDeskTitle: 'Open Newsroom Desk (Web Search & Quick Desk)',
     themeAuto: 'Auto',
     themeLight: 'Light',
     themeDark: 'Dark',
@@ -314,15 +279,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     alertListCount: (count) =>
       `${count} ${count === 1 ? 'reader' : 'readers'} currently on the alert list`,
 
-    listenUnsupportedAria: 'Audio narration is not supported in this browser',
-    listenUnsupportedTitle: 'Text-to-speech is not supported in this browser',
-    pauseNarrationAria: 'Pause story narration',
-    resumeNarrationAria: 'Resume story narration',
-    listenStoryAria: (minutes) => `Listen to story (${minutes} min read)`,
-    listenStoryTitle: (minutes) => `Listen to story (~${minutes} min)`,
-    pauseLabel: 'Pause',
-    resumeLabel: 'Resume',
-    listenLabel: 'Listen',
     sharedAria: 'Article shared',
     copiedAria: 'Article link copied to clipboard',
     shareAria: 'Share article link',
@@ -334,15 +290,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     savedLabel: 'Saved',
     saveLabel: 'Save',
     closeArticleAria: 'Close article',
-    narrationError: 'Audio narration could not be started on this device.',
-    dismissLabel: 'Dismiss',
-    listeningStatus: 'Listening',
-    pausedStatus: 'Paused',
-    storyAudioFallback: 'Story Audio',
-    minUnit: 'min',
-    speedAria: (rate) => `Narration speed ${rate}x (click to change)`,
-    stopNarrationAria: 'Stop story narration',
-    stopLabel: 'Stop',
     playingVideoPrefix: 'Playing:',
     dispatchFallback: 'Dispatch',
     previewVideoLabel: (duration) => `Preview Video (${duration})`,
@@ -375,56 +322,36 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     footerMetaLine: 'Vancouver · Sports · Cityscapes · STORMFRAME',
 
     assistantTitle: 'Newsroom Desk',
-    assistantSubtitle: 'PG Visual Newsroom · Search, Maps & Voice Notes',
+    assistantSubtitle: 'PG Visual Newsroom · Web Search & Quick Desk',
     clearConversationAria: 'Clear conversation',
     closeAssistantAria: 'Close Newsroom Desk',
     groundingModeAria: 'Assistant grounding mode',
     modeSearchLabel: 'Web Search',
     modeSearchDesc: 'Live Google Search grounding for recent Vancouver sports & photography news',
-    modeMapsLabel: 'Maps & Venues',
-    modeMapsDesc: 'Google Maps grounding for stadiums, gyms, and cityscape photo spots',
     modeFastLabel: 'Quick Desk',
     modeFastDesc: 'Low-latency newsroom chat for camera settings, captions & poster craft',
     assistantWelcome:
-      'Ask for live Vancouver sports updates with Google Search, scout photography venues with Google Maps, or tap the microphone to transcribe spoken field notes.',
+      'Ask for live Vancouver sports updates with Google Search, or use Quick Desk for camera settings, editorial headlines, and STORMFRAME poster craft.',
     suggestedPrompts: 'Suggested Prompts',
     starterPrompts: {
       search: [
         'What are the latest Vancouver Canucks scores and upcoming home schedule?',
         'What major high school basketball tournaments happen in British Columbia?',
       ],
-      maps: [
-        'Recommend three scenic blue-hour skyline viewpoints near Point Grey Secondary in Vancouver.',
-        'Where are the best track & field stadiums or rowing docks near False Creek?',
-      ],
       fast: [
         'Suggest shutter speed and ISO starting points for shooting high school gym basketball.',
         'Give me 3 punchy broadsheet headlines for a rainy Vancouver dusk photo essay.',
       ],
     },
-    mapsSourcesHeading: 'Google Maps Sources',
     searchSourcesHeading: 'Google Search Sources',
     consultingDesk: 'Consulting Newsroom Desk...',
-    recordingStatus: 'Recording voice note — tap stop to transcribe...',
-    transcribingStatus: 'Transcribing audio...',
-    stopVoiceAria: 'Stop voice recording',
-    startVoiceAria: 'Record voice note to transcribe',
-    stopVoiceTitle: 'Stop recording',
-    startVoiceTitle: 'Dictate via microphone',
     askDeskInputSr: 'Ask the Newsroom Desk',
-    placeholderMaps: 'Ask about Vancouver venues or viewpoints...',
     placeholderSearch: 'Ask about live sports, scores, or photography...',
     placeholderFast: 'Ask the Newsroom Desk...',
     sendAria: 'Send message',
     sendLabel: 'Send',
-    micUnsupported: 'Microphone recording is not supported in this browser.',
-    recordingTooShort: 'Recording was too short. Hold and speak clearly, then stop.',
-    transcribeFailed: 'Could not transcribe audio.',
-    noSpeechDetected: 'No speech was detected in the recording.',
-    micDenied: 'Microphone access was denied. Enable mic permissions to dictate.',
     assistantReachError: 'Unable to reach the Newsroom Assistant.',
     assistantGenericError: 'Something went wrong while contacting the desk.',
-    audioReadError: 'Could not read recorded audio data.',
   },
 
   zh: {
@@ -441,7 +368,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     campusEvents: '校园活动',
     askDesk: '问编辑部',
     askDeskAria: '打开新闻编辑部助手',
-    askDeskTitle: '打开新闻编辑部（搜索、地图与语音笔记）',
+    askDeskTitle: '打开新闻编辑部（网络搜索与快速问答）',
     themeAuto: '自动',
     themeLight: '浅色',
     themeDark: '深色',
@@ -520,15 +447,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     subscribeCta: '确认订阅推送提醒',
     alertListCount: (count) => `当前共有 ${count} 位读者在推送名单中`,
 
-    listenUnsupportedAria: '当前浏览器不支持语音朗读',
-    listenUnsupportedTitle: '当前浏览器不支持文字转语音朗读',
-    pauseNarrationAria: '暂停文章朗读',
-    resumeNarrationAria: '继续文章朗读',
-    listenStoryAria: (minutes) => `收听本文（约 ${minutes} 分钟）`,
-    listenStoryTitle: (minutes) => `语音朗读本文（约 ${minutes} 分钟）`,
-    pauseLabel: '暂停',
-    resumeLabel: '继续',
-    listenLabel: '听全文',
     sharedAria: '文章已分享',
     copiedAria: '文章链接已复制到剪贴板',
     shareAria: '分享文章链接',
@@ -540,15 +458,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     savedLabel: '已收藏',
     saveLabel: '收藏',
     closeArticleAria: '关闭文章阅读窗口',
-    narrationError: '当前设备暂时无法启动语音朗读。',
-    dismissLabel: '关闭',
-    listeningStatus: '正在朗读',
-    pausedStatus: '已暂停',
-    storyAudioFallback: '全文朗读',
-    minUnit: '分钟',
-    speedAria: (rate) => `当前语速 ${rate} 倍（点击切换）`,
-    stopNarrationAria: '停止文章朗读',
-    stopLabel: '停止',
     playingVideoPrefix: '正在播放：',
     dispatchFallback: '现场片段',
     previewVideoLabel: (duration) => `预览视频（${duration}）`,
@@ -580,56 +489,36 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     footerMetaLine: '温哥华 · 体育 · 城市风貌 · STORMFRAME',
 
     assistantTitle: '新闻编辑部助手',
-    assistantSubtitle: 'PG 视觉新闻社 · 实时搜索、地图踩点与语音速记',
+    assistantSubtitle: 'PG 视觉新闻社 · 实时搜索与快速问答',
     clearConversationAria: '清空对话',
     closeAssistantAria: '关闭新闻编辑部助手',
     groundingModeAria: '助手检索模式',
     modeSearchLabel: '网络搜索',
     modeSearchDesc: '接入实时 Google 搜索，查询温哥华最新体育赛事与摄影资讯',
-    modeMapsLabel: '地图踩点',
-    modeMapsDesc: '接入 Google 地图，探索体育场馆与温哥华城市机位',
     modeFastLabel: '快速问答',
     modeFastDesc: '低延迟编辑部对话，解答相机参数、图注与海报排版问题',
     assistantWelcome:
-      '可通过 Google 搜索查询温哥华最新赛况、使用 Google 地图发掘摄影机位，或点击麦克风将现场口述笔记转为文字。',
+      '可通过 Google 搜索查询温哥华最新赛况，或使用快速问答咨询相机参数、大报标题与 STORMFRAME 海报排版建议。',
     suggestedPrompts: '推荐提问',
     starterPrompts: {
       search: [
         '温哥华加人队（Vancouver Canucks）最近比分与接下来的主场赛程是什么？',
         '不列颠哥伦比亚省有哪些重要的高中篮球锦标赛？',
       ],
-      maps: [
-        '推荐温哥华 Point Grey 中学附近三个适合拍蓝调时刻天际线的观景点。',
-        '福溪（False Creek）附近有哪些最佳的田径场或赛艇码头拍摄点？',
-      ],
       fast: [
         '拍摄高中体育馆室内篮球赛时，快门速度和 ISO 建议如何起步设置？',
         '帮我为一组雨夜温哥华暮色摄影专题起 3 个有力的大报标题。',
       ],
     },
-    mapsSourcesHeading: 'Google 地图参考来源',
     searchSourcesHeading: 'Google 搜索参考来源',
     consultingDesk: '正在连线新闻编辑部...',
-    recordingStatus: '正在录制语音笔记 —— 点击停止即可转写...',
-    transcribingStatus: '正在转写语音...',
-    stopVoiceAria: '停止录音',
-    startVoiceAria: '录制语音笔记并转写',
-    stopVoiceTitle: '停止录音',
-    startVoiceTitle: '通过麦克风语音输入',
     askDeskInputSr: '向新闻编辑部提问',
-    placeholderMaps: '询问温哥华场馆或城市摄影机位...',
     placeholderSearch: '询问最新赛况、比分或摄影动态...',
     placeholderFast: '向新闻编辑部提问...',
     sendAria: '发送消息',
     sendLabel: '发送',
-    micUnsupported: '当前浏览器不支持麦克风录音。',
-    recordingTooShort: '录音时间过短，请清晰说出内容后再停止。',
-    transcribeFailed: '语音转写失败，请重试。',
-    noSpeechDetected: '录音中未检测到清晰人声。',
-    micDenied: '麦克风权限被拒绝，请开启权限后再使用语音输入。',
     assistantReachError: '暂时无法连接新闻编辑部助手。',
     assistantGenericError: '联系编辑部时发生异常，请稍后再试。',
-    audioReadError: '无法读取录制的音频数据。',
   },
 };
 
@@ -686,6 +575,10 @@ const WEEKLY_MATCH_REPORTS_ZH: Record<string, { tag: string; summary: string }> 
   'wk-pg-vantech-field-hockey': {
     tag: '校园体育 · 10 月 19 日',
     summary: 'Point Grey 女子曲棍球 1–0 力克 Vancouver Technical —— 金色逆光主场四帧（摄影：Lyna Hu）',
+  },
+  'wk-pg-field-hockey-bela': {
+    tag: '校园体育 · 女子曲棍球',
+    summary: '队长控球推进、门将铁网凝视与头盔双重曝光：Point Grey 女子曲棍球四帧特写（摄影：Bela Hartmann）',
   },
   'wk-pg-stuco-pumpkin-pie': {
     tag: '校园活动 · 10 月 26 日',
@@ -745,7 +638,7 @@ const WEEKLY_MATCH_REPORTS_ZH: Record<string, { tag: string; summary: string }> 
   },
   'wk-vfc': {
     tag: '温哥华 FC',
-    summary: '温哥华 FC 兰里夜灯下 2–1 力克哈利法克斯流浪者队，主场常规赛完美收官',
+    summary: '温哥华 FC 兰里夜灯下 2–1 力克哈利法克斯流浪者队，主场常规赛完美收官（摄影：Tiger Zhao）',
   },
   'wk-whitecaps-march': {
     tag: '白浪队 · MLS 季后赛',
@@ -872,6 +765,20 @@ const POSTER_EDITIONS_ZH: Record<
       'Thien Lieu 在暖白底纸与利落外框内筑起极具冲击力的深蓝炭黑大字墙——“5TH”、圆角几何模块、跃动的灰狗校队剪影、“IN”与顶天立地的“CITIES”交错排布，让纵身跃起的球员横跨整组字体结构，力量感十足。',
     ],
     designNotes: '双色深海蓝黑与暖米白印刷基调，辅以中性复古单色影调处理与互锁式几何字块构图。',
+  },
+  'sf-pgfh-06-double-exposure': {
+    title: 'BEYOND THE CAGE — 22 号双重曝光',
+    subtitle: '高调双重曝光视觉海报，将迈向阳光草坪的 Point Grey 女子曲棍球 22 号身影融入半透明 Mazon 门将头盔轮廓之中。',
+    category: 'PG 女子曲棍球 · 视觉海报',
+    location: '温哥华 Point Grey 中学草坪球场',
+    paperStock: '300 克哑光艺术纯棉纸',
+    cameraSpec: '摄影与双重曝光创作：Bela Hartmann',
+    editionRun: 'Point Grey 女子曲棍球 · 2026 视觉特辑',
+    backgroundStory: [
+      '由 Point Grey 摄影师 Bela Hartmann 在女子曲棍球主场拍摄与创作，《BEYOND THE CAGE》将两种截然不同的赛场尺度融汇进同一幅雕塑感画面。',
+      '在纯净克制的白色留白之上，手持球杆迈向阳光绿茵的灰狗校队 22 号队员，与硕大而通透的 Mazon 门将头盔及金属护网巧妙叠合，定格赛场内外的沉静张力。',
+    ],
+    designNotes: '大片高调纯白留白结合双重曝光叠化技法，将明亮草坪暖绿与冷峻头盔灰调纳入干净的 4:5 画廊版幅。',
   },
 };
 

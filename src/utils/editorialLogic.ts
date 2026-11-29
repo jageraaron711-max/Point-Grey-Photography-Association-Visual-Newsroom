@@ -1,4 +1,4 @@
-import type { Article, ChannelId, Locale } from '../types/editorial';
+import type { Article, ChannelId } from '../types/editorial';
 
 export type TimestampStyle = 'compact' | 'editorial';
 
@@ -320,98 +320,6 @@ export function getNextThemeMode(
   if (current === 'system') return 'light';
   if (current === 'light') return 'dark';
   return 'system';
-}
-
-export interface SpeechSegment {
-  id: string;
-  kind: 'headline' | 'deck' | 'paragraph' | 'quote';
-  label: string;
-  text: string;
-  paragraphIndex?: number;
-}
-
-export const SPEECH_RATE_OPTIONS = [1, 1.25, 1.5, 0.85] as const;
-
-export function buildArticleSpeechSegments(
-  article: Pick<Article, 'headline' | 'deck' | 'body' | 'pullQuote'>,
-  locale: Locale = 'en',
-): SpeechSegment[] {
-  const segments: SpeechSegment[] = [];
-  const isZh = locale === 'zh';
-
-  const headline = article.headline.trim();
-  if (headline) {
-    segments.push({
-      id: 'headline',
-      kind: 'headline',
-      label: isZh ? '标题' : 'Headline',
-      text: headline,
-    });
-  }
-
-  const deck = article.deck.trim();
-  if (deck) {
-    segments.push({
-      id: 'deck',
-      kind: 'deck',
-      label: isZh ? '导语' : 'Summary',
-      text: deck,
-    });
-  }
-
-  const nonEmptyParagraphs = article.body
-    .map((text, originalIndex) => ({ text: text.trim(), originalIndex }))
-    .filter((entry) => entry.text.length > 0);
-
-  nonEmptyParagraphs.forEach((entry, idx) => {
-    segments.push({
-      id: `paragraph-${entry.originalIndex}`,
-      kind: 'paragraph',
-      label: isZh
-        ? `第 ${idx + 1} / ${nonEmptyParagraphs.length} 段`
-        : `Paragraph ${idx + 1} of ${nonEmptyParagraphs.length}`,
-      text: entry.text,
-      paragraphIndex: entry.originalIndex,
-    });
-  });
-
-  const quoteText = article.pullQuote?.text?.trim();
-  if (quoteText) {
-    segments.push({
-      id: 'quote',
-      kind: 'quote',
-      label: isZh ? '精选引语' : 'Pull Quote',
-      text: quoteText,
-    });
-  }
-
-  return segments;
-}
-
-export function getNextSpeechRate(current: number): number {
-  const idx = SPEECH_RATE_OPTIONS.findIndex((rate) => Math.abs(rate - current) < 0.01);
-  if (idx === -1) return SPEECH_RATE_OPTIONS[0];
-  return SPEECH_RATE_OPTIONS[(idx + 1) % SPEECH_RATE_OPTIONS.length];
-}
-
-export function estimateListeningMinutes(
-  segments: readonly Pick<SpeechSegment, 'text'>[],
-  rate = 1,
-): number {
-  const totalUnits = segments.reduce((sum, segment) => {
-    const text = segment.text.trim();
-    if (!text) return sum;
-    const cjkChars = (text.match(/[\u4e00-\u9fff]/g) ?? []).length;
-    const latinWords = text
-      .replace(/[\u4e00-\u9fff]/g, ' ')
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean).length;
-    return sum + latinWords + cjkChars * 0.65;
-  }, 0);
-  if (totalUnits === 0) return 0;
-  const safeRate = rate > 0 ? rate : 1;
-  return Math.max(1, Math.round(totalUnits / (165 * safeRate)));
 }
 
 export interface ArticleSharePayload {

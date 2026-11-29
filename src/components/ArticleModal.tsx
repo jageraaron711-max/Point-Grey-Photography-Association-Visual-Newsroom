@@ -1,18 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bookmark, Check, Pause, Play, Share2, Square, Volume2, X } from 'lucide-react';
-import type { Article, Locale } from '../types/editorial';
-import {
-  buildArticleSharePayload,
-  buildArticleSpeechSegments,
-  estimateListeningMinutes,
-  getNextSpeechRate,
-  type SpeechSegment,
-} from '../utils/editorialLogic';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Bookmark, Check, Pause, Play, Share2, X } from 'lucide-react';
+import type { Article } from '../types/editorial';
+import { buildArticleSharePayload } from '../utils/editorialLogic';
 import { useLocale } from '../i18n/LocaleContext';
 import { EditorialImage } from './EditorialImage';
 import { CategorySeriesTag } from './ArticleMeta';
 
-type SpeechState = 'idle' | 'playing' | 'paused';
 type ShareStatus = 'idle' | 'shared' | 'copied' | 'error';
 
 interface ArticleModalProps {
@@ -21,25 +14,6 @@ interface ArticleModalProps {
   onToggleSave: (articleId: string) => void;
   onClose: () => void;
   onSelectTopic: (topic: string) => void;
-}
-
-function selectPreferredVoice(synth: SpeechSynthesis, locale: Locale): SpeechSynthesisVoice | null {
-  const voices = synth.getVoices();
-  if (!voices.length) return null;
-
-  const preferredLangs =
-    locale === 'zh'
-      ? ['zh-CN', 'zh-SG', 'zh-TW', 'zh']
-      : ['en-CA', 'en-US', 'en-GB', 'en'];
-  for (const lang of preferredLangs) {
-    const localMatch = voices.find(
-      (voice) => voice.lang.toLowerCase().startsWith(lang.toLowerCase()) && voice.localService,
-    );
-    if (localMatch) return localMatch;
-  }
-
-  const prefix = locale === 'zh' ? 'zh' : 'en';
-  return voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix)) ?? voices[0] ?? null;
 }
 
 export function ArticleModal({
@@ -53,140 +27,9 @@ export function ArticleModal({
   const [activeFrameIndex, setActiveFrameIndex] = useState(0);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
-
-  const [speechState, setSpeechState] = useState<SpeechState>('idle');
-  const [speechRate, setSpeechRate] = useState<number>(1);
-  const [activeSegmentIndex, setActiveSegmentIndex] = useState<number>(0);
-  const [speechError, setSpeechError] = useState<string | null>(null);
   const [shareStatus, setShareStatus] = useState<ShareStatus>('idle');
 
-  const speechSessionRef = useRef<number>(0);
-  const speechRateRef = useRef<number>(1);
   const shareResetTimerRef = useRef<number | null>(null);
-
-  const speechSupported =
-    typeof window !== 'undefined' &&
-    'speechSynthesis' in window &&
-    typeof window.SpeechSynthesisUtterance !== 'undefined';
-
-  const speechSegments = useMemo<SpeechSegment[]>(
-    () => (article ? buildArticleSpeechSegments(article, locale) : []),
-    [article, locale],
-  );
-
-  const estimatedMinutes = useMemo(
-    () => estimateListeningMinutes(speechSegments, speechRate),
-    [speechSegments, speechRate],
-  );
-
-  const stopSpeech = useCallback(() => {
-    speechSessionRef.current += 1;
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-    setSpeechState('idle');
-    setActiveSegmentIndex(0);
-    setSpeechError(null);
-  }, []);
-
-  const speakSegmentAt = useCallback(
-    (index: number, sessionId: number, rateOverride?: number) => {
-      if (!speechSupported || speechSessionRef.current !== sessionId) return;
-
-      const synth = window.speechSynthesis;
-      if (index >= speechSegments.length) {
-        setSpeechState('idle');
-        setActiveSegmentIndex(0);
-        return;
-      }
-
-      const segment = speechSegments[index];
-      const utterance = new window.SpeechSynthesisUtterance(segment.text);
-      utterance.lang = locale === 'zh' ? 'zh-CN' : 'en-CA';
-      utterance.rate = rateOverride ?? speechRateRef.current;
-      utterance.pitch = 1;
-
-      const voice = selectPreferredVoice(synth, locale);
-      if (voice) {
-        utterance.voice = voice;
-      }
-
-      setActiveSegmentIndex(index);
-      setSpeechState('playing');
-      setSpeechError(null);
-
-      utterance.onend = () => {
-        if (speechSessionRef.current !== sessionId) return;
-        speakSegmentAt(index + 1, sessionId);
-      };
-
-      utterance.onerror = (event) => {
-        if (speechSessionRef.current !== sessionId) return;
-        if (event.error === 'canceled' || event.error === 'interrupted') return;
-        setSpeechState('idle');
-        setSpeechError(t.narrationError);
-      };
-
-      synth.speak(utterance);
-    },
-    [locale, speechSegments, speechSupported, t.narrationError],
-  );
-
-  const startSpeakingFrom = useCallback(
-    (startIndex: number, rateOverride?: number) => {
-      if (!speechSupported || speechSegments.length === 0) return;
-
-      const synth = window.speechSynthesis;
-      speechSessionRef.current += 1;
-      const nextSessionId = speechSessionRef.current;
-      synth.cancel();
-
-      speakSegmentAt(startIndex, nextSessionId, rateOverride);
-    },
-    [speechSegments.length, speechSupported, speakSegmentAt],
-  );
-
-  const handleListenToggle = useCallback(() => {
-    if (!speechSupported || speechSegments.length === 0) return;
-
-    const synth = window.speechSynthesis;
-
-    if (speechState === 'idle') {
-      startSpeakingFrom(0);
-      return;
-    }
-
-    if (speechState === 'playing') {
-      synth.pause();
-      setSpeechState('paused');
-      return;
-    }
-
-    if (speechState === 'paused') {
-      if (synth.paused || synth.speaking) {
-        synth.resume();
-        setSpeechState('playing');
-      } else {
-        startSpeakingFrom(activeSegmentIndex);
-      }
-    }
-  }, [
-    activeSegmentIndex,
-    speechSegments.length,
-    speechState,
-    speechSupported,
-    startSpeakingFrom,
-  ]);
-
-  const handleCycleSpeechRate = useCallback(() => {
-    const nextRate = getNextSpeechRate(speechRate);
-    speechRateRef.current = nextRate;
-    setSpeechRate(nextRate);
-
-    if (speechState === 'playing') {
-      startSpeakingFrom(activeSegmentIndex, nextRate);
-    }
-  }, [activeSegmentIndex, speechRate, speechState, startSpeakingFrom]);
 
   const scheduleShareReset = useCallback(() => {
     if (shareResetTimerRef.current !== null) {
@@ -249,30 +92,23 @@ export function ArticleModal({
   }, [article, copyShareUrlFallback, scheduleShareReset]);
 
   const handleCloseModal = useCallback(() => {
-    stopSpeech();
     onClose();
-  }, [onClose, stopSpeech]);
+  }, [onClose]);
 
   useEffect(() => {
     setActiveFrameIndex(0);
     setVideoPlaying(false);
     setActiveChapterIdx(0);
     setShareStatus('idle');
-    stopSpeech();
-  }, [article?.id, stopSpeech]);
-
-  useEffect(() => {
-    stopSpeech();
-  }, [locale, stopSpeech]);
+  }, [article?.id]);
 
   useEffect(() => {
     return () => {
       if (shareResetTimerRef.current !== null) {
         window.clearTimeout(shareResetTimerRef.current);
       }
-      stopSpeech();
     };
-  }, [stopSpeech]);
+  }, []);
 
   useEffect(() => {
     if (!article) return;
@@ -309,15 +145,6 @@ export function ArticleModal({
         ];
 
   const currentFrame = frames[activeFrameIndex] ?? frames[0];
-  const currentSegment = speechSegments[activeSegmentIndex] ?? null;
-  const activeParagraphIdx =
-    speechState !== 'idle' && currentSegment?.kind === 'paragraph'
-      ? currentSegment.paragraphIndex
-      : undefined;
-  const progressPercent =
-    speechSegments.length > 0
-      ? Math.round(((activeSegmentIndex + 1) / speechSegments.length) * 100)
-      : 0;
 
   return (
     <div
@@ -344,50 +171,6 @@ export function ArticleModal({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleListenToggle}
-              disabled={!speechSupported || speechSegments.length === 0}
-              aria-pressed={speechState !== 'idle'}
-              aria-label={
-                !speechSupported
-                  ? t.listenUnsupportedAria
-                  : speechState === 'playing'
-                    ? t.pauseNarrationAria
-                    : speechState === 'paused'
-                      ? t.resumeNarrationAria
-                      : t.listenStoryAria(estimatedMinutes)
-              }
-              title={
-                !speechSupported
-                  ? t.listenUnsupportedTitle
-                  : t.listenStoryTitle(estimatedMinutes)
-              }
-              className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-[2px] border px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)] ${
-                !speechSupported
-                  ? 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-muted)] opacity-60 cursor-not-allowed'
-                  : speechState === 'playing'
-                    ? 'border-[var(--accent-button-bg)] bg-[var(--accent-button-bg)] text-[var(--accent-button-text)] cursor-pointer'
-                    : speechState === 'paused'
-                      ? 'border-[var(--accent-blue)] bg-[var(--bg-subtle)] text-[var(--accent-blue)] cursor-pointer'
-                      : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer'
-              }`}
-            >
-              {speechState === 'playing' ? (
-                <Pause className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-              ) : speechState === 'paused' ? (
-                <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              )}
-              <span>
-                {speechState === 'playing'
-                  ? t.pauseLabel
-                  : speechState === 'paused'
-                    ? t.resumeLabel
-                    : t.listenLabel}
-              </span>
-            </button>
 
             <button
               type="button"
@@ -450,71 +233,6 @@ export function ArticleModal({
             </button>
           </div>
         </div>
-
-        {/* Minimalist Audio Narration Control Strip (Visible only while active or on error) */}
-        {(speechState !== 'idle' || speechError) && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="shrink-0 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2 sm:px-8"
-          >
-            {speechError ? (
-              <div className="flex items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
-                <span>{speechError}</span>
-                <button
-                  type="button"
-                  onClick={() => setSpeechError(null)}
-                  className="text-[11px] font-medium text-[var(--accent-blue)] hover:underline cursor-pointer"
-                >
-                  {t.dismissLabel}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-3 text-[11px]">
-                  <div className="flex min-w-0 items-center gap-2 text-[var(--text-secondary)]">
-                    <span className="font-mono font-semibold uppercase tracking-[0.06em] text-[var(--accent-blue)] shrink-0">
-                      {speechState === 'playing' ? t.listeningStatus : t.pausedStatus}
-                    </span>
-                    <span className="text-[var(--border-strong)]" aria-hidden="true">
-                      /
-                    </span>
-                    <span className="truncate">
-                      {currentSegment?.label ?? t.storyAudioFallback} · ~{estimatedMinutes} {t.minUnit}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleCycleSpeechRate}
-                      aria-label={t.speedAria(speechRate)}
-                      className="rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
-                    >
-                      {speechRate}×
-                    </button>
-                    <button
-                      type="button"
-                      onClick={stopSpeech}
-                      aria-label={t.stopNarrationAria}
-                      className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
-                    >
-                      <Square className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
-                      <span>{t.stopLabel}</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="h-[2px] w-full overflow-hidden bg-[var(--border-hairline)]">
-                  <div
-                    className="h-full bg-[var(--accent-blue)] transition-all duration-300"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Scrollable Editorial Body */}
         <article className="flex-1 overflow-y-auto px-5 py-7 sm:px-10 sm:py-10">
@@ -646,26 +364,18 @@ export function ArticleModal({
 
           {/* Long-Form Reading Column */}
           <div className="mx-auto mt-8 max-w-[65ch] space-y-5 text-[16px] leading-[1.8] text-[var(--text-secondary)]">
-            {article.body.map((paragraph, idx) => {
-              const isSpokenParagraph = activeParagraphIdx === idx;
-              return (
-                <p
-                  key={idx}
-                  className={[
-                    idx === 0 && locale === 'en'
-                      ? 'first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-serif first-letter:text-[52px] first-letter:font-bold first-letter:leading-[0.82] first-letter:text-[var(--accent-blue)]'
-                      : '',
-                    isSpokenParagraph
-                      ? 'border-l-2 border-[var(--accent-blue)] pl-4 text-[var(--text-primary)] transition-colors'
-                      : 'transition-colors',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  {paragraph}
-                </p>
-              );
-            })}
+            {article.body.map((paragraph, idx) => (
+              <p
+                key={idx}
+                className={
+                  idx === 0 && locale === 'en'
+                    ? 'first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-serif first-letter:text-[52px] first-letter:font-bold first-letter:leading-[0.82] first-letter:text-[var(--accent-blue)]'
+                    : undefined
+                }
+              >
+                {paragraph}
+              </p>
+            ))}
 
             {article.pullQuote && (
               <blockquote className="my-8 border-t border-b border-[var(--accent-rule)] py-6 text-center">

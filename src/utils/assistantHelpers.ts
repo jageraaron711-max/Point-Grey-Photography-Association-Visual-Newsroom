@@ -1,8 +1,7 @@
 export interface GroundingSource {
-  kind: 'web' | 'maps';
+  kind: 'web';
   title: string;
   uri: string;
-  reviewSnippets?: string[];
 }
 
 export interface ChatTurn {
@@ -10,28 +9,17 @@ export interface ChatTurn {
   text: string;
 }
 
-export type GroundingMode = 'search' | 'maps' | 'fast';
+export type GroundingMode = 'search' | 'fast';
 
 interface RawGroundingChunk {
   web?: {
     uri?: string;
     title?: string;
   };
-  maps?: {
-    uri?: string;
-    title?: string;
-    placeAnswerSources?: {
-      reviewSnippets?: Array<{
-        content?: string;
-        text?: string;
-        reviewUri?: string;
-      }>;
-    };
-  };
 }
 
 /**
- * Extracts deduplicated web and Google Maps grounding links from Gemini groundingChunks.
+ * Extracts deduplicated web grounding links from Gemini groundingChunks.
  */
 export function extractGroundingSources(chunks: unknown): GroundingSource[] {
   if (!Array.isArray(chunks)) return [];
@@ -48,23 +36,6 @@ export function extractGroundingSources(chunks: unknown): GroundingSource[] {
           kind: 'web',
           title: (raw.web.title ?? uri).trim(),
           uri,
-        });
-      }
-    }
-
-    if (raw?.maps?.uri && typeof raw.maps.uri === 'string') {
-      const uri = raw.maps.uri.trim();
-      if (uri && !seen.has(`maps:${uri}`)) {
-        seen.add(`maps:${uri}`);
-        const snippets =
-          raw.maps.placeAnswerSources?.reviewSnippets
-            ?.map((item) => (item.content ?? item.text ?? '').trim())
-            .filter(Boolean) ?? [];
-        sources.push({
-          kind: 'maps',
-          title: (raw.maps.title ?? 'Google Maps Location').trim(),
-          uri,
-          reviewSnippets: snippets.length > 0 ? snippets : undefined,
         });
       }
     }

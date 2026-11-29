@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import {
   buildArticleSharePayload,
   buildArticleShareUrl,
-  buildArticleSpeechSegments,
-  estimateListeningMinutes,
   extractArticleIdFromUrl,
   filterArticles,
   formatRelativeTime,
@@ -13,7 +11,6 @@ import {
   getBreakingArticle,
   getChannelLayout,
   getLatestNewsStories,
-  getNextSpeechRate,
   getNextThemeMode,
   getThoughtAtIndex,
   registerSubscriber,
@@ -84,8 +81,8 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
     } else if (channel.id === 'campus-sports') {
       assert.equal(
         layout.compact.length,
-        7,
-        `Expected 7 compact stories alongside 2 stacked leads for channel ${channel.id}`,
+        8,
+        `Expected 8 compact stories alongside 2 stacked leads for channel ${channel.id}`,
       );
       assert.ok(layout.secondaryLead, 'Expected stacked secondary lead story for Campus Sports');
       const ids = new Set([
@@ -93,7 +90,7 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
         layout.secondaryLead.id,
         ...layout.compact.map((c) => c.id),
       ]);
-      assert.equal(ids.size, 9, `Duplicate article ID found in channel ${channel.id}`);
+      assert.equal(ids.size, 10, `Duplicate article ID found in channel ${channel.id}`);
     } else if (channel.id === 'cityscapes') {
       assert.equal(
         layout.compact.length,
@@ -200,7 +197,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   );
 
   const campusSports = filterArticles(ARTICLES, { channel: 'campus-sports' });
-  assert.equal(campusSports.length, 9);
+  assert.equal(campusSports.length, 10);
   assert.deepEqual(
     campusSports.map((a) => a.id),
     [
@@ -209,6 +206,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
       'campus-pg-sr-vb-kitsilano',
       'campus-pg-sr-vb-churchill',
       'campus-pg-vantech-field-hockey',
+      'campus-pg-field-hockey-bela',
       'campus-pg-pw-soccer',
       'campus-pg-churchill-jr-volleyball',
       'campus-pg-uhill-volleyball',
@@ -304,7 +302,25 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
     ['landscape', 'portrait', 'landscape', 'portrait'],
   );
 
-  const pwSoccer = campusSports[5];
+  const fieldHockeyBela = campusSports[5];
+  assert.equal(fieldHockeyBela.author, 'Bela Hartmann');
+  assert.equal(fieldHockeyBela.footerByline, 'by Bela Hartmann');
+  assert.equal(fieldHockeyBela.imageUrl, '/assets/aistudio/2f8a58dff728e3944dd516e0422a8580_c4d0ba74.jpg');
+  assert.deepEqual(
+    fieldHockeyBela.galleryFrames?.map((f) => f.imageUrl),
+    [
+      '/assets/aistudio/2f8a58dff728e3944dd516e0422a8580_c4d0ba74.jpg',
+      '/assets/aistudio/75368bbe3c2ba36723c1d3330dc32232.jpg_e3633348.jpeg',
+      '/assets/aistudio/_____20261128211546_1621_19_d1e55fdc.jpg',
+      '/assets/aistudio/_____20261128211544_1620_19_03eea5ea.jpg',
+    ],
+  );
+  assert.deepEqual(
+    fieldHockeyBela.galleryFrames?.map((f) => f.orientation),
+    ['landscape', 'landscape', 'portrait', 'portrait'],
+  );
+
+  const pwSoccer = campusSports[6];
   assert.equal(pwSoccer.author, 'Lyna Hu');
   assert.equal(pwSoccer.footerByline, 'by Lyna Hu');
   assert.equal(pwSoccer.imageUrl, '/assets/aistudio/DSC06242_86225024.jpg');
@@ -322,7 +338,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
     ['landscape', 'portrait', 'portrait', 'portrait'],
   );
 
-  const churchillJrVb = campusSports[6];
+  const churchillJrVb = campusSports[7];
   assert.equal(churchillJrVb.author, 'Lyna Hu');
   assert.equal(churchillJrVb.footerByline, 'by Lyna Hu');
   assert.equal(churchillJrVb.imageUrl, '/assets/aistudio/DSC00117_99853b81.jpg');
@@ -340,7 +356,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
     ['landscape', 'portrait', 'landscape', 'portrait'],
   );
 
-  const volleyball = campusSports[7];
+  const volleyball = campusSports[8];
   assert.equal(volleyball.author, 'Bela Hartmann');
   assert.equal(volleyball.footerByline, 'by Bela Hartmann');
   assert.equal(volleyball.imageUrl, '/assets/aistudio/DSC01790_95545ae7.jpg');
@@ -359,7 +375,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
     ['landscape', 'portrait', 'portrait', 'landscape', 'landscape'],
   );
 
-  const templeton = campusSports[8];
+  const templeton = campusSports[9];
   assert.equal(templeton.author, 'Aaron Peng');
   assert.equal(templeton.footerByline, 'by Aaron Peng');
   assert.equal(templeton.imageUrl, '/assets/aistudio/DSC01277_10cf003f.jpg');
@@ -387,6 +403,10 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   assert.ok(
     WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-vantech-field-hockey'),
     'Expected Weekly Match Reports ticker to link to campus-pg-vantech-field-hockey',
+  );
+  assert.ok(
+    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-field-hockey-bela'),
+    'Expected Weekly Match Reports ticker to link to campus-pg-field-hockey-bela',
   );
   assert.ok(
     WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-stuco-pumpkin-pie'),
@@ -493,10 +513,10 @@ test('Thought of the Day leads with Tim Pan and wraps cleanly across indices', (
   assert.equal(getThoughtAtIndex([], 0), null);
 });
 
-test('STORMFRAME poster folio retains only the 5 uploaded PG Senior Boys Volleyball posters by Thien Lieu & Bela Hartmann and wraps modal navigation', () => {
+test('STORMFRAME poster folio surfaces the 5 PG Senior Boys Volleyball posters plus Bela Hartmann’s Girls Field Hockey double-exposure poster and wraps modal navigation', () => {
   assert.equal(POSTER_ARCHIVE_META.codeName, 'STORMFRAME');
   assert.match(POSTER_ARCHIVE_META.kicker, /影视飓风|无限进步/);
-  assert.equal(POSTER_EDITIONS.length, 5);
+  assert.equal(POSTER_EDITIONS.length, 6);
 
   const ids = new Set<string>();
   for (const poster of POSTER_EDITIONS) {
@@ -508,7 +528,9 @@ test('STORMFRAME poster folio retains only the 5 uploaded PG Senior Boys Volleyb
     assert.ok(poster.backgroundStory.length >= 2, `Expected rich background story for ${poster.id}`);
     assert.ok(poster.designNotes.trim().length > 20);
     assert.ok(poster.cameraSpec.trim().length > 5);
-    assert.equal(poster.designer, 'Thien Lieu');
+    if (poster.id !== 'sf-pgfh-06-double-exposure') {
+      assert.equal(poster.designer, 'Thien Lieu');
+    }
     assert.equal(poster.photographer, 'Bela Hartmann');
     assert.equal(poster.preserveFullPlate, true);
     ids.add(poster.id);
@@ -523,12 +545,13 @@ test('STORMFRAME poster folio retains only the 5 uploaded PG Senior Boys Volleyb
       '/assets/aistudio/HOPE_b976a33c.png',
       '/assets/aistudio/ZONES_DAY_1_RESULTS_b2a9ccec.png',
       '/assets/aistudio/FIFTH_cbbc517a.png',
+      '/assets/aistudio/_____20261128211544_1620_19_03eea5ea.jpg',
     ],
   );
 
-  assert.equal(getAdjacentPosterIndex(0, 5, 'prev'), 4);
-  assert.equal(getAdjacentPosterIndex(4, 5, 'next'), 0);
-  assert.equal(getAdjacentPosterIndex(2, 5, 'next'), 3);
+  assert.equal(getAdjacentPosterIndex(0, 6, 'prev'), 5);
+  assert.equal(getAdjacentPosterIndex(5, 6, 'next'), 0);
+  assert.equal(getAdjacentPosterIndex(2, 6, 'next'), 3);
   assert.equal(getAdjacentPosterIndex(0, 0, 'next'), -1);
 });
 
@@ -541,33 +564,6 @@ test('resolveIsDarkTheme and getNextThemeMode handle system-follow, light-off, a
   assert.equal(getNextThemeMode('system'), 'light');
   assert.equal(getNextThemeMode('light'), 'dark');
   assert.equal(getNextThemeMode('dark'), 'system');
-});
-
-test('buildArticleSpeechSegments, getNextSpeechRate, and estimateListeningMinutes structure story narration cleanly', () => {
-  const sample = ARTICLES[0];
-  const segments = buildArticleSpeechSegments(sample);
-  assert.ok(segments.length >= 3);
-  assert.equal(segments[0].kind, 'headline');
-  assert.equal(segments[0].text, sample.headline);
-  assert.equal(segments[1].kind, 'deck');
-
-  const paragraphSegments = segments.filter((s) => s.kind === 'paragraph');
-  assert.equal(paragraphSegments.length, sample.body.length);
-  assert.equal(paragraphSegments[0].paragraphIndex, 0);
-
-  if (sample.pullQuote) {
-    const last = segments[segments.length - 1];
-    assert.equal(last.kind, 'quote');
-    assert.equal(last.text, sample.pullQuote.text);
-  }
-
-  assert.equal(getNextSpeechRate(1), 1.25);
-  assert.equal(getNextSpeechRate(1.25), 1.5);
-  assert.equal(getNextSpeechRate(1.5), 0.85);
-  assert.equal(getNextSpeechRate(0.85), 1);
-
-  assert.ok(estimateListeningMinutes(segments, 1) >= 1);
-  assert.equal(estimateListeningMinutes([], 1), 0);
 });
 
 test('buildArticleShareUrl, extractArticleIdFromUrl, and buildArticleSharePayload build clean shareable deep links', () => {

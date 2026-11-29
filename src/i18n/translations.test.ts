@@ -8,10 +8,6 @@ import {
   WEEKLY_MATCH_REPORTS,
 } from '../data/curatedArchive';
 import {
-  buildArticleSpeechSegments,
-  estimateListeningMinutes,
-} from '../utils/editorialLogic';
-import {
   getNextLocale,
   localizeArticle,
   localizeArticles,
@@ -143,19 +139,6 @@ test('all navigation, ticker, posters, and thoughts localize to Chinese without 
   assert.match(localizeValidationError('Please enter an email address.', 'zh'), /电子邮箱/);
 });
 
-test('speech segments and listening duration support Simplified Chinese articles', () => {
-  const enStory = ARTICLES.find((a) => a.id === 'pro-whitecaps-playoff-march')!;
-  const zhStory = localizeArticle(enStory, 'zh');
-
-  const segments = buildArticleSpeechSegments(zhStory, 'zh');
-  assert.equal(segments[0].label, '标题');
-  assert.equal(segments[1].label, '导语');
-  assert.match(segments[2].label, /^第 1 \/ \d+ 段$/);
-
-  const minutes = estimateListeningMinutes(segments);
-  assert.ok(minutes >= 1);
-});
-
 test('Callum Irving breaking retirement tribute localizes completely to Simplified Chinese', () => {
   const enStory = ARTICLES.find((a) => a.id === 'pro-vfc-callum-irving-retirement');
   assert.ok(enStory, 'pro-vfc-callum-irving-retirement must exist');
@@ -227,6 +210,12 @@ test('Beijing Workers Stadium and Vancouver FC 3-3 stoppage-time thriller locali
   assert.match(pgFhZh.headline, /Lyna Hu/);
   assert.equal(pgFhZh.galleryFrames?.length, 4);
 
+  const pgFhBelaEn = ARTICLES.find((a) => a.id === 'campus-pg-field-hockey-bela')!;
+  const pgFhBelaZh = localizeArticle(pgFhBelaEn, 'zh');
+  assert.match(pgFhBelaZh.headline, /女子曲棍球/);
+  assert.match(pgFhBelaZh.headline, /Bela Hartmann/);
+  assert.equal(pgFhBelaZh.galleryFrames?.length, 4);
+
   const pgPieEn = ARTICLES.find((a) => a.id === 'campus-pg-stuco-pumpkin-pie')!;
   const pgPieZh = localizeArticle(pgPieEn, 'zh');
   assert.match(pgPieZh.headline, /吃南瓜派/);
@@ -258,11 +247,16 @@ test('Beijing Workers Stadium and Vancouver FC 3-3 stoppage-time thriller locali
   assert.equal(pgChurchillSrZh.galleryFrames?.length, 3);
 });
 
-test('all articles except Jerry Wang, Amber Hao, Justin Zhang, Bruce Guo, Bela Hartmann, and Lyna Hu are credited to Aaron Peng in English and Chinese', () => {
+test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce Guo, Bela Hartmann, and Lyna Hu are credited to Aaron Peng in English and Chinese', () => {
   const jerryIds = new Set(['pro-whitecaps-playoff-march']);
   const amberIds = new Set(['pro-whitecaps-march-amber-hao']);
+  const tigerIds = new Set(['pro-vancouver-fc-finale']);
   const bruceIds = new Set(['campus-cs-club-2026-27']);
-  const belaIds = new Set(['campus-pg-magee-soccer', 'campus-pg-uhill-volleyball']);
+  const belaIds = new Set([
+    'campus-pg-magee-soccer',
+    'campus-pg-field-hockey-bela',
+    'campus-pg-uhill-volleyball',
+  ]);
   const lynaIds = new Set([
     'campus-pg-sr-vb-senior-night',
     'campus-pg-sr-vb-kitsilano',
@@ -288,15 +282,17 @@ test('all articles except Jerry Wang, Amber Hao, Justin Zhang, Bruce Guo, Bela H
       ? 'Jerry Wang'
       : amberIds.has(en.id)
         ? 'Amber Hao'
-        : bruceIds.has(en.id)
-          ? 'Bruce Guo'
-          : belaIds.has(en.id)
-            ? 'Bela Hartmann'
-            : lynaIds.has(en.id)
-              ? 'Lyna Hu'
-              : justinIds.has(en.id)
-                ? 'Justin Zhang'
-                : 'Aaron Peng';
+        : tigerIds.has(en.id)
+          ? 'Tiger Zhao'
+          : bruceIds.has(en.id)
+            ? 'Bruce Guo'
+            : belaIds.has(en.id)
+              ? 'Bela Hartmann'
+              : lynaIds.has(en.id)
+                ? 'Lyna Hu'
+                : justinIds.has(en.id)
+                  ? 'Justin Zhang'
+                  : 'Aaron Peng';
 
     if (expected === 'Aaron Peng') aaronCount += 1;
 
@@ -320,6 +316,7 @@ test('all articles except Jerry Wang, Amber Hao, Justin Zhang, Bruce Guo, Bela H
     ARTICLES.length -
       jerryIds.size -
       amberIds.size -
+      tigerIds.size -
       justinIds.size -
       bruceIds.size -
       belaIds.size -
