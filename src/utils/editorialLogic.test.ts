@@ -102,8 +102,8 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
     } else if (channel.id === 'pro-sports') {
       assert.equal(
         layout.compact.length,
-        5,
-        `Expected 5 compact stories on Front Page for channel ${channel.id}`,
+        7,
+        `Expected 7 compact stories on Front Page for channel ${channel.id}`,
       );
       assert.ok(layout.secondaryLead, 'Expected stacked secondary lead story for Pro Sports');
       const ids = new Set([
@@ -111,7 +111,7 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
         layout.secondaryLead.id,
         ...layout.compact.map((c) => c.id),
       ]);
-      assert.equal(ids.size, 7, `Duplicate article ID found in channel ${channel.id}`);
+      assert.equal(ids.size, 9, `Duplicate article ID found in channel ${channel.id}`);
     } else {
       assert.equal(
         layout.compact.length,
@@ -615,7 +615,7 @@ test('All Sports surfaces Vancouver FC Aug 1 (DSC00246 cover & lead) and Aug 14 
   );
 });
 
-test('Pro Sports front page keeps top 5 compact stories while Game 1 sits in All Sports archive', () => {
+test('Pro Sports front page keeps top 7 compact stories (including Aug 14 & Aug 13 Canadians) while Game 1 sits in All Sports archive', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
   const allSportsExtraIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
     (item) => item.id,
@@ -631,6 +631,8 @@ test('Pro Sports front page keeps top 5 compact stories while Game 1 sits in All
       'pro-vancouver-fc-finale',
       'pro-whitecaps-playoff-march',
       'pro-whitecaps-march-amber-hao',
+      'pro-vancouver-canadians-aug14',
+      'pro-vancouver-canadians-tricity',
     ],
   );
   assert.equal(proLayout.compact[2]?.preserveAspectRatio, true);
@@ -658,7 +660,7 @@ test('Pro Sports front page keeps top 5 compact stories while Game 1 sits in All
   );
 });
 
-test('All Sports archive places Tri-City, FC Supra, Pacific FC, Ottawa, Game 1, and Vancouver Rise FC first outside the front page', () => {
+test('All Sports archive places FC Supra, Pacific FC, Ottawa, Game 1, and Vancouver Rise FC outside the front page', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
   const frontPageCompactIds = proLayout.compact.map((item) => item.id);
   const additionalIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
@@ -666,7 +668,6 @@ test('All Sports archive places Tri-City, FC Supra, Pacific FC, Ottawa, Game 1, 
   );
 
   assert.deepEqual(additionalIds, [
-    'pro-vancouver-canadians-tricity',
     'pro-vancouver-fc-supra',
     'pro-vancouver-fc-pacific',
     'pro-vancouver-fc-ottawa',
@@ -760,27 +761,48 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
   }
 });
 
-test('All Sports surfaces August 13 Vancouver Canadians 14-4 Tri-City Dust Devils four-frame dispatch and links it in Weekly Match Reports', () => {
+test('Front Page Pro Sports surfaces August 14 and August 13 Vancouver Canadians dispatches with swapped Aug 13 cover & frame order', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
-  const additionalIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
-    (item) => item.id,
-  );
+  const frontPageCompactIds = proLayout.compact.map((item) => item.id);
 
-  assert.equal(additionalIds[0], 'pro-vancouver-canadians-tricity');
+  assert.equal(frontPageCompactIds[5], 'pro-vancouver-canadians-aug14');
+  assert.equal(frontPageCompactIds[6], 'pro-vancouver-canadians-tricity');
   assert.equal(proLayout.lead?.id, 'pro-vancouver-canadians-g2');
   assert.ok(proLayout.compact.some((item) => item.id === 'pro-vancouver-fc-finale'));
+
+  const aug14 = ARTICLES.find((a) => a.id === 'pro-vancouver-canadians-aug14');
+  assert.ok(aug14);
+  assert.equal(aug14.author, 'Aaron Peng');
+  assert.equal(aug14.footerByline, 'by Aaron Peng');
+  assert.equal(aug14.preserveAspectRatio, true);
+  assert.equal(aug14.imageUrl, '/assets/aistudio/DSC01478_77480305.jpg');
+  assert.equal(aug14.galleryFrames?.length, 5);
+  assert.deepEqual(
+    aug14.galleryFrames?.map((f) => f.imageUrl),
+    [
+      '/assets/aistudio/DSC01478_77480305.jpg',
+      '/assets/aistudio/DSC00803_2956c1ec.jpg',
+      '/assets/aistudio/DSC00760_238dcab2.JPG',
+      '/assets/aistudio/DSC09843_1d109781.jpg',
+      '/assets/aistudio/DSC02572_9d5c5ea5.jpg',
+    ],
+  );
+  assert.ok(
+    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-vancouver-canadians-aug14'),
+    'Expected Weekly Match Reports ticker to link to pro-vancouver-canadians-aug14',
+  );
 
   const tricity = ARTICLES.find((a) => a.id === 'pro-vancouver-canadians-tricity');
   assert.ok(tricity);
   assert.equal(tricity.preserveAspectRatio, true);
-  assert.equal(tricity.imageUrl, '/assets/aistudio/DSC08101__1__526f8dd3.JPG');
+  assert.equal(tricity.imageUrl, '/assets/aistudio/DSC08825_0d7840c3.JPG');
   assert.equal(tricity.galleryFrames?.length, 4);
   assert.deepEqual(
     tricity.galleryFrames?.map((f) => f.imageUrl),
     [
-      '/assets/aistudio/DSC08101__1__526f8dd3.JPG',
-      '/assets/aistudio/DSC08143_5467776d.JPG',
       '/assets/aistudio/DSC08825_0d7840c3.JPG',
+      '/assets/aistudio/DSC08143_5467776d.JPG',
+      '/assets/aistudio/DSC08101__1__526f8dd3.JPG',
       '/assets/aistudio/DSC08518_f61a25ad.JPG',
     ],
   );

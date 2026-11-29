@@ -140,6 +140,12 @@ export const WEEKLY_MATCH_REPORTS: WeeklyReportItem[] = [
     articleId: 'pro-vancouver-canadians-g2',
   },
   {
+    id: 'wk-canadians-aug14',
+    tag: 'CANADIANS · AUG 14',
+    summary: 'Down to the final out before 5,750 fans at Nat Bailey Stadium: Vancouver Canadians battle Tri-City Dust Devils to a 4–5 finish (5-frame gallery)',
+    articleId: 'pro-vancouver-canadians-aug14',
+  },
+  {
     id: 'wk-canadians-tricity',
     tag: 'CANADIANS · AUG 13',
     summary: 'Vancouver Canadians erupt late behind Maddox Latta’s 3-run homer and Max Viera’s grand slam to rout Tri-City Dust Devils 14–4 at Nat Bailey Stadium',

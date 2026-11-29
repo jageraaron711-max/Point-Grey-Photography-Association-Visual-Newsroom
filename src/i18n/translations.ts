@@ -652,6 +652,10 @@ const WEEKLY_MATCH_REPORTS_ZH: Record<string, { tag: string; summary: string }> 
     tag: '加拿大人队 · 9 月 9 日',
     summary: '温哥华加拿大人队十局 5–4 再见尤金夺下第二战，系列赛 2–0 占得先机（6 帧图集）',
   },
+  'wk-canadians-aug14': {
+    tag: '加拿大人队 · 8 月 14 日',
+    summary: '5,750 名观众见证纳特球场激战至最后一刻：温哥华加拿大人队 4–5 惜败三城尘魔队（5 帧宽画幅图集）',
+  },
   'wk-canadians-tricity': {
     tag: '加拿大人队 · 8 月 13 日',
     summary: '温哥华加拿大人队末局爆发，凭 Maddox Latta 三分炮与 Max Viera 满贯全垒打 14–4 大胜三城尘魔队',

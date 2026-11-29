@@ -967,6 +967,54 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     },
   },
 
+  'pro-vancouver-canadians-aug14': {
+    categoryLabel: '职业体育',
+    seriesLabel: 'NWL · 8 月 14 日夜赛',
+    headline: '纳特球场激战至最后一刻：5,750 名观众见证温哥华加拿大人队 4–5 惜败三城尘魔队',
+    deck: '在大胜 14–4 后的次日周五夜（8 月 14 日），温哥华加拿大人队在 Nat Bailey 球场灯火下顽强反扑至最后一局，最终 4–5 惜败三城尘魔队——摄影：Aaron Peng。',
+    authorRole: '棒球与场边摄影 · PG 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PG 视觉新闻社 · Nat Bailey 球场',
+    photoCaption: '周五夜灯火下的纳特球场：8 月 14 日对阵三城尘魔队的 4–5 焦灼之战中，温哥华加拿大人队击球员在 5,750 名观众注视下站上本垒。',
+    topics: ['温哥华加拿大人队', '棒球'],
+    body: [
+      '在单场狂轰 14 分大胜后的 24 小时，温哥华加拿大人队于 2026 年 8 月 14 日周五夜重返 Nat Bailey 球场，在 5,750 名热情球迷的助威声中与三城尘魔队（Tri-City Dust Devils）展开了一场悬念拉满的一分之差拉锯战。',
+      '与前一晚的末局狂潮不同，本场比赛的每一次投打与跑垒都扣人心弦。三城队凭借 Jean Joseph 第六局的两分炮与全场三分打点占据先机，而温哥华在安打数上与对手战成 7–7 并在中后局持续追分，可惜最终在三城牛棚关门下以 4–5 惜败。',
+      '由 Aaron Peng 从纳特球场高处看台以 16:9 宽画幅定格的这五帧影像，完整串联起赛场各个角落：满座看台前的本垒对决、佩戴亮青色手套的 25 号投手与一垒手 3 号紧盯启动离垒的三城 19 号跑者、外野手在条纹绿茵上挥臂长传回防、暮色球场光束直切红土投手丘的静谧一瞬，以及三位身着白色“The Nat”球衣的外野手在深绿外野墙前凌空撞胸的默契瞬间。',
+    ],
+    pullQuote: {
+      text: '周五夜纳特球场的一分之争——5,750 名观众屏息凝望本垒，灯塔照亮条纹外野草皮，每一寸垒包都拼至最后一个出局数。',
+      attribution: 'Aaron Peng · 8 月 14 日 Nat Bailey 球场',
+    },
+    galleryFrames: {
+      'vc-aug14-home-plate': {
+        caption: '周五满座看台前：温哥华加拿大人队击球员在本垒蓄势待发，20 号队友在打击准备区注视战局。',
+        exif: 'Nat Bailey 球场 · 2026 年 8 月 14 日 · 温哥华加拿大人队 4–5 三城 · 本垒',
+        photographer: 'Aaron Peng',
+      },
+      'vc-aug14-infield-action': {
+        caption: '一垒拉锯：戴着青色手套的 25 号投手与守垒的 3 号一垒手高度戒备，三城 19 号跑者踏红鞋起跑离垒。',
+        exif: 'Nat Bailey 球场 · 2026 年 8 月 14 日 · 内野与跑垒',
+        photographer: 'Aaron Peng',
+      },
+      'vc-aug14-outfield-throw': {
+        caption: '外野长传：身着白色“The Nat”球衣的加拿大人队外野手跨过条纹草皮，扬臂将球回传内野。',
+        exif: 'Nat Bailey 球场 · 2026 年 8 月 14 日 · 外野回传',
+        photographer: 'Aaron Peng',
+      },
+      'vc-aug14-mound-dusk': {
+        caption: '暮色投手丘：一束球场灯光斜切绿茵直指红土丘，温哥华先发投手收拢手套确认暗号。',
+        exif: 'Nat Bailey 球场 · 2026 年 8 月 14 日 · 投手丘',
+        photographer: 'Aaron Peng',
+      },
+      'vc-aug14-outfield-jump': {
+        caption: '外野同心：三位身着白色主场球衣的加拿大人队外野手（含 20 号）在 Clark Woods LLP 绿墙前同步起跳撞胸致意。',
+        exif: 'Nat Bailey 球场 · 2026 年 8 月 14 日 · 外野互动',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
   'pro-vancouver-canadians-tricity': {
     categoryLabel: '职业体育',
     seriesLabel: 'NWL · 8 月 13 日夜赛',
@@ -974,7 +1022,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     deck: '8 月 13 日在 Nat Bailey 球场第七局仍以 3–4 落后的局面下，Maddox Latta 轰出反超三分炮，Max Viera 第八局再添满贯全垒打，率温哥华队豪取六连胜。',
     authorRole: '棒球与场边摄影 · PG 视觉新闻社',
     photoCredit: '摄影：Aaron Peng / PG 视觉新闻社 · Nat Bailey 球场',
-    photoCaption: '高空记者席俯拍击球瞬间：温哥华加拿大人队 26 号击球员精准咬中球心，三城尘魔队 25 号捕手与主审紧盯挥棒轨迹。',
+    photoCaption: '热点三垒贴身触杀：三城三垒手跨过边线白粉飞扑触杀滑垒的温哥华加拿大人队跑者，三垒指导教练 14 号在界外线旁密切关注。',
     topics: ['温哥华加拿大人队', '棒球'],
     body: [
       '2026 年 8 月 13 日周四夜，温哥华加拿大人队与三城尘魔队（Tri-City Dust Devils）在 Nat Bailey 球场的前六局打得如同一场紧绷的夏季投手战。Jake Casey 首局安打先声夺人，三城第三局迅速扳平，随后温哥华凭借积极跑垒屡屡在三垒制造防守压力，并借 Ryan Sprock 的打点三垒安打将比分扩大到 3–1。',
@@ -989,7 +1037,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     galleryFrames: {
       'vc-tricity-swing': {
         caption: '瞬息击球：温哥华加拿大人队 26 号在三城捕手 25 号与本垒主审眼前精准挥棒击中来球。',
-        exif: 'Nat Bailey 球场 · 2026 年 8 月 13 日 · 温哥华加拿大人队 14–4 三城 · 本垒',
+        exif: 'Nat Bailey 球场 · 2026 年 8 月 13 日 · 本垒',
       },
       'vc-tricity-third-safe': {
         caption: '果敢跑垒：温哥华加拿大人队 38 号安全滑上三垒，来球从三城三垒手 8 号身旁弹开，三垒指导教练 14 号紧盯球路。',
@@ -997,7 +1045,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
       },
       'vc-tricity-third-tag': {
         caption: '热点三垒贴身触杀：三城三垒手跨过边线白粉飞扑触杀滑垒跑者，14 号教练在界外线旁密切关注。',
-        exif: 'Nat Bailey 球场 · 2026 年 8 月 13 日 · 三垒触杀',
+        exif: 'Nat Bailey 球场 · 2026 年 8 月 13 日 · 温哥华加拿大人队 14–4 三城 · 三垒触杀',
       },
       'vc-tricity-axis': {
         caption: '一帧囊括 60 英尺 6 英寸：三城投手在圆形红土丘完成投球瞬间，温哥华加拿大人队 8 号于本垒迎球挥棒。',
