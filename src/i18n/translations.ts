@@ -185,8 +185,8 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
   en: {
     openMenuAria: 'Open navigation menu',
     closeMenuAria: 'Close navigation menu',
-    frontPageAria: 'PG Visual Newsroom Front Page',
-    emblemAlt: 'PG Visual Newsroom official emblem',
+    frontPageAria: 'PGPA Visual Newsroom Front Page',
+    emblemAlt: 'PGPA Visual Newsroom official emblem',
     primarySectionsAria: 'Primary sections',
     mobileSectionsAria: 'Mobile sections',
     frontPage: 'Front Page',
@@ -244,9 +244,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     alertsActiveLabel: 'Dispatch Alerts Active',
     alertsAlreadySubscribed: 'Your email is already on the Morning Briefing & upload alert list.',
     alertsConfirmed:
-      'Confirmed — you will be notified first whenever PG Visual Newsroom publishes new stories.',
+      'Confirmed — you will be notified first whenever PGPA Visual Newsroom publishes new stories.',
     alertsDefaultStatus:
-      'You will be notified first when new PG Visual Newsroom reports are uploaded.',
+      'You will be notified first when new PGPA Visual Newsroom reports are uploaded.',
     changeEmail: 'Change email',
     emailSrLabel: 'Email address for Morning Briefing',
     emailPlaceholder: 'Enter your email address (e.g. reader@pgss.ca)',
@@ -259,7 +259,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     subscribeModalTitle: 'Get Notified When New Stories Go Live',
     closeSubscribeAria: 'Close subscription dialog',
     preferencesUpdated: 'Alert Preferences Updated',
-    subscribedHeading: 'You’re Subscribed to PG Visual Newsroom',
+    subscribedHeading: 'You’re Subscribed to PGPA Visual Newsroom',
     subscribedInstantBody:
       'immediately whenever Point Grey Secondary Photography Club uploads new sports galleries, cityscapes, or STORMFRAME posters.',
     subscribedMorningBody:
@@ -318,11 +318,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     footerSaved: (count) => `Saved (${count})`,
     footerAlertsPrefix: 'Alerts:',
     footerEmailAlerts: 'Email Alerts',
-    footerCopyright: '© 2026 PG Visual Newsroom — Point Grey Secondary School Photography Club.',
+    footerCopyright: '© 2026 PGPA Visual Newsroom — Point Grey Secondary School Photography Club.',
     footerMetaLine: 'Vancouver · Sports · Cityscapes · STORMFRAME',
 
     assistantTitle: 'Newsroom Desk',
-    assistantSubtitle: 'PG Visual Newsroom · Web Search & Quick Desk',
+    assistantSubtitle: 'PGPA Visual Newsroom · Web Search & Quick Desk',
     clearConversationAria: 'Clear conversation',
     closeAssistantAria: 'Close Newsroom Desk',
     groundingModeAria: 'Assistant grounding mode',
@@ -357,8 +357,8 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
   zh: {
     openMenuAria: '打开导航菜单',
     closeMenuAria: '关闭导航菜单',
-    frontPageAria: 'PG 视觉新闻社首页',
-    emblemAlt: 'PG 视觉新闻社官方徽标',
+    frontPageAria: 'PGPA 视觉新闻社首页',
+    emblemAlt: 'PGPA 视觉新闻社官方徽标',
     primarySectionsAria: '主栏目导航',
     mobileSectionsAria: '移动端栏目导航',
     frontPage: '头版首页',
@@ -414,8 +414,8 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       '留下您的邮箱，Point Grey 中学摄影社将在校园体育、职业赛场报道或全新海报上线时第一时间通知您。',
     alertsActiveLabel: '推送提醒已开启',
     alertsAlreadySubscribed: '该邮箱已在晨间简报与更新提醒名单中。',
-    alertsConfirmed: '订阅成功 —— PG 视觉新闻社发布新报道时将第一时间通知您。',
-    alertsDefaultStatus: 'PG 视觉新闻社上线新报道时，您将第一时间收到邮件提醒。',
+    alertsConfirmed: '订阅成功 —— PGPA 视觉新闻社发布新报道时将第一时间通知您。',
+    alertsDefaultStatus: 'PGPA 视觉新闻社上线新报道时，您将第一时间收到邮件提醒。',
     changeEmail: '更换邮箱',
     emailSrLabel: '用于接收晨间简报的电子邮箱',
     emailPlaceholder: '请输入电子邮箱（例如 reader@pgss.ca）',
@@ -428,7 +428,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     subscribeModalTitle: '新报道上线，第一时间获悉',
     closeSubscribeAria: '关闭订阅弹窗',
     preferencesUpdated: '推送偏好已更新',
-    subscribedHeading: '您已订阅 PG 视觉新闻社',
+    subscribedHeading: '您已订阅 PGPA 视觉新闻社',
     subscribedInstantBody:
       '—— 每当 Point Grey 中学摄影社上传全新体育图集、城市风貌或 STORMFRAME 海报时即刻发送通知。',
     subscribedMorningBody:
@@ -485,11 +485,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     footerSaved: (count) => `已收藏 (${count})`,
     footerAlertsPrefix: '已订阅：',
     footerEmailAlerts: '邮件提醒',
-    footerCopyright: '© 2026 PG 视觉新闻社 — Point Grey 中学摄影社。',
+    footerCopyright: '© 2026 PGPA 视觉新闻社 — Point Grey 中学摄影社。',
     footerMetaLine: '温哥华 · 体育 · 城市风貌 · STORMFRAME',
 
     assistantTitle: '新闻编辑部助手',
-    assistantSubtitle: 'PG 视觉新闻社 · 实时搜索与快速问答',
+    assistantSubtitle: 'PGPA 视觉新闻社 · 实时搜索与快速问答',
     clearConversationAria: '清空对话',
     closeAssistantAria: '关闭新闻编辑部助手',
     groundingModeAria: '助手检索模式',

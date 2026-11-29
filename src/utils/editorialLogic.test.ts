@@ -574,7 +574,7 @@ test('buildArticleShareUrl, extractArticleIdFromUrl, and buildArticleSharePayloa
   assert.equal(extractArticleIdFromUrl('?other=123'), null);
 
   const payload = buildArticleSharePayload(sample, 'https://pgnewsroom.ca/');
-  assert.equal(payload.title, `${sample.headline} — PG Visual Newsroom`);
+  assert.equal(payload.title, `${sample.headline} — PGPA Visual Newsroom`);
   assert.equal(payload.text, sample.deck);
   assert.equal(payload.url, `https://pgnewsroom.ca/?article=${encodeURIComponent(sample.id)}`);
 });

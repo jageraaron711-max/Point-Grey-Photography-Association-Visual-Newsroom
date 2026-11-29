@@ -359,7 +359,7 @@ export function buildArticleSharePayload(
   baseUrl: string,
 ): ArticleSharePayload {
   return {
-    title: `${article.headline} — PG Visual Newsroom`,
+    title: `${article.headline} — PGPA Visual Newsroom`,
     text: article.deck,
     url: buildArticleShareUrl(baseUrl, article.id),
   };

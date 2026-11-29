@@ -38,12 +38,12 @@ test('normalizeChatTurns filters invalid turns and caps conversation history', (
       { role: 'user', text: '  Hello desk  ' },
       { role: 'model', text: '' },
       { role: 'system', text: 'ignored' },
-      { role: 'model', text: 'Welcome to PG Visual Newsroom.' },
+      { role: 'model', text: 'Welcome to PGPA Visual Newsroom.' },
     ],
     2,
   );
   assert.deepEqual(turns, [
     { role: 'user', text: 'Hello desk' },
-    { role: 'model', text: 'Welcome to PG Visual Newsroom.' },
+    { role: 'model', text: 'Welcome to PGPA Visual Newsroom.' },
   ]);
 });

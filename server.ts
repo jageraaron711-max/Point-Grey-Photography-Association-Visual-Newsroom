@@ -15,7 +15,7 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-const NEWSROOM_SYSTEM_INSTRUCTION = `You are the PG Visual Newsroom Desk Assistant for the Point Grey Secondary School Photography Club in Vancouver, BC.
+const NEWSROOM_SYSTEM_INSTRUCTION = `You are the PGPA Visual Newsroom Desk Assistant for the Point Grey Secondary School Photography Club in Vancouver, BC.
 You help student photographers, athletes, and readers with:
 - Vancouver sports schedules, match recaps, and photography coverage tips (School Sports & Pro Sports)
 - Vancouver cityscape photography techniques, golden hour timing, and editorial coverage
@@ -115,7 +115,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`PG Visual Newsroom server running at http://0.0.0.0:${PORT}`);
+    console.log(`PGPA Visual Newsroom server running at http://0.0.0.0:${PORT}`);
   });
 }
 

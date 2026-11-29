@@ -106,7 +106,7 @@ export function Header({
                 className="h-7 w-7 sm:h-10 sm:w-10 rounded-full object-contain shrink-0"
               />
               <span className="font-masthead flex items-baseline gap-1 sm:gap-1.5 text-[13px] sm:text-[22px] font-extrabold tracking-[0.02em] sm:tracking-[0.04em] leading-none">
-                <span className="text-[var(--accent-blue)]">PG</span>
+                <span className="text-[var(--accent-blue)]">PGPA</span>
                 <span className="text-[var(--text-primary)]">
                   <span className="hidden sm:inline">VISUAL </span>NEWSROOM
                 </span>

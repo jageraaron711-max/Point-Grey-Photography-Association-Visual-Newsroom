@@ -46,7 +46,7 @@ export function Footer({
                 className="h-9 w-9 rounded-full object-contain shrink-0"
               />
               <span className="font-masthead flex items-baseline gap-1.5 text-xl font-extrabold tracking-[0.04em] leading-none sm:text-2xl">
-                <span className="text-[var(--accent-blue)]">PG</span>
+                <span className="text-[var(--accent-blue)]">PGPA</span>
                 <span className="text-[var(--text-primary)]">VISUAL NEWSROOM</span>
               </span>
             </button>
