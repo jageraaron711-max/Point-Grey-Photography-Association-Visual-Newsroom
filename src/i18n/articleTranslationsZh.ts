@@ -1178,7 +1178,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     deck: '在 Nat Bailey 球场 75 周年纪念之秋，温哥华队凭借 Austin Smith 的满贯炮与 Ryan Sprock 第八局高飞牺牲打逆转 0–3 落后，以 8–7 险胜尤金。',
     authorRole: '棒球与场边摄影 · PGPA 视觉新闻社',
     photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Nat Bailey 球场',
-    photoCaption: '身披 75 周年奶油色“The Nat”纪念球衣站上打击区，满座看台屏息注视总决赛第一战每一颗投球。',
+    photoCaption: '夜灯下的狂喜：温哥华加拿大人队 26 号在 38 号与 6 号身旁振臂高呼，庆祝球队 8–7 拿下西北联盟总决赛首战开门红。',
     topics: ['温哥华加拿大人队', '棒球'],
     body: [
       'Nat Bailey 球场的季后赛棒球总有着无可替代的韵律：满座红白看台的木质拍手声、深绿外野墙上手工悬挂的比分牌，以及缝有球场 75 周年徽章的奶油色“The Nat”球衣。2026 西北联盟冠军系列赛首战对阵尤金翡翠队，在三小时内把所有经典元素演绎到极致。',
@@ -1193,7 +1193,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     galleryFrames: {
       'vc-g1-batter': {
         caption: '满座看台前的专注：温哥华加拿大人队 38 号身穿 75 周年奶油色“The Nat”球衣站上总决赛首战打击区。',
-        exif: 'Nat Bailey 球场 · NWL 总决赛第一场 · 温哥华加拿大人队 8–7 尤金',
+        exif: 'Nat Bailey 球场 · NWL 总决赛第一场 · 本垒打击区',
       },
       'vc-g1-scoreboard': {
         caption: '追赶早期 0–3 落后：温哥华加拿大人队 3 号在标志性的深绿色手动记分牌下注视场内局势。',
@@ -1201,7 +1201,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
       },
       'vc-g1-celebration': {
         caption: '夜灯下的狂喜：加拿大人队 26 号在 38 号与 6 号身旁振臂高呼，庆祝球队 8–7 拿下总决赛开门红。',
-        exif: 'Nat Bailey 球场 · NWL 总决赛第一场 · 赛后欢庆',
+        exif: 'Nat Bailey 球场 · NWL 总决赛第一场 · 温哥华加拿大人队 8–7 尤金 · 赛后欢庆',
       },
     },
     footerByline: '摄影与报道：Aaron Peng',

@@ -102,7 +102,7 @@ export function getChannelLayout(articles: Article[], channelId: ChannelId): Cha
 
   const maxCompact =
     channelId === 'pro-sports'
-      ? 7
+      ? 9
       : channelId === 'cityscapes' ||
           channelId === 'campus-sports' ||
           channelId === 'campus-events'

@@ -73,21 +73,9 @@ export interface UIStrings {
   noStoriesFoundHint: string;
   clearFilter: string;
 
-  // Morning Briefing
-  morningBriefingKicker: string;
-  morningBriefingHeading: string;
-  morningBriefingDesc: string;
-  alertsActiveLabel: string;
-  alertsAlreadySubscribed: string;
-  alertsConfirmed: string;
-  alertsDefaultStatus: string;
-  changeEmail: string;
-  emailSrLabel: string;
-  emailPlaceholder: string;
+  // Email validation
   emailInvalidDefault: string;
   emailSaveError: string;
-  morningBriefingFootNote: string;
-  readersSubscribed: (count: number) => string;
 
   // Subscribe Modal
   dispatchEmailAlerts: string;
@@ -237,23 +225,8 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       'No published stories matched your current search. Return to the front page to browse all sections.',
     clearFilter: 'Clear filter',
 
-    morningBriefingKicker: 'Morning Briefing',
-    morningBriefingHeading: 'New Sports Galleries, Cityscapes & STORMFRAME Drops — Straight to Your Inbox',
-    morningBriefingDesc:
-      'Sign up with your email so Point Grey Secondary School Photography Club can notify you first whenever new school sports, pro sideline stories, or poster editions go live.',
-    alertsActiveLabel: 'Dispatch Alerts Active',
-    alertsAlreadySubscribed: 'Your email is already on the Morning Briefing & upload alert list.',
-    alertsConfirmed:
-      'Confirmed — you will be notified first whenever PGPA Visual Newsroom publishes new stories.',
-    alertsDefaultStatus:
-      'You will be notified first when new PGPA Visual Newsroom reports are uploaded.',
-    changeEmail: 'Change email',
-    emailSrLabel: 'Email address for Morning Briefing',
-    emailPlaceholder: 'Enter your email address (e.g. reader@pgss.ca)',
     emailInvalidDefault: 'Enter a valid email address.',
     emailSaveError: 'Unable to save email subscription.',
-    morningBriefingFootNote: 'Instant upload alerts & Morning Briefing · Free for Point Grey readers',
-    readersSubscribed: (count) => `${count} ${count === 1 ? 'reader' : 'readers'} subscribed`,
 
     dispatchEmailAlerts: 'Dispatch Email Alerts',
     subscribeModalTitle: 'Get Notified When New Stories Go Live',
@@ -408,21 +381,8 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     noStoriesFoundHint: '当前搜索条件暂无匹配内容，请返回头版浏览全部栏目。',
     clearFilter: '清除筛选',
 
-    morningBriefingKicker: '晨间简报',
-    morningBriefingHeading: '最新体育图集、城市风貌与 STORMFRAME 海报 —— 第一时间送达邮箱',
-    morningBriefingDesc:
-      '留下您的邮箱，Point Grey 中学摄影社将在校园体育、职业赛场报道或全新海报上线时第一时间通知您。',
-    alertsActiveLabel: '推送提醒已开启',
-    alertsAlreadySubscribed: '该邮箱已在晨间简报与更新提醒名单中。',
-    alertsConfirmed: '订阅成功 —— PGPA 视觉新闻社发布新报道时将第一时间通知您。',
-    alertsDefaultStatus: 'PGPA 视觉新闻社上线新报道时，您将第一时间收到邮件提醒。',
-    changeEmail: '更换邮箱',
-    emailSrLabel: '用于接收晨间简报的电子邮箱',
-    emailPlaceholder: '请输入电子邮箱（例如 reader@pgss.ca）',
     emailInvalidDefault: '请输入有效的电子邮箱地址。',
     emailSaveError: '暂时无法保存订阅信息。',
-    morningBriefingFootNote: '即时上线通知与晨间简报 · Point Grey 读者免费订阅',
-    readersSubscribed: (count) => `已有 ${count} 位读者订阅`,
 
     dispatchEmailAlerts: '邮件更新提醒',
     subscribeModalTitle: '新报道上线，第一时间获悉',

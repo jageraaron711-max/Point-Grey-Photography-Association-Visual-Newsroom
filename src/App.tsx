@@ -34,7 +34,6 @@ import {
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ChannelSectionBlock } from './components/ChannelSectionBlock';
-import { MorningBriefingBand } from './components/MorningBriefingBand';
 import { PosterGallerySection } from './components/PosterGallerySection';
 import { PosterLightboxModal } from './components/PosterLightboxModal';
 import { FilteredFeedView } from './components/FilteredFeedView';
@@ -527,19 +526,6 @@ function NewsroomApp() {
                 partitionsAriaLabel={t.campusDivisionsAria}
               />
             )}
-
-            {/* Subtle Hairline Separator */}
-            <div role="separator" className="border-t border-[var(--border-hairline)]" />
-
-            {/* Morning Briefing Email Alert Band */}
-            <MorningBriefingBand
-              activeSubscriber={activeSubscriber}
-              subscriberCount={subscribers.length}
-              onSubscribe={(email, source) =>
-                handleRegisterSubscriber(email, 'morning-briefing', source)
-              }
-              onUnsubscribe={handleRemoveSubscriber}
-            />
 
             {/* Subtle Hairline Separator */}
             <div role="separator" className="border-t border-[var(--border-hairline)]" />

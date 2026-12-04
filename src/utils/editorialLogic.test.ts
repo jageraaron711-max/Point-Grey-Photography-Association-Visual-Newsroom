@@ -102,8 +102,8 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
     } else if (channel.id === 'pro-sports') {
       assert.equal(
         layout.compact.length,
-        7,
-        `Expected 7 compact stories on Front Page for channel ${channel.id}`,
+        9,
+        `Expected 9 compact stories on Front Page for channel ${channel.id}`,
       );
       assert.ok(layout.secondaryLead, 'Expected stacked secondary lead story for Pro Sports');
       const ids = new Set([
@@ -111,7 +111,7 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
         layout.secondaryLead.id,
         ...layout.compact.map((c) => c.id),
       ]);
-      assert.equal(ids.size, 9, `Duplicate article ID found in channel ${channel.id}`);
+      assert.equal(ids.size, 11, `Duplicate article ID found in channel ${channel.id}`);
     } else {
       assert.equal(
         layout.compact.length,
@@ -615,11 +615,8 @@ test('All Sports surfaces Vancouver FC Aug 1 (DSC00246 cover & lead) and Aug 14 
   );
 });
 
-test('Pro Sports front page keeps top 7 compact stories (including Aug 14 & Aug 13 Canadians) while Game 1 sits in All Sports archive', () => {
+test('Pro Sports front page keeps top 9 compact stories (including FC Supra & Canadians Game 1 with swapped celebration cover)', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
-  const allSportsExtraIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
-    (item) => item.id,
-  );
 
   assert.equal(proLayout.lead?.id, 'pro-vancouver-canadians-g2');
   assert.equal(proLayout.lead?.preserveAspectRatio, true);
@@ -633,10 +630,23 @@ test('Pro Sports front page keeps top 7 compact stories (including Aug 14 & Aug 
       'pro-whitecaps-march-amber-hao',
       'pro-vancouver-canadians-aug14',
       'pro-vancouver-canadians-tricity',
+      'pro-vancouver-fc-supra',
+      'pro-vancouver-canadians-g1',
     ],
   );
   assert.equal(proLayout.compact[2]?.preserveAspectRatio, true);
-  assert.ok(allSportsExtraIds.includes('pro-vancouver-canadians-g1'));
+
+  const g1 = ARTICLES.find((a) => a.id === 'pro-vancouver-canadians-g1');
+  assert.ok(g1);
+  assert.equal(g1.imageUrl, '/assets/aistudio/DSC06818_b9256e0e.jpg');
+  assert.deepEqual(
+    g1.galleryFrames?.map((f) => f.imageUrl),
+    [
+      '/assets/aistudio/DSC06818_b9256e0e.jpg',
+      '/assets/aistudio/DSC07238_eb531296.jpg',
+      '/assets/aistudio/DSC03734_66645c68.jpg',
+    ],
+  );
 
   const g2 = ARTICLES.find((a) => a.id === 'pro-vancouver-canadians-g2');
   assert.ok(g2);
@@ -660,7 +670,7 @@ test('Pro Sports front page keeps top 7 compact stories (including Aug 14 & Aug 
   );
 });
 
-test('All Sports archive places FC Supra, Pacific FC, Ottawa, Game 1, and Vancouver Rise FC outside the front page', () => {
+test('All Sports archive places Pacific FC, Ottawa, and Vancouver Rise FC outside the front page', () => {
   const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
   const frontPageCompactIds = proLayout.compact.map((item) => item.id);
   const additionalIds = getAdditionalChannelArticles(ARTICLES, 'pro-sports', proLayout).map(
@@ -668,10 +678,8 @@ test('All Sports archive places FC Supra, Pacific FC, Ottawa, Game 1, and Vancou
   );
 
   assert.deepEqual(additionalIds, [
-    'pro-vancouver-fc-supra',
     'pro-vancouver-fc-pacific',
     'pro-vancouver-fc-ottawa',
-    'pro-vancouver-canadians-g1',
     'hero-stanford-sideline',
   ]);
   for (const removedId of ['latest-3', 'pro-lead', 'pro-c3', 'pro-c4']) {
