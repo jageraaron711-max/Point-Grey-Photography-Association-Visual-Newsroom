@@ -10,6 +10,7 @@ import type {
   WeeklyReportItem,
 } from '../types/editorial';
 import { POSTER_ARCHIVE_META } from '../data/curatedArchive';
+import { ARTICLE_EDITORIAL_META } from '../data/articleMeta';
 import { ARTICLE_TRANSLATIONS_ZH } from './articleTranslationsZh';
 
 export function getNextLocale(current: Locale): Locale {
@@ -17,6 +18,12 @@ export function getNextLocale(current: Locale): Locale {
 }
 
 export interface UIStrings {
+  // Brand & Masthead
+  brandName: string;
+  brandShort: string;
+  brandTagline: string;
+  skipToContent: string;
+
   // Header & Navigation
   openMenuAria: string;
   closeMenuAria: string;
@@ -29,6 +36,7 @@ export interface UIStrings {
   ubcThunderbirds: string;
   campusSports: string;
   campusEvents: string;
+  selectedCoverage: string;
   askDesk: string;
   askDeskAria: string;
   askDeskTitle: string;
@@ -44,6 +52,10 @@ export interface UIStrings {
   languageSwitchTitle: string;
   weeklyReportsAria: string;
   weeklyReportsLabel: string;
+  pauseBriefs: string;
+  resumeBriefs: string;
+  hideBriefs: string;
+  showBriefs: string;
   searchDispatchesAria: string;
   searchPlaceholder: string;
   clearSearchAria: string;
@@ -57,13 +69,20 @@ export interface UIStrings {
   readTributeLabel: string;
   sportsDivisionsAria: string;
   campusDivisionsAria: string;
+  photoEssayFiltersAria: string;
+  filterAllEssays: string;
+  filterUrbanEssays: string;
+  filterNatureEssays: string;
   allSectionPrefix: string;
   readDispatch: string;
   moreInPrefix: string;
   archiveSubtitle: string;
+  archiveDateFallback: string;
+  updatedLabel: string;
 
-  // Filtered feed
+  // Filtered feed & Search
   savedReadingListTitle: string;
+  savedLocalNote: string;
   personalArchiveSubtitle: string;
   searchResultsSubtitle: string;
   topicArchiveSubtitle: string;
@@ -72,6 +91,12 @@ export interface UIStrings {
   noStoriesFound: string;
   noStoriesFoundHint: string;
   clearFilter: string;
+  matchingArticlesHeading: string;
+  matchingPostersHeading: string;
+  allTypesLabel: string;
+  articlesOnlyLabel: string;
+  postersOnlyLabel: string;
+  browseTeamsPrompt: string;
 
   // Email validation
   emailInvalidDefault: string;
@@ -87,7 +112,9 @@ export interface UIStrings {
   subscribedMorningBody: string;
   weWillNotifyPrefix: string;
   returnToNewsroom: string;
-  useAnotherEmail: string;
+  changeEmail: string;
+  unsubscribeLabel: string;
+  subscribePrivacyNote: string;
   subscribeIntro: string;
   notificationCadence: string;
   instantAlertsTitle: string;
@@ -110,18 +137,35 @@ export interface UIStrings {
   savedLabel: string;
   saveLabel: string;
   closeArticleAria: string;
+  backToSectionPrefix: string;
   playingVideoPrefix: string;
   dispatchFallback: string;
   previewVideoLabel: (duration: string) => string;
   frameCounter: (current: number, total: number) => string;
   viewFrameAria: (index: number) => string;
+  prevFrameAria: string;
+  nextFrameAria: string;
+  zoomFrameLabel: string;
+  exitZoomLabel: string;
+  copyFrameLinkLabel: string;
+  frameLinkCopiedLabel: string;
   topicsLabel: string;
+  authorLabel: string;
+  photographerLabel: string;
+  eventDateLabel: string;
+  venueLabel: string;
+  scopeLabel: string;
+  officialSourcesHeading: string;
+  relatedDispatchesHeading: string;
+  correctionHeading: string;
 
   // Poster Gallery & Lightbox
   inspectPosterAria: (code: string, title: string) => string;
   prevPosterAria: string;
   nextPosterAria: string;
   closePosterAria: string;
+  copyPosterLinkLabel: string;
+  posterLinkCopiedLabel: string;
   archivalProofSuffix: string;
   backgroundStoryHeading: string;
   designPrintNotesHeading: string;
@@ -129,15 +173,16 @@ export interface UIStrings {
   photographyByLabel: string;
   locationLabel: string;
   cameraOpticsLabel: string;
+  digitalPreviewLabel: string;
   printSpecLabel: string;
   editionLabel: string;
 
-  // Thought of the Day & Footer
+  // Footer
   thoughtOfTheDay: string;
   nextReflection: string;
   footerClubLine: string;
   footerSaved: (count: number) => string;
-  footerAlertsPrefix: string;
+  footerManageAlerts: string;
   footerEmailAlerts: string;
   footerCopyright: string;
   footerMetaLine: string;
@@ -167,14 +212,20 @@ export interface UIStrings {
   sendLabel: string;
   assistantReachError: string;
   assistantGenericError: string;
+  assistantTrySiteSearch: string;
 }
 
 export const UI_STRINGS: Record<Locale, UIStrings> = {
   en: {
+    brandName: 'PGPA Visual Newsroom',
+    brandShort: 'PGPA',
+    brandTagline: 'Youth-led photography and reporting on sports, schools and community life in Metro Vancouver.',
+    skipToContent: 'Skip to main content',
+
     openMenuAria: 'Open navigation menu',
     closeMenuAria: 'Close navigation menu',
     frontPageAria: 'PGPA Visual Newsroom Front Page',
-    emblemAlt: 'PGPA Visual Newsroom official emblem',
+    emblemAlt: 'PGPA Visual Newsroom emblem',
     primarySectionsAria: 'Primary sections',
     mobileSectionsAria: 'Mobile sections',
     frontPage: 'Front Page',
@@ -182,6 +233,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     ubcThunderbirds: 'UBC Thunderbirds',
     campusSports: 'Campus Sports',
     campusEvents: 'Campus Events',
+    selectedCoverage: 'Selected Coverage',
     askDesk: 'Ask Desk',
     askDeskAria: 'Open Newsroom Desk assistant',
     askDeskTitle: 'Open Newsroom Desk (Web Search & Quick Desk)',
@@ -191,66 +243,86 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     themeAutoAria: 'Theme: Follow System (click to switch to Light)',
     themeLightAria: 'Theme: Light Mode (click to switch to Dark)',
     themeDarkAria: 'Theme: Dark Mode (click to follow System)',
-    subscribe: 'Subscribe',
+    subscribe: 'Alerts',
     languageSwitchLabel: '中文',
     languageSwitchAria: 'Switch language to Simplified Chinese',
     languageSwitchTitle: '切换至中文 (Switch to Chinese)',
-    weeklyReportsAria: 'Weekly Match Reports',
-    weeklyReportsLabel: 'Weekly Reports',
-    searchDispatchesAria: 'Search dispatches',
-    searchPlaceholder: 'Search stories...',
+    weeklyReportsAria: 'Recent newsroom briefs',
+    weeklyReportsLabel: 'Recent Briefs',
+    pauseBriefs: 'Pause',
+    resumeBriefs: 'Resume',
+    hideBriefs: 'Hide',
+    showBriefs: 'Show briefs',
+    searchDispatchesAria: 'Search stories and posters',
+    searchPlaceholder: 'Search stories, teams, authors, STORMFRAME...',
     clearSearchAria: 'Clear search',
     searchLabel: 'Search',
 
-    heroSectionAria: 'Top visual story and latest news',
-    latestNews: 'Latest News',
+    heroSectionAria: 'Lead story and latest dispatches',
+    latestNews: 'Latest',
     breakingLabel: 'BREAKING',
     breakingDispatchAria: 'Breaking News Dispatch',
-    readTributeLabel: 'Read Tribute',
+    readTributeLabel: 'Read Photo Tribute',
     sportsDivisionsAria: 'Sports divisions',
-    campusDivisionsAria: 'Campus Life divisions',
+    campusDivisionsAria: 'Campus divisions',
+    photoEssayFiltersAria: 'Photo essay categories',
+    filterAllEssays: 'All Essays',
+    filterUrbanEssays: 'Urban & Aerial',
+    filterNatureEssays: 'Nature & Landscape',
     allSectionPrefix: 'All',
     readDispatch: 'Read Dispatch',
     moreInPrefix: 'More in',
     archiveSubtitle: 'Archive',
+    archiveDateFallback: 'Archive',
+    updatedLabel: 'Updated',
 
     savedReadingListTitle: 'Saved Reading List',
-    personalArchiveSubtitle: 'Personal Archive',
+    savedLocalNote: 'Saved items are stored locally in this browser only and do not sync across devices.',
+    personalArchiveSubtitle: 'Local Browser Archive',
     searchResultsSubtitle: 'Search Results',
     topicArchiveSubtitle: 'Topic Archive',
     dispatchesFallbackTitle: 'Dispatches',
     returnToFrontPage: 'Return to Front Page',
-    noStoriesFound: 'No stories found',
+    noStoriesFound: 'No matching dispatches or posters',
     noStoriesFoundHint:
-      'No published stories matched your current search. Return to the front page to browse all sections.',
+      'Try searching a team, photographer, event date, or STORMFRAME code, or browse a section below.',
     clearFilter: 'Clear filter',
+    matchingArticlesHeading: 'Articles',
+    matchingPostersHeading: 'STORMFRAME Posters',
+    allTypesLabel: 'All',
+    articlesOnlyLabel: 'Articles',
+    postersOnlyLabel: 'Posters',
+    browseTeamsPrompt: 'Browse coverage by team or desk:',
 
     emailInvalidDefault: 'Enter a valid email address.',
-    emailSaveError: 'Unable to save email subscription.',
+    emailSaveError: 'Unable to save alert preferences.',
 
-    dispatchEmailAlerts: 'Dispatch Email Alerts',
-    subscribeModalTitle: 'Get Notified When New Stories Go Live',
-    closeSubscribeAria: 'Close subscription dialog',
-    preferencesUpdated: 'Alert Preferences Updated',
-    subscribedHeading: 'You’re Subscribed to PGPA Visual Newsroom',
+    dispatchEmailAlerts: 'Editorial Alert Preferences',
+    subscribeModalTitle: 'Newsroom Alert Preferences',
+    closeSubscribeAria: 'Close alert preferences dialog',
+    preferencesUpdated: 'Preferences Saved',
+    subscribedHeading: 'Preferences Saved on This Device',
     subscribedInstantBody:
-      'immediately whenever Point Grey Secondary Photography Club uploads new sports galleries, cityscapes, or STORMFRAME posters.',
+      'for immediate upload alerts once automated email delivery is activated.',
     subscribedMorningBody:
-      'with our curated Morning Briefing digest whenever new campus and pro dispatches publish.',
-    weWillNotifyPrefix: 'We will notify',
+      'for rounded-up newsroom summaries once automated email delivery is activated.',
+    weWillNotifyPrefix: 'Saved preference for',
     returnToNewsroom: 'Return to Newsroom',
-    useAnotherEmail: 'Use Another Email',
+    changeEmail: 'Change Email',
+    unsubscribeLabel: 'Unsubscribe',
+    subscribePrivacyNote:
+      'Preferences are currently saved only in this browser while server-side email delivery is being verified. We never display your address publicly.',
     subscribeIntro:
-      'Sign up free with your email so Point Grey Secondary School Photography Club can alert you first whenever new sports dispatches, cityscapes, or STORMFRAME posters are uploaded.',
+      'Save your preferred cadence for PGPA Visual Newsroom updates. Automated email delivery is currently paused pending server verification.',
     notificationCadence: 'Notification Cadence',
     instantAlertsTitle: 'Instant Upload Alerts',
-    instantAlertsDesc: 'First-to-know email the moment new matchday galleries go live',
+    instantAlertsDesc: 'Notify when new matchday galleries go live',
     morningBriefingTitle: 'Morning Briefing',
-    morningBriefingOptionDesc: 'Single curated roundup of sports, cityscapes & poster drops',
+    morningBriefingOptionDesc: 'Single roundup of sports, campus, photo essays & poster releases',
     emailAddressLabel: 'Email Address',
-    subscribeCta: 'Subscribe for Dispatch Alerts',
+    subscribeCta: 'Save Alert Preference',
     alertListCount: (count) =>
-      `${count} ${count === 1 ? 'reader' : 'readers'} currently on the alert list`,
+      `${count} local ${count === 1 ? 'preference' : 'preferences'} saved on this browser`,
 
     sharedAria: 'Article shared',
     copiedAria: 'Article link copied to clipboard',
@@ -263,36 +335,54 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     savedLabel: 'Saved',
     saveLabel: 'Save',
     closeArticleAria: 'Close article',
+    backToSectionPrefix: 'Back to',
     playingVideoPrefix: 'Playing:',
     dispatchFallback: 'Dispatch',
     previewVideoLabel: (duration) => `Preview Video (${duration})`,
     frameCounter: (current, total) => `Frame ${current} / ${total}`,
     viewFrameAria: (index) => `View frame ${index}`,
+    prevFrameAria: 'Previous frame',
+    nextFrameAria: 'Next frame',
+    zoomFrameLabel: 'Full size',
+    exitZoomLabel: 'Exit full size',
+    copyFrameLinkLabel: 'Copy frame link',
+    frameLinkCopiedLabel: 'Frame link copied',
     topicsLabel: 'Topics:',
+    authorLabel: 'By',
+    photographerLabel: 'Photography',
+    eventDateLabel: 'Event Date',
+    venueLabel: 'Location',
+    scopeLabel: 'Coverage Scope',
+    officialSourcesHeading: 'Official Match Sources & References',
+    relatedDispatchesHeading: 'Related Dispatches',
+    correctionHeading: 'Editorial Correction',
 
     inspectPosterAria: (code, title) =>
       `Inspect ${code} ${title} poster and read background story`,
     prevPosterAria: 'Previous poster edition',
     nextPosterAria: 'Next poster edition',
     closePosterAria: 'Close poster view',
-    archivalProofSuffix: 'ARCHIVAL PROOF',
+    copyPosterLinkLabel: 'Copy link',
+    posterLinkCopiedLabel: 'Link copied',
+    archivalProofSuffix: 'EDITION PLATE',
     backgroundStoryHeading: 'Background Story',
     designPrintNotesHeading: 'Design & Print Notes',
     posterDesignLabel: 'Poster Design',
     photographyByLabel: 'Photography',
     locationLabel: 'Location',
-    cameraOpticsLabel: 'Camera / Optics',
+    cameraOpticsLabel: 'Credits',
+    digitalPreviewLabel: 'Digital Preview',
     printSpecLabel: 'Print Spec',
-    editionLabel: 'Edition',
+    editionLabel: 'Series',
 
-    thoughtOfTheDay: 'Thought of the Day',
-    nextReflection: 'Next reflection',
-    footerClubLine: 'Point Grey Secondary School Photography Club · West 37th Avenue, Vancouver',
+    thoughtOfTheDay: 'Editorial Note',
+    nextReflection: 'Next note',
+    footerClubLine: 'Youth-led photography and reporting on sports, schools and community life in Metro Vancouver.',
     footerSaved: (count) => `Saved (${count})`,
-    footerAlertsPrefix: 'Alerts:',
+    footerManageAlerts: 'Manage alerts',
     footerEmailAlerts: 'Email Alerts',
-    footerCopyright: '© 2026 PGPA Visual Newsroom — Point Grey Secondary School Photography Club.',
-    footerMetaLine: 'Vancouver · Sports · Cityscapes · STORMFRAME',
+    footerCopyright: '© 2026 PGPA Visual Newsroom. Metro Vancouver, British Columbia.',
+    footerMetaLine: 'Sports · Campus · Photo Essays · STORMFRAME',
 
     assistantTitle: 'Newsroom Desk',
     assistantSubtitle: 'PGPA Visual Newsroom · Web Search & Quick Desk',
@@ -300,11 +390,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     closeAssistantAria: 'Close Newsroom Desk',
     groundingModeAria: 'Assistant grounding mode',
     modeSearchLabel: 'Web Search',
-    modeSearchDesc: 'Live Google Search grounding for recent Vancouver sports & photography news',
+    modeSearchDesc: 'Live web grounding for recent Vancouver sports & photography news',
     modeFastLabel: 'Quick Desk',
-    modeFastDesc: 'Low-latency newsroom chat for camera settings, captions & poster craft',
+    modeFastDesc: 'Quick newsroom chat for camera settings, captions & poster craft',
     assistantWelcome:
-      'Ask for live Vancouver sports updates with Google Search, or use Quick Desk for camera settings, editorial headlines, and STORMFRAME poster craft.',
+      'Ask for Vancouver sports updates with Web Search, or use Quick Desk for camera settings, editorial headlines, and STORMFRAME poster notes.',
     suggestedPrompts: 'Suggested Prompts',
     starterPrompts: {
       search: [
@@ -313,32 +403,41 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       ],
       fast: [
         'Suggest shutter speed and ISO starting points for shooting high school gym basketball.',
-        'Give me 3 punchy broadsheet headlines for a rainy Vancouver dusk photo essay.',
+        'Give me 3 clear broadsheet headlines for a rainy Vancouver sports photo essay.',
       ],
     },
-    searchSourcesHeading: 'Google Search Sources',
+    searchSourcesHeading: 'Search Sources',
     consultingDesk: 'Consulting Newsroom Desk...',
     askDeskInputSr: 'Ask the Newsroom Desk',
-    placeholderSearch: 'Ask about live sports, scores, or photography...',
+    placeholderSearch: 'Ask about sports, scores, or photography...',
     placeholderFast: 'Ask the Newsroom Desk...',
     sendAria: 'Send message',
     sendLabel: 'Send',
-    assistantReachError: 'Unable to reach the Newsroom Assistant.',
-    assistantGenericError: 'Something went wrong while contacting the desk.',
+    assistantReachError:
+      'Ask Desk is temporarily unavailable on this server. You can retry or search our published archive directly.',
+    assistantGenericError:
+      'Ask Desk could not complete this request right now. Please retry or use Site Search.',
+    assistantTrySiteSearch: 'Search PGPA archive instead',
   },
 
   zh: {
+    brandName: 'PGPA 视觉新闻社',
+    brandShort: 'PGPA',
+    brandTagline: '由青年摄影师与撰稿人运营的大温哥华体育、校园与社区视觉新闻平台。',
+    skipToContent: '跳至正文内容',
+
     openMenuAria: '打开导航菜单',
     closeMenuAria: '关闭导航菜单',
     frontPageAria: 'PGPA 视觉新闻社首页',
-    emblemAlt: 'PGPA 视觉新闻社官方徽标',
+    emblemAlt: 'PGPA 视觉新闻社徽标',
     primarySectionsAria: '主栏目导航',
     mobileSectionsAria: '移动端栏目导航',
-    frontPage: '头版首页',
+    frontPage: '首页',
     proSports: '职业体育',
     ubcThunderbirds: 'UBC 雷鸟队',
     campusSports: '校园体育',
     campusEvents: '校园活动',
+    selectedCoverage: '代表作精选',
     askDesk: '问编辑部',
     askDeskAria: '打开新闻编辑部助手',
     askDeskTitle: '打开新闻编辑部（网络搜索与快速问答）',
@@ -348,64 +447,82 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     themeAutoAria: '主题：跟随系统（点击切换至浅色模式）',
     themeLightAria: '主题：浅色模式（点击切换至深色模式）',
     themeDarkAria: '主题：深色模式（点击切换至跟随系统）',
-    subscribe: '订阅提醒',
+    subscribe: '订阅设置',
     languageSwitchLabel: 'EN',
     languageSwitchAria: 'Switch language to English',
     languageSwitchTitle: 'Switch to English (切换至英文)',
-    weeklyReportsAria: '每周赛事速报',
-    weeklyReportsLabel: '每周速报',
-    searchDispatchesAria: '搜索报道',
-    searchPlaceholder: '搜索文章或摄影师...',
+    weeklyReportsAria: '近期编辑部速报',
+    weeklyReportsLabel: '近期速报',
+    pauseBriefs: '暂停',
+    resumeBriefs: '继续',
+    hideBriefs: '收起',
+    showBriefs: '展开速报',
+    searchDispatchesAria: '搜索报道与海报',
+    searchPlaceholder: '搜索球队、作者、报道或 STORMFRAME 海报...',
     clearSearchAria: '清空搜索',
     searchLabel: '搜索',
 
-    heroSectionAria: '头条视觉专题与最新动态',
-    latestNews: '最新动态',
-    breakingLabel: '突发 BREAKING',
-    breakingDispatchAria: '突发新闻快讯',
-    readTributeLabel: '阅读致敬全文',
+    heroSectionAria: '头条专题与最新报道',
+    latestNews: '最新报道',
+    breakingLabel: '快讯',
+    breakingDispatchAria: '快讯报道',
+    readTributeLabel: '阅读影像致敬',
     sportsDivisionsAria: '体育频道分区',
-    campusDivisionsAria: '校园生活分区',
+    campusDivisionsAria: '校园频道分区',
+    photoEssayFiltersAria: '专题摄影分类',
+    filterAllEssays: '全部作品',
+    filterUrbanEssays: '城市与航拍',
+    filterNatureEssays: '自然风光',
     allSectionPrefix: '全部',
     readDispatch: '阅读全文',
     moreInPrefix: '更多',
-    archiveSubtitle: '往期档案',
+    archiveSubtitle: '档案',
+    archiveDateFallback: '归档报道',
+    updatedLabel: '更新于',
 
     savedReadingListTitle: '我的收藏列表',
-    personalArchiveSubtitle: '个人阅读档案',
-    searchResultsSubtitle: '搜索结果',
+    savedLocalNote: '收藏记录仅保存在当前浏览器本机，不会跨设备同步。',
+    personalArchiveSubtitle: '本机浏览器收藏',
+    searchResultsSubtitle: '站内检索结果',
     topicArchiveSubtitle: '主题归档',
     dispatchesFallbackTitle: '视觉报道',
-    returnToFrontPage: '返回头版',
-    noStoriesFound: '未找到相关报道',
-    noStoriesFoundHint: '当前搜索条件暂无匹配内容，请返回头版浏览全部栏目。',
+    returnToFrontPage: '返回首页',
+    noStoriesFound: '未找到匹配的报道或海报',
+    noStoriesFoundHint: '可尝试搜索球队、摄影师、日期或 STORMFRAME 编号，或直接浏览下方球队与栏目。',
     clearFilter: '清除筛选',
+    matchingArticlesHeading: '相关报道',
+    matchingPostersHeading: 'STORMFRAME 海报',
+    allTypesLabel: '全部',
+    articlesOnlyLabel: '报道',
+    postersOnlyLabel: '海报',
+    browseTeamsPrompt: '快速浏览球队或栏目：',
 
     emailInvalidDefault: '请输入有效的电子邮箱地址。',
-    emailSaveError: '暂时无法保存订阅信息。',
+    emailSaveError: '暂时无法保存提醒偏好。',
 
-    dispatchEmailAlerts: '邮件更新提醒',
-    subscribeModalTitle: '新报道上线，第一时间获悉',
-    closeSubscribeAria: '关闭订阅弹窗',
-    preferencesUpdated: '推送偏好已更新',
-    subscribedHeading: '您已订阅 PGPA 视觉新闻社',
-    subscribedInstantBody:
-      '—— 每当 Point Grey 中学摄影社上传全新体育图集、城市风貌或 STORMFRAME 海报时即刻发送通知。',
-    subscribedMorningBody:
-      '—— 每当校园与职业体育新报道发布时，为您送达精选晨间简报汇总。',
-    weWillNotifyPrefix: '我们将发送通知至',
-    returnToNewsroom: '返回新闻社',
-    useAnotherEmail: '改用其他邮箱',
+    dispatchEmailAlerts: '邮件提醒偏好',
+    subscribeModalTitle: '编辑部更新提醒设置',
+    closeSubscribeAria: '关闭提醒设置弹窗',
+    preferencesUpdated: '偏好已保存',
+    subscribedHeading: '已在本机保存提醒偏好',
+    subscribedInstantBody: '—— 待服务器端邮件投递服务验证上线后启用即时通知。',
+    subscribedMorningBody: '—— 待服务器端邮件投递服务验证上线后启用晨间简报汇总。',
+    weWillNotifyPrefix: '已记录邮箱',
+    returnToNewsroom: '返回新闻站',
+    changeEmail: '更换邮箱',
+    unsubscribeLabel: '取消订阅',
+    subscribePrivacyNote:
+      '在服务端邮件投递验证完成前，该设置仅保存在当前浏览器本地，页面不会公开展示完整邮箱地址。',
     subscribeIntro:
-      '免费登记您的电子邮箱，Point Grey 中学摄影社将在体育现场图集、城市风貌与 STORMFRAME 海报发布时抢先告知。',
-    notificationCadence: '推送频率',
-    instantAlertsTitle: '即时上线提醒',
-    instantAlertsDesc: '全新赛日图集一经发布，立即发信提醒',
-    morningBriefingTitle: '晨间精选简报',
-    morningBriefingOptionDesc: '汇总体育、城市风貌与海报上新的单封精选通讯',
+      '在此管理 PGPA 视觉新闻社的更新提醒偏好。服务器端自动发信服务目前正在核验中，暂未启用自动推送。',
+    notificationCadence: '提醒频率',
+    instantAlertsTitle: '新稿上线提醒',
+    instantAlertsDesc: '赛日图集发布后发送提醒',
+    morningBriefingTitle: '精选简报汇总',
+    morningBriefingOptionDesc: '定期汇总体育、校园、专题摄影与海报更新',
     emailAddressLabel: '电子邮箱',
-    subscribeCta: '确认订阅推送提醒',
-    alertListCount: (count) => `当前共有 ${count} 位读者在推送名单中`,
+    subscribeCta: '保存提醒偏好',
+    alertListCount: (count) => `本机已记录 ${count} 条偏好设置`,
 
     sharedAria: '文章已分享',
     copiedAria: '文章链接已复制到剪贴板',
@@ -418,35 +535,53 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     savedLabel: '已收藏',
     saveLabel: '收藏',
     closeArticleAria: '关闭文章阅读窗口',
+    backToSectionPrefix: '返回',
     playingVideoPrefix: '正在播放：',
     dispatchFallback: '现场片段',
     previewVideoLabel: (duration) => `预览视频（${duration}）`,
     frameCounter: (current, total) => `第 ${current} / ${total} 帧`,
     viewFrameAria: (index) => `查看第 ${index} 帧`,
+    prevFrameAria: '上一帧',
+    nextFrameAria: '下一帧',
+    zoomFrameLabel: '原比例放大',
+    exitZoomLabel: '退出放大',
+    copyFrameLinkLabel: '复制单帧链接',
+    frameLinkCopiedLabel: '已复制单帧链接',
     topicsLabel: '关联标签：',
+    authorLabel: '作者',
+    photographerLabel: '摄影',
+    eventDateLabel: '比赛 / 拍摄日期',
+    venueLabel: '地点',
+    scopeLabel: '拍摄范围',
+    officialSourcesHeading: '官方赛事来源与参考资料',
+    relatedDispatchesHeading: '相关报道',
+    correctionHeading: '更正说明',
 
     inspectPosterAria: (code, title) => `查看 ${code} ${title} 海报并阅读幕后故事`,
     prevPosterAria: '上一张海报',
     nextPosterAria: '下一张海报',
     closePosterAria: '关闭海报详情',
-    archivalProofSuffix: '典藏印样',
+    copyPosterLinkLabel: '复制链接',
+    posterLinkCopiedLabel: '已复制链接',
+    archivalProofSuffix: '海报版次',
     backgroundStoryHeading: '幕后故事',
     designPrintNotesHeading: '设计与印制说明',
     posterDesignLabel: '海报设计',
     photographyByLabel: '摄影拍摄',
     locationLabel: '拍摄地点',
-    cameraOpticsLabel: '器材与参数',
-    printSpecLabel: '印制规格',
-    editionLabel: '发行版次',
+    cameraOpticsLabel: '署名信息',
+    digitalPreviewLabel: '数字预览规格',
+    printSpecLabel: '印刷版说明',
+    editionLabel: '所属系列',
 
-    thoughtOfTheDay: '每日一思',
-    nextReflection: '下一则随想',
-    footerClubLine: 'Point Grey 中学摄影社 · 温哥华西 37 街',
+    thoughtOfTheDay: '编辑部手记',
+    nextReflection: '下一则',
+    footerClubLine: '由青年摄影师与撰稿人运营的大温哥华体育、校园与社区视觉新闻平台。',
     footerSaved: (count) => `已收藏 (${count})`,
-    footerAlertsPrefix: '已订阅：',
+    footerManageAlerts: '管理提醒',
     footerEmailAlerts: '邮件提醒',
-    footerCopyright: '© 2026 PGPA 视觉新闻社 — Point Grey 中学摄影社。',
-    footerMetaLine: '温哥华 · 体育 · 城市风貌 · STORMFRAME',
+    footerCopyright: '© 2026 PGPA 视觉新闻社 · 大温哥华，不列颠哥伦比亚省。',
+    footerMetaLine: '体育 · 校园 · 专题摄影 · STORMFRAME',
 
     assistantTitle: '新闻编辑部助手',
     assistantSubtitle: 'PGPA 视觉新闻社 · 实时搜索与快速问答',
@@ -454,11 +589,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     closeAssistantAria: '关闭新闻编辑部助手',
     groundingModeAria: '助手检索模式',
     modeSearchLabel: '网络搜索',
-    modeSearchDesc: '接入实时 Google 搜索，查询温哥华最新体育赛事与摄影资讯',
+    modeSearchDesc: '接入实时网络搜索，查询温哥华最新体育赛事与摄影资讯',
     modeFastLabel: '快速问答',
     modeFastDesc: '低延迟编辑部对话，解答相机参数、图注与海报排版问题',
     assistantWelcome:
-      '可通过 Google 搜索查询温哥华最新赛况，或使用快速问答咨询相机参数、大报标题与 STORMFRAME 海报排版建议。',
+      '可通过网络搜索查询温哥华最新赛况，或使用快速问答咨询相机参数、大报标题与 STORMFRAME 海报排版建议。',
     suggestedPrompts: '推荐提问',
     starterPrompts: {
       search: [
@@ -467,44 +602,61 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       ],
       fast: [
         '拍摄高中体育馆室内篮球赛时，快门速度和 ISO 建议如何起步设置？',
-        '帮我为一组雨夜温哥华暮色摄影专题起 3 个有力的大报标题。',
+        '帮我为一组雨夜温哥华体育摄影专题起 3 个清晰克制的标题。',
       ],
     },
-    searchSourcesHeading: 'Google 搜索参考来源',
+    searchSourcesHeading: '参考来源',
     consultingDesk: '正在连线新闻编辑部...',
     askDeskInputSr: '向新闻编辑部提问',
     placeholderSearch: '询问最新赛况、比分或摄影动态...',
     placeholderFast: '向新闻编辑部提问...',
     sendAria: '发送消息',
     sendLabel: '发送',
-    assistantReachError: '暂时无法连接新闻编辑部助手。',
-    assistantGenericError: '联系编辑部时发生异常，请稍后再试。',
+    assistantReachError: 'Ask Desk 服务当前暂不可用，请重试或直接使用站内搜索查找已发布报道。',
+    assistantGenericError: '当前无法完成该请求，请稍后重试或改用站内搜索。',
+    assistantTrySiteSearch: '改用站内搜索',
   },
 };
 
 const NAV_SECTIONS_ZH: Record<NavSectionId, { label: string; deskNote: string }> = {
+  latest: {
+    label: '最新',
+    deskNote: '大温哥华体育、校园与社区近期视觉报道与更新。',
+  },
   sports: {
-    label: '体育赛事',
-    deskNote: '大温哥华职业赛场与 UBC 雷鸟队高校联赛边线直击。',
+    label: '体育',
+    deskNote: '大温哥华职业赛场、球迷文化与 UBC 雷鸟队 Canada West 边线报道。',
   },
   'campus-life': {
-    label: '校园生活',
-    deskNote: 'Point Grey 中学本校校园体育、学生社团、集会活动与校园日常纪实。',
+    label: '校园',
+    deskNote: 'Point Grey 中学校园体育、学生社团、集会与校园活动纪实。',
   },
   cityscapes: {
-    label: '城市风貌',
-    deskNote: '温哥华暮色天际线、海岸港湾晨雾、雨后轨交与城市光影。',
+    label: '专题摄影',
+    deskNote: '由 PGPA 摄影师拍摄的城市天际线、海岸航拍与自然风光单幅及组图作品。',
+  },
+  posters: {
+    label: '海报',
+    deskNote: 'STORMFRAME 视觉海报系列，结合赛场摄影与平面排版创作。',
+  },
+  about: {
+    label: '关于我们',
+    deskNote: 'PGPA 视觉新闻社出版主体说明、编辑团队、报道范围与更正政策。',
+  },
+  contact: {
+    label: '联系与更正',
+    deskNote: '编辑部联络、媒体核验、事实更正、图片授权与校园照片反馈入口。',
   },
 };
 
 const SPORTS_SUB_SECTIONS_ZH: Record<SportsSubSection, { label: string; deskNote: string }> = {
   'pro-sports': {
     label: '职业体育',
-    deskNote: '大温哥华职业联赛、NCAA 高校赛场、田径巡回赛与球馆边线直击。',
+    deskNote: '大温哥华职业赛场、球迷文化与锦标赛场边纪实报道。',
   },
   'ubc-thunderbirds': {
     label: 'UBC 雷鸟队',
-    deskNote: 'UBC 雷鸟队（Thunderbirds）Canada West 主场赛事与雷鸟体育场边线直击。',
+    deskNote: 'UBC 雷鸟队（Thunderbirds）Canada West 主场赛事与雷鸟体育场边线报道。',
   },
 };
 
@@ -515,135 +667,51 @@ const CAMPUS_SUB_SECTIONS_ZH: Record<CampusSubSection, { label: string; deskNote
   },
   'campus-events': {
     label: '校园活动',
-    deskNote: 'Point Grey 中学学生社团、集体合影、校园集会与多彩课后日常。',
+    deskNote: 'Point Grey 中学学生社团、集体合影、校园集会与课后活动记录。',
   },
 };
 
 const WEEKLY_MATCH_REPORTS_ZH: Record<string, { tag: string; summary: string }> = {
+  'wk-vfc-irving-retirement': {
+    tag: '影像致敬 · 温哥华 FC',
+    summary: '温哥华 FC 建队队长兼 1 号门将 Callum Irving 宣布退役，留存 120 场出场纪录（11 月 12 日）',
+  },
+  'wk-2': {
+    tag: 'NSL 半决赛 · 11 月 1 日',
+    summary: '蒙特利尔 3–0 客胜温哥华 Rise，拿下斯旺加德体育场半决赛首回合',
+  },
   'wk-pg-sr-vb-senior-night': {
-    tag: '校园体育 · SENIOR NIGHT',
-    summary: '10 月 29 日 Senior Night：Point Grey 排球校队主场 2–1 力克 University Hill —— 四帧图集（摄影：Lyna Hu）',
-  },
-  'wk-pg-sr-vb-kitsilano': {
-    tag: '校园体育 · 10 月 27 日',
-    summary: '10 月 27 日 Point Grey 排球校队主场 1–2 激战 Kitsilano —— 三帧网前图集（摄影：Lyna Hu）',
-  },
-  'wk-pg-sr-vb-churchill': {
-    tag: '校园体育 · 10 月 20 日',
-    summary: '10 月 20 日 Point Grey 排球校队主场 0–2 迎战 Winston Churchill —— 三帧网前图集（摄影：Lyna Hu）',
-  },
-  'wk-pg-vantech-field-hockey': {
-    tag: '校园体育 · 10 月 19 日',
-    summary: 'Point Grey 女子曲棍球 1–0 力克 Vancouver Technical —— 金色逆光主场四帧（摄影：Lyna Hu）',
-  },
-  'wk-pg-field-hockey-bela': {
-    tag: '校园体育 · 女子曲棍球',
-    summary: '队长控球推进、门将铁网凝视与头盔双重曝光：Point Grey 女子曲棍球四帧特写（摄影：Bela Hartmann）',
-  },
-  'wk-pg-stuco-pumpkin-pie': {
-    tag: '校园活动 · 10 月 26 日',
-    summary: 'Point Grey 学生会（StuCo）万圣节周吃南瓜派比赛点燃礼堂舞台 —— 四帧现场图集（摄影：Lyna Hu）',
+    tag: '校园体育 · 10 月 29 日',
+    summary: '10 月 29 日 Senior Night：Point Grey 排球主场 2–1 击败 University Hill（摄影：Lyna Hu）',
   },
   'wk-pg-stuco-fall-fiesta': {
     tag: '校园活动 · 10 月 29 日',
-    summary: '灰狗吉祥物、手绘万圣节沙包游戏与校园欢笑：Point Grey StuCo 秋季嘉年华 Fall Fiesta 五帧（摄影：Lyna Hu）',
+    summary: 'Point Grey 学生会 10 月 29 日秋季嘉年华 Fall Fiesta 五帧图集（摄影：Lyna Hu）',
   },
-  'wk-pg-magee-soccer': {
-    tag: '校园体育 · 10 月 15 日',
-    summary: 'Point Grey 男子足球 2–2（点球 11–10）险胜 Magee —— 四帧秋日场边图集（摄影：Bela Hartmann）',
+  'wk-pg-sr-vb-kitsilano': {
+    tag: '校园体育 · 10 月 27 日',
+    summary: '10 月 27 日 Point Grey 排球主场 1–2 不敌 Kitsilano（摄影：Lyna Hu）',
   },
-  'wk-pg-pw-soccer': {
-    tag: '校园体育 · 10 月 22 日',
-    summary: 'Point Grey 男子足球常规时间 0–0 铁血零封 Prince of Wales、点球 2–4 惜败 —— 四帧场边图集（摄影：Lyna Hu）',
-  },
-  'wk-pg-churchill-jr-volleyball': {
-    tag: '校园体育 · Junior 女排',
-    summary: '10 月 20 日 Point Grey Junior 女排 0–2 迎战 Winston Churchill —— 四帧主场图集（摄影：Lyna Hu）',
-  },
-  'wk-pg-uhill-volleyball': {
-    tag: '校园体育 · 女排图集',
-    summary: '10 月 29 日 Point Grey 排球 2–1 战胜 University Hill —— 五帧主场图集（摄影：Bela Hartmann）',
-  },
-  'wk-pgvb-posters': {
-    tag: 'STORMFRAME · PG 男排海报',
-    summary: 'Point Grey 高年级男排 5 幅全新主题海报上线 STORMFRAME（海报设计：Thien Lieu · 摄影：Bela Hartmann）',
-  },
-  'wk-pg-templeton-soccer': {
-    tag: '校园体育 · 足球',
-    summary: 'Lukia Edmiidz 开局侧勾破门世界波！Point Grey 主场遭逆转 3–4 惜败 Templeton（4 帧场边图集）',
-  },
-  'wk-pg-cs-club-2026-27': {
-    tag: '校园生活 · 计算机科学社',
-    summary: 'Point Grey 计算机科学社（Computer Science Club）2026/27 学年集体合影（摄影：Bruce Guo）',
-  },
-  'wk-vfc-irving-retirement': {
-    tag: '突发 · 温哥华 FC',
-    summary: '突发 BREAKING：温哥华 FC 建队首位签约、传奇队长兼一号门神 Callum Irving 宣布退役，120 场坚守铸就传奇 —— 视觉致敬特辑',
-  },
-  'wk-vfc-3-3-thriller': {
-    tag: 'CPL · 3–3 过山车',
-    summary: '追平、90+2’ 绝杀、90+7’ 反绝杀：温哥华 FC 兰里雾夜 3–3 荡气回肠六帧纪实',
-  },
-  'wk-beijing-gongti': {
-    tag: '城市风貌 · 北京工体',
-    summary: '北京工人体育场：破云逆光下的雕塑剪影，致敬伟大的工人阶级',
-  },
-  'wk-bc-lions-redblacks': {
-    tag: 'BC LIONS · CFL',
-    summary: '穹顶之下的硬核碰撞：BC Lions 对阵 Ottawa REDBLACKS 温哥华 BC Place 场边七帧纪实',
-  },
-  'wk-1': {
-    tag: 'UBC 足球',
-    summary: 'UBC 雷鸟队主场揭幕战在雷鸟体育场 2–0 零封 UFV Cascades',
-  },
-  'wk-vfc': {
-    tag: '温哥华 FC',
-    summary: '温哥华 FC 兰里夜灯下 2–1 力克哈利法克斯流浪者队，主场常规赛完美收官（摄影：Tiger Zhao）',
-  },
-  'wk-whitecaps-march': {
-    tag: '白浪队 · MLS 季后赛',
-    summary: 'Southsiders、Rain City Brigade 与 The Sisters 赛前从 Dublin Calling 游行至 BC Place，助威白浪队首轮 2–0 取胜（摄影：Jerry Wang）',
-  },
-  'wk-whitecaps-march-amber': {
-    tag: '白浪队 · AMBER HAO',
-    summary: '扩音器、双筒蓝白烟雾与 Granville 暮色：Amber Hao 街头近距纪实白浪队季后赛游行（5 帧图集）',
+  'wk-vfc-3-3-draw': {
+    tag: 'CPL · 9 月 23 日',
+    summary: '温哥华 FC 补时反超，第 90+7 分钟被国际多伦多读秒追至 3–3',
   },
   'wk-canadians-g2': {
     tag: '加拿大人队 · 9 月 9 日',
-    summary: '温哥华加拿大人队十局 5–4 再见尤金夺下第二战，系列赛 2–0 占得先机（6 帧图集）',
+    summary: '温哥华加拿大人队十局 5–4 再见尤金，拿下西北联盟总决赛第二战',
   },
-  'wk-canadians-aug14': {
-    tag: '加拿大人队 · 8 月 14 日',
-    summary: '5,750 名观众见证纳特球场激战至最后一刻：温哥华加拿大人队 4–5 惜败三城尘魔队（5 帧宽画幅图集）',
-  },
-  'wk-canadians-tricity': {
-    tag: '加拿大人队 · 8 月 13 日',
-    summary: '温哥华加拿大人队末局爆发，凭 Maddox Latta 三分炮与 Max Viera 满贯全垒打 14–4 大胜三城尘魔队',
-  },
-  'wk-vfc-supra': {
-    tag: 'CPL · 9 月 6 日',
-    summary: '温哥华 FC 0–2 落后连扳三球，凭 Lys Mousset 与 Thierno Bah 第 72 分钟绝杀 3–2 逆转魁北克 Supra',
-  },
-  'wk-vfc-pacific': {
-    tag: 'CPL · 8 月 14 日',
-    summary: 'Terran Campbell 第 87 分钟绝平旧主，助温哥华 FC 1–1 战平太平洋 FC 守住萨利什海德比不败',
-  },
-  'wk-vfc-ottawa': {
-    tag: 'CPL · 8 月 1 日',
-    summary: '温哥华 FC 上半场连进三球，兰里主场 3–1 完胜渥太华竞技',
-  },
-  'wk-2': {
-    tag: '温哥华 RISE FC',
-    summary: 'NSL 季后赛半决赛首回合斯旺加德体育场：温哥华 Rise FC 对阵蒙特利尔 Roses FC 四帧边线纪实',
+  'wk-pgvb-posters': {
+    tag: 'STORMFRAME · 海报系列',
+    summary: '6 幅视觉海报（SF-01 至 SF-06）：Bela Hartmann 摄影、Thien Lieu 平面设计',
   },
 };
 
 const POSTER_ARCHIVE_META_ZH = {
   codeName: 'STORMFRAME',
-  kicker: '无限进步 · 典藏微喷海报集 — 致敬影视飓风（Mediastorm）',
-  tagline: '流动光影、精密网格与无限视觉进步',
+  kicker: 'STORMFRAME · 视觉海报系列',
+  tagline: '体育纪实摄影与平面排版海报',
   description:
-    '以致敬影视飓风（Mediastorm）与潘天鸿（Tim Pan）“无限进步”理念为名，STORMFRAME 将太平洋体育的澎湃动能与像素级打磨融为一体，把 Point Grey 中学最出色的体育与温哥华城市影像淬炼为极简 A2 艺术画廊海报。',
+    'STORMFRAME 将赛场摄影与克制的网格排版结合，共收录 6 幅 4:5 数字预览海报（SF-01 至 SF-06）。如另有实体印刷版本，均会在详情中分开注明数字版幅与实际印制纸张规格。',
 };
 
 const POSTER_EDITIONS_ZH: Record<
@@ -653,6 +721,8 @@ const POSTER_EDITIONS_ZH: Record<
     subtitle: string;
     category: string;
     location: string;
+    dimensions: string;
+    printSpec: string;
     paperStock: string;
     cameraSpec?: string;
     editionRun: string;
@@ -665,84 +735,96 @@ const POSTER_EDITIONS_ZH: Record<
     subtitle: '利落的大字排版与网前举球瞬间相交，定格 Point Grey 高年级男排的专注时刻。',
     category: 'PG 高年级男排 · 赛日海报',
     location: '温哥华 Point Grey 中学主体育馆',
+    dimensions: '数字预览：4:5（1080 × 1350 px）',
+    printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
     paperStock: '300 克哑光艺术纯棉纸',
     cameraSpec: '摄影：Bela Hartmann · 海报设计：Thien Lieu',
     editionRun: 'Point Grey 高年级男排 · 2026 赛季系列',
     backgroundStory: [
-      '为 Point Grey 中学高年级男排 2026 赛季打造的《FOCUS》以极简克制的杂志级视觉，凝练发球与组织进攻前的一瞬屏息。Bela Hartmann 的场边镜头精准定格二传手网前抬臂托球、目光紧锁排球的专注刹那。',
-      '设计师 Thien Lieu 将球网画面裁切为利落的横幅视窗，让队员扬起的双臂破框探入粗体深蓝大字“FOCUS”之中，悬空的排球自然嵌在字母“C”上方，与“29.10.26”及右下角“SET.”构成极具节奏感的视觉平衡。',
+      '为 Point Grey 中学高年级男排 2026 赛季打造的《FOCUS》以克制的版面结构，凝练发球与组织进攻前的一瞬屏息。Bela Hartmann 的场边镜头定格二传手网前抬臂托球、目光紧锁排球的刹那。',
+      '设计师 Thien Lieu 将球网画面裁切为利落的横幅视窗，让队员扬起的双臂破框探入粗体深蓝大字“FOCUS”之中，悬空的排球自然嵌在字母“C”上方，与“29.10.26”及右下角“SET.”构成视觉平衡。',
     ],
-    designNotes: '大片米白留白衬托 Point Grey 校队深蓝大字，破框人物剪影令照片窗口与标题排版产生立体层次。',
+    designNotes: '大片米白留白衬托深蓝大字，破框人物剪影令照片窗口与标题排版产生层次。',
   },
   'sf-pgvb-02-hounds-united': {
     title: 'HOUNDS UNITED — 灰狗同心',
     subtitle: 'Point Grey 高年级男排全队合影与校徽徽章、深蓝大字及团队宣言融为一体。',
     category: 'PG 高年级男排 · 团队海报',
     location: '温哥华 Point Grey 中学',
+    dimensions: '数字预览：4:5（1080 × 1350 px）',
+    printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
     paperStock: '300 克哑光艺术纯棉纸',
     cameraSpec: '摄影：Bela Hartmann · 海报设计：Thien Lieu',
     editionRun: 'Point Grey 高年级男排 · 2026 团队特辑',
     backgroundStory: [
-      '以 Bela Hartmann 拍摄的全队合影为核心，《HOUNDS UNITED》定格了 Point Grey 高年级男排并肩欢笑的凝聚时刻——搭肩而立的深蓝战袍（22 号、17 号、7 号、4 号、6 号、10 号等）洋溢着团队信任与青春热忱。',
-      'Thien Lieu 将圆角合照叠加在醒目的“HOUNDS UNITED”标题前，右侧嵌入经典 PG 校徽，左下角结合前景人物剪影、深蓝条纹色块与手绘椭圆轨迹，并配以关于放下自我、齐心逐梦的团队宣言。',
+      '以 Bela Hartmann 拍摄的全队合影为核心，《HOUNDS UNITED》定格了 Point Grey 高年级男排并肩欢笑的时刻——深蓝战袍（22 号、17 号、7 号、4 号、6 号、10 号等）展现球队在季后赛征程中的凝聚力。',
+      'Thien Lieu 将圆角合照叠加在“HOUNDS UNITED”标题前，右侧嵌入 PG 校徽，左下角结合前景人物剪影、深蓝条纹色块与团队宣言。',
     ],
-    designNotes: '融合独立杂志分层拼贴、校队深蓝几何条块与精致小字宣言，展现鲜明的校园视觉气质。',
+    designNotes: '融合独立杂志分层拼贴、深蓝几何条块与精致小字宣言。',
   },
   'sf-pgvb-03-grounded': {
     title: 'GROUNDED. — 2026 凝聚与起跳',
     subtitle: '深蓝与黑白双幅构图，将赛场欢笑围拢与地板球鞋特写并置呈现。',
     category: 'PG 高年级男排 · 视觉海报',
     location: '温哥华 Point Grey 中学',
+    dimensions: '数字预览：4:5（1080 × 1350 px）',
+    printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
     paperStock: '300 克哑光艺术纯棉纸',
     cameraSpec: '摄影：Bela Hartmann · 海报设计：Thien Lieu',
     editionRun: 'Point Grey 高年级男排 · 2026 年 10 月 29 日特辑',
     backgroundStory: [
-      '由 Bela Hartmann 于 2026 年 10 月 29 日拍摄，《GROUNDED.》将排球赛场上两种截然不同却彼此呼应的视角并置——上方是队员围拢欢笑的温热凝聚，下方是紧踏木地板、蓄势待发的球鞋与长袜特写。',
-      'Thien Lieu 采用上下对半分屏构图：上半幅以深沉校队蓝包裹居中黑白方图，并以裁切的“20 / 26”数字及竖排微字点缀；下半幅将巨幅白色“GRO”字母穿插于前景浅景深虚化与球鞋之间，落款“GROUNDED.”厚重有力。',
+      '由 Bela Hartmann 于 2026 年 10 月 29 日拍摄，《GROUNDED.》将排球赛场上两种视角并置——上方是队员围拢欢笑的瞬间，下方是木地板上的球鞋与长袜特写。',
+      'Thien Lieu 采用上下对半分屏构图：上半幅以深蓝包裹居中黑白方图，辅以裁切的“20 / 26”数字；下半幅将白色“GRO”字母穿插于前景虚化与球鞋之间。',
     ],
-    designNotes: '50/50 上下分屏视觉结构，结合瑞士风格竖排小字与景深遮罩文字穿插技法。',
+    designNotes: '50/50 上下分屏结构，结合竖排小字与景深遮罩文字穿插技法。',
   },
   'sf-pgvb-04-zones-day-1': {
     title: 'ZONES DAY 1 RESULTS — 几何跃起战报',
     subtitle: '质感钴蓝弧形几何与六边形网纹交织，衬托 Point Grey 攻手腾空引臂扣杀的瞬间。',
     category: 'PG 高年级男排 · 季后赛海报',
     location: '温哥华分区赛（Zones）首日',
+    dimensions: '数字预览：4:5（1080 × 1350 px）',
+    printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
     paperStock: '300 克哑光艺术纯棉纸',
     cameraSpec: '摄影：Bela Hartmann · 海报设计：Thien Lieu',
     editionRun: 'Point Grey 高年级男排 · 分区赛系列',
     backgroundStory: [
-      '为分区赛首日战报特别制作，Bela Hartmann 的高速快门清晰定格 Point Grey 高年级男排攻手跃至最高点、右臂充分后引准备重扣的凌空姿态。',
-      'Thien Lieu 在人物背后构筑了一组富有孔版肌理的钴蓝与天蓝几何半圆阵列，并叠印细密白色六边形蜂窝网纹，在向现代几何海报美学致敬的同时，进一步放大扣球起跳的腾空张力。',
+      '为分区赛首日战报制作，Bela Hartmann 的高速快门定格 Point Grey 高年级男排攻手跃至高点、右臂充分后引准备扣球的姿态。',
+      'Thien Lieu 在人物背后构筑钴蓝与天蓝几何半圆阵列，并叠印细密白色六边形网纹，突出扣球起跳的纵深感。',
     ],
-    designNotes: '孔版颗粒质感多层次蓝调半圆模块，叠加纤细白色六边形网纹与底部悬浮投影，凸显人物滞空感。',
+    designNotes: '孔版颗粒质感多层次蓝调半圆模块，叠加纤细白色六边形网纹。',
   },
   'sf-pgvb-05-fifth-in-cities': {
     title: '5TH IN CITIES — 温哥华市赛第五名',
-    subtitle: '复古单色印刷质感海报，以跃动灰狗徽标与凌空击球剪影致敬 Point Grey 高年级男排勇夺市赛第五名。',
+    subtitle: '单色印刷质感海报，以跃动灰狗徽标与凌空击球剪影记录 Point Grey 高年级男排市赛第五名。',
     category: 'PG 高年级男排 · 市赛纪念海报',
     location: '温哥华市高中排球锦标赛',
+    dimensions: '数字预览：4:5（1080 × 1350 px）',
+    printSpec: '印刷版（按需印制）：4:5 裁切，300 克暖白典藏艺术纸',
     paperStock: '300 克暖白典藏艺术纸',
     cameraSpec: '摄影：Bela Hartmann · 海报设计：Thien Lieu',
     editionRun: 'Point Grey 高年级男排 · 2026 市赛收官纪念版',
     backgroundStory: [
-      '为纪念 Point Grey 高年级男排在温哥华市锦标赛奋力拼得第五名佳绩，Bela Hartmann 捕捉下极具雕塑感的空中舒展扣球瞬间，成为整幅画面的绝对视觉核心。',
-      'Thien Lieu 在暖白底纸与利落外框内筑起极具冲击力的深蓝炭黑大字墙——“5TH”、圆角几何模块、跃动的灰狗校队剪影、“IN”与顶天立地的“CITIES”交错排布，让纵身跃起的球员横跨整组字体结构，力量感十足。',
+      '为纪念 Point Grey 高年级男排在温哥华市锦标赛取得第五名，Bela Hartmann 捕捉下空中舒展扣球瞬间作为画面核心。',
+      'Thien Lieu 在暖白底纸与外框内排布深蓝炭黑大字墙——“5TH”、圆角几何模块、灰狗徽标、“IN”与“CITIES”交错组合。',
     ],
-    designNotes: '双色深海蓝黑与暖米白印刷基调，辅以中性复古单色影调处理与互锁式几何字块构图。',
+    designNotes: '双色深蓝黑与暖米白印刷基调，辅以中性复古单色影调处理。',
   },
   'sf-pgfh-06-double-exposure': {
     title: 'BEYOND THE CAGE — 22 号双重曝光',
-    subtitle: '高调双重曝光视觉海报，将迈向阳光草坪的 Point Grey 女子曲棍球 22 号身影融入半透明 Mazon 门将头盔轮廓之中。',
+    subtitle: '高调双重曝光海报，将迈向阳光草坪的 Point Grey 女子曲棍球 22 号身影融入半透明 Mazon 门将头盔轮廓之中。',
     category: 'PG 女子曲棍球 · 视觉海报',
     location: '温哥华 Point Grey 中学草坪球场',
+    dimensions: '数字预览：4:5（1280 × 1600 px）',
+    printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
     paperStock: '300 克哑光艺术纯棉纸',
     cameraSpec: '摄影与双重曝光创作：Bela Hartmann',
     editionRun: 'Point Grey 女子曲棍球 · 2026 视觉特辑',
     backgroundStory: [
-      '由 Point Grey 摄影师 Bela Hartmann 在女子曲棍球主场拍摄与创作，《BEYOND THE CAGE》将两种截然不同的赛场尺度融汇进同一幅雕塑感画面。',
-      '在纯净克制的白色留白之上，手持球杆迈向阳光绿茵的灰狗校队 22 号队员，与硕大而通透的 Mazon 门将头盔及金属护网巧妙叠合，定格赛场内外的沉静张力。',
+      '由摄影师 Bela Hartmann 在女子曲棍球主场拍摄并创作，《BEYOND THE CAGE》以双重曝光手法将两种赛场尺度融进同一画面。',
+      '在白色留白之上，手持球杆迈向阳光草坪的 22 号队员，与半透明的 Mazon 门将头盔及金属护网叠合。',
     ],
-    designNotes: '大片高调纯白留白结合双重曝光叠化技法，将明亮草坪暖绿与冷峻头盔灰调纳入干净的 4:5 画廊版幅。',
+    designNotes: '高调纯白留白结合双重曝光叠化技法，纳入 4:5 竖版画幅。',
   },
 };
 
@@ -754,32 +836,7 @@ const THOUGHTS_OF_THE_DAY_ZH: Record<
     role: string;
     context: string;
   }
-> = {
-  'tim-pan-infinite-progress': {
-    quote: '无限进步从不是等待更好的器材，而是对下一帧画面保持执念，直到清晰与精准成为本能。',
-    author: '潘天鸿（Tim Pan）',
-    role: '影视飓风（Mediastorm）创始人',
-    context: '新闻社创作信条',
-  },
-  'tim-pan-light-and-patience': {
-    quote: '一张决定性画面的分量，来自于开场哨吹响之前一百次悄无声息的测试与打磨。',
-    author: '潘天鸿（Tim Pan）',
-    role: '影视飓风（Mediastorm）创始人',
-    context: '外拍制作手记',
-  },
-  'muller-brockmann-grid': {
-    quote: '排版与摄影中的秩序从不会束缚情绪；恰恰相反，它为决定性瞬间留出了呼吸的空间。',
-    author: '约瑟夫·米勒-布罗克曼（Josef Müller-Brockmann）',
-    role: '瑞士平面设计大师',
-    context: '印刷与网格纪律',
-  },
-  'cartier-bresson-geometry': {
-    quote: '按下快门，是在几何秩序消散之前，将头脑、眼睛与心灵对准在同一条轴线上。',
-    author: '亨利·卡蒂埃-布列松（Henri Cartier-Bresson）',
-    role: '玛格南图片社联合创始人',
-    context: '边线纪实准则',
-  },
-};
+> = {};
 
 export function localizeNavSections(sections: NavSectionMeta[], locale: Locale): NavSectionMeta[] {
   if (locale === 'en') return sections;
@@ -857,6 +914,8 @@ export function localizePosters(posters: PosterEdition[], locale: Locale): Poste
       subtitle: tr.subtitle,
       category: tr.category,
       location: tr.location,
+      dimensions: tr.dimensions,
+      printSpec: tr.printSpec,
       paperStock: tr.paperStock,
       cameraSpec: tr.cameraSpec ?? poster.cameraSpec,
       editionRun: tr.editionRun,
@@ -884,28 +943,38 @@ export function localizeThoughts(thoughts: DailyThought[], locale: Locale): Dail
 export function localizeArticle(article: Article, locale: Locale): Article {
   if (locale === 'en') return article;
   const tr = ARTICLE_TRANSLATIONS_ZH[article.id];
-  if (!tr) return article;
+  const meta = ARTICLE_EDITORIAL_META[article.id];
+  if (!tr && !meta) return article;
+
+  const localizedCategory =
+    article.channel === 'cityscapes'
+      ? '专题摄影'
+      : tr?.categoryLabel ?? article.categoryLabel;
 
   return {
     ...article,
-    categoryLabel: tr.categoryLabel,
-    seriesLabel: tr.seriesLabel !== undefined ? tr.seriesLabel : article.seriesLabel,
-    headline: tr.headline,
-    deck: tr.deck,
-    authorRole: tr.authorRole,
-    photoCredit: tr.photoCredit,
-    photoCaption: tr.photoCaption,
-    topics: tr.topics,
-    body: tr.body,
-    pullQuote: tr.pullQuote ?? article.pullQuote,
-    tribute: tr.tribute ?? article.tribute,
-    footerByline: tr.footerByline !== undefined ? tr.footerByline : article.footerByline,
+    categoryLabel: localizedCategory,
+    seriesLabel: tr?.seriesLabel !== undefined ? tr.seriesLabel : article.seriesLabel,
+    headline: meta?.headlineZh ?? tr?.headline ?? article.headline,
+    deck: tr?.deck ?? article.deck,
+    authorRole: tr?.authorRole ?? article.authorRole,
+    photoCredit: tr?.photoCredit ?? article.photoCredit,
+    photoCaption: tr?.photoCaption ?? article.photoCaption,
+    topics: tr?.topics ?? article.topics,
+    body: tr?.body ?? article.body,
+    pullQuote: tr?.pullQuote ?? article.pullQuote,
+    tribute: tr?.tribute ?? article.tribute,
+    footerByline: tr?.footerByline !== undefined ? tr.footerByline : article.footerByline,
+    venue: meta?.venueZh ?? article.venue,
+    coverageScope: meta?.coverageScopeZh ?? article.coverageScope,
+    correction: meta?.correctionZh ?? article.correction,
     galleryFrames: article.galleryFrames?.map((frame) => {
-      const frameTr = tr.galleryFrames?.[frame.id];
+      const frameTr = tr?.galleryFrames?.[frame.id];
       if (!frameTr) return frame;
       return {
         ...frame,
         caption: frameTr.caption,
+        alt: frameTr.caption,
         exif: frameTr.exif,
         photographer: frameTr.photographer ?? frame.photographer,
       };
@@ -915,7 +984,7 @@ export function localizeArticle(article: Article, locale: Locale): Article {
           ...article.videoMeta,
           chapters: article.videoMeta.chapters.map((chapter) => ({
             ...chapter,
-            label: tr.videoChapters?.[chapter.timestamp] ?? chapter.label,
+            label: tr?.videoChapters?.[chapter.timestamp] ?? chapter.label,
           })),
         }
       : undefined,
@@ -936,7 +1005,7 @@ export function localizeValidationError(rawError: string | undefined, locale: Lo
     return '请输入用于接收更新提醒的电子邮箱。';
   }
   if (rawError.includes('Enter a valid email address')) {
-    return '请输入有效的电子邮箱地址（例如 reader@pgss.ca）。';
+    return '请输入有效的电子邮箱地址（例如 reader@example.com）。';
   }
   return rawError;
 }

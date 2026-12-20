@@ -1,4 +1,14 @@
-import type { Article, ChannelId } from '../types/editorial';
+import type {
+  AlertFrequency,
+  Article,
+  ChannelId,
+  Locale,
+  PhotoEssayFilter,
+  PosterEdition,
+  SubscriberRecord,
+  ThemeMode,
+} from '../types/editorial';
+import { getArticleCanonicalPath } from './router';
 
 export type TimestampStyle = 'compact' | 'editorial';
 
@@ -26,20 +36,64 @@ export function formatRelativeTime(minutesAgo: number, style: TimestampStyle = '
   return `${days} ${days === 1 ? 'day' : 'days'} ago`;
 }
 
+/**
+ * Formats an ISO date string (`YYYY-MM-DD` or full ISO timestamp) in `America/Vancouver`.
+ */
+export function formatVancouverDate(
+  iso: string | undefined,
+  locale: Locale = 'en',
+): string | null {
+  if (!iso) return null;
+  const trimmed = iso.trim();
+  if (!trimmed) return null;
+
+  // Date-only YYYY-MM-DD: parse at noon Pacific to prevent timezone date shifting.
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  const parsed = dateOnlyMatch
+    ? new Date(`${trimmed}T12:00:00-08:00`)
+    : new Date(trimmed);
+
+  if (Number.isNaN(parsed.getTime())) return null;
+
+  const formatter = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-CA', {
+    timeZone: 'America/Vancouver',
+    year: 'numeric',
+    month: locale === 'zh' ? 'long' : 'short',
+    day: 'numeric',
+  });
+
+  return formatter.format(parsed);
+}
+
+export function getArticleSortTimestamp(article: Pick<Article, 'publishedAt' | 'eventDate'>): number | null {
+  const raw = article.publishedAt ?? article.eventDate;
+  if (!raw) return null;
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T12:00:00-08:00` : raw;
+  const ts = Date.parse(normalized);
+  return Number.isNaN(ts) ? null : ts;
+}
+
 export interface ArticleFilterOptions {
   channel?: ChannelId | 'front-page';
   topic?: string | null;
   query?: string;
+  essayCategory?: PhotoEssayFilter;
 }
 
 export function filterArticles(articles: Article[], options: ArticleFilterOptions): Article[] {
-  const { channel, topic, query } = options;
+  const { channel, topic, query, essayCategory } = options;
   const normalizedQuery = (query ?? '').trim().toLowerCase();
   const normalizedTopic = (topic ?? '').trim().toLowerCase();
 
   return articles.filter((article) => {
     if (channel && channel !== 'front-page' && article.channel !== channel) {
       return false;
+    }
+
+    if (essayCategory && essayCategory !== 'all' && article.channel === 'cityscapes') {
+      if (article.essaySubCategory !== essayCategory) {
+        return false;
+      }
     }
 
     if (normalizedTopic) {
@@ -54,8 +108,10 @@ export function filterArticles(articles: Article[], options: ArticleFilterOption
         article.headline,
         article.deck,
         article.author,
+        article.venue ?? '',
         article.categoryLabel,
-        article.seriesLabel,
+        article.seriesLabel ?? '',
+        article.eventDate ?? '',
         ...article.topics,
       ]
         .join(' ')
@@ -69,16 +125,194 @@ export function filterArticles(articles: Article[], options: ArticleFilterOption
   });
 }
 
+const BILINGUAL_SEARCH_SYNONYMS: Record<string, string[]> = {
+  whitecaps: ['白浪', '白浪队', 'whitecaps'],
+  白浪: ['whitecaps', '白浪', '白浪队'],
+  白浪队: ['whitecaps', '白浪'],
+  canadians: ['加拿大人', '加拿大人队', 'nat bailey'],
+  加拿大人: ['canadians', '加拿大人队'],
+  thunderbirds: ['雷鸟', '雷鸟队', 'ubc'],
+  雷鸟: ['thunderbirds', 'ubc'],
+  vancouverfc: ['温哥华 fc', 'vancouver fc'],
+  'vancouver fc': ['温哥华 fc', '温哥华fc', 'vfc'],
+  '温哥华 fc': ['vancouver fc', 'vfc'],
+  温哥华fc: ['vancouver fc', 'vfc'],
+  rise: ['rise', '温哥华 rise'],
+  lions: ['bc lions', '雄狮'],
+  volleyball: ['排球', 'volleyball'],
+  排球: ['volleyball', '排球'],
+  'field hockey': ['曲棍球', 'field hockey'],
+  曲棍球: ['field hockey', '曲棍球'],
+  soccer: ['足球', 'soccer'],
+  足球: ['soccer', '足球'],
+  stormframe: ['stormframe', '海报', 'poster', 'sf-01', 'sf-02', 'sf-03', 'sf-04', 'sf-05', 'sf-06'],
+  海报: ['stormframe', 'poster', '海报'],
+  poster: ['stormframe', 'poster', '海报'],
+};
+
+function expandBilingualTerms(rawQuery: string): string[] {
+  const normalized = rawQuery.trim().toLowerCase();
+  if (!normalized) return [];
+
+  const terms = new Set<string>([normalized]);
+  for (const [key, aliases] of Object.entries(BILINGUAL_SEARCH_SYNONYMS)) {
+    if (normalized === key || normalized.includes(key)) {
+      for (const alias of aliases) {
+        terms.add(alias.toLowerCase());
+      }
+    }
+  }
+  return Array.from(terms);
+}
+
+export interface UnifiedSearchResult {
+  articles: Article[];
+  posters: PosterEdition[];
+}
+
+export interface UnifiedSearchOptions {
+  query?: string;
+  topic?: string | null;
+  type?: 'all' | 'articles' | 'posters';
+}
+
+/**
+ * Shared bilingual EN+ZH search across all articles and STORMFRAME posters,
+ * deduplicated by stable ID so searching in either language returns consistent hits.
+ */
+export function searchNewsroom(
+  articlesEn: Article[],
+  articlesZh: Article[],
+  postersEn: PosterEdition[],
+  postersZh: PosterEdition[],
+  displayLocale: Locale,
+  options: UnifiedSearchOptions,
+): UnifiedSearchResult {
+  const rawQuery = (options.query ?? '').trim();
+  const rawTopic = (options.topic ?? '').trim().toLowerCase();
+  const type = options.type ?? 'all';
+
+  const zhArticleMap = new Map(articlesZh.map((a) => [a.id, a]));
+  const zhPosterMap = new Map(postersZh.map((p) => [p.id, p]));
+  const expandedTerms = expandBilingualTerms(rawQuery);
+
+  const matchedArticles: Article[] = [];
+  const seenArticleIds = new Set<string>();
+
+  if (type === 'all' || type === 'articles') {
+    for (const enArticle of articlesEn) {
+      if (seenArticleIds.has(enArticle.id)) continue;
+      const zhArticle = zhArticleMap.get(enArticle.id);
+
+      if (rawTopic) {
+        const allTopics = [
+          ...enArticle.topics,
+          ...(zhArticle?.topics ?? []),
+        ].map((t) => t.toLowerCase());
+        if (!allTopics.some((t) => t === rawTopic || t.includes(rawTopic))) {
+          continue;
+        }
+      }
+
+      if (expandedTerms.length > 0) {
+        const combinedHaystack = [
+          enArticle.id,
+          enArticle.slug,
+          enArticle.headline,
+          enArticle.deck,
+          enArticle.author,
+          enArticle.venue ?? '',
+          enArticle.eventDate ?? '',
+          enArticle.categoryLabel,
+          enArticle.seriesLabel ?? '',
+          enArticle.coverageScope ?? '',
+          ...enArticle.topics,
+          ...(enArticle.photographers ?? []),
+          zhArticle?.headline ?? '',
+          zhArticle?.deck ?? '',
+          zhArticle?.venue ?? '',
+          zhArticle?.categoryLabel ?? '',
+          zhArticle?.seriesLabel ?? '',
+          ...(zhArticle?.topics ?? []),
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        const matches = expandedTerms.some((term) => combinedHaystack.includes(term));
+        if (!matches) continue;
+      }
+
+      seenArticleIds.add(enArticle.id);
+      matchedArticles.push(displayLocale === 'zh' && zhArticle ? zhArticle : enArticle);
+    }
+  }
+
+  const matchedPosters: PosterEdition[] = [];
+  const seenPosterIds = new Set<string>();
+
+  if (type === 'all' || type === 'posters') {
+    for (const enPoster of postersEn) {
+      if (seenPosterIds.has(enPoster.id)) continue;
+      const zhPoster = zhPosterMap.get(enPoster.id);
+
+      if (rawTopic && !rawQuery) {
+        const topicHaystack = [
+          enPoster.category,
+          enPoster.title,
+          enPoster.editionRun,
+          zhPoster?.category ?? '',
+          zhPoster?.title ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        if (!topicHaystack.includes(rawTopic)) continue;
+      }
+
+      if (expandedTerms.length > 0) {
+        const combinedHaystack = [
+          'stormframe',
+          'poster',
+          '海报',
+          enPoster.id,
+          enPoster.editionCode,
+          enPoster.title,
+          enPoster.subtitle,
+          enPoster.category,
+          enPoster.photographer,
+          enPoster.designer ?? '',
+          enPoster.location,
+          enPoster.year,
+          enPoster.editionRun,
+          zhPoster?.title ?? '',
+          zhPoster?.subtitle ?? '',
+          zhPoster?.category ?? '',
+          zhPoster?.location ?? '',
+          zhPoster?.editionRun ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        const matches = expandedTerms.some((term) => combinedHaystack.includes(term));
+        if (!matches) continue;
+      }
+
+      seenPosterIds.add(enPoster.id);
+      matchedPosters.push(displayLocale === 'zh' && zhPoster ? zhPoster : enPoster);
+    }
+  }
+
+  return {
+    articles: matchedArticles,
+    posters: matchedPosters,
+  };
+}
+
 export interface ChannelBlockLayout {
   lead: Article | null;
   secondaryLead?: Article | null;
   compact: Article[];
 }
 
-/**
- * Builds the editorial layout for a channel: 1 primary lead (plus optional stacked secondary lead
- * when a channel defines two `channel-lead` features) paired with compact stories.
- */
 export function getChannelLayout(articles: Article[], channelId: ChannelId): ChannelBlockLayout {
   const channelArticles = articles.filter((item) => item.channel === channelId);
   const channelLeads = channelArticles.filter((item) => item.placement === 'channel-lead');
@@ -132,10 +366,6 @@ export function getChannelLayout(articles: Article[], channelId: ChannelId): Cha
   };
 }
 
-/**
- * Returns remaining channel articles not already shown in the primary layout block,
- * prioritizing photo-essay compact overflow and front-page hero dispatches ahead of older archive entries.
- */
 export function getAdditionalChannelArticles(
   articles: Article[],
   channelId: ChannelId,
@@ -168,37 +398,56 @@ export function getAdditionalChannelArticles(
   return [...featuredCompactOverflow, ...heroOverflow, ...otherArchive];
 }
 
-export const LATEST_NEWS_FEATURED_IDS = [
-  'pro-vfc-callum-irving-retirement',
-  'pro-whitecaps-playoff-march',
-  'hero-stanford-sideline',
-  'city-justin-vancouver-aerial',
-] as const;
-
 /**
- * Returns the highest-priority breaking dispatch when one is active.
+ * Returns an active breaking dispatch ONLY when `isBreaking` is true
+ * and `breakingUntil` is a valid timestamp in the future relative to `nowMs`.
  */
-export function getBreakingArticle(articles: Article[]): Article | null {
-  return articles.find((article) => article.isBreaking) ?? null;
+export function getBreakingArticle(articles: Article[], nowMs: number = Date.now()): Article | null {
+  return (
+    articles.find((article) => {
+      if (!article.isBreaking || !article.breakingUntil) return false;
+      const expiryMs = Date.parse(article.breakingUntil);
+      return Number.isFinite(expiryMs) && expiryMs > nowMs;
+    }) ?? null
+  );
 }
 
 /**
- * Selects the curated Latest News sidebar items in editorial order,
- * falling back to `placement === 'latest'` items if none of the featured IDs exist.
+ * Returns the latest dated dispatches sorted strictly by verified `publishedAt || eventDate`
+ * descending, deduplicated by ID and excluding any IDs already featured (such as the hero story).
  */
-export function getLatestNewsStories(articles: Article[]): Article[] {
-  const byId = new Map(articles.map((article) => [article.id, article]));
-  const curated = LATEST_NEWS_FEATURED_IDS.map((id) => byId.get(id)).filter(
-    (article): article is Article => Boolean(article),
-  );
+export function getLatestNewsStories(
+  articles: Article[],
+  excludeIds: string[] = ['hero-stanford-sideline'],
+  limit: number = 4,
+): Article[] {
+  const excluded = new Set(excludeIds);
+  const seen = new Set<string>();
 
-  if (curated.length > 0) {
-    return curated;
-  }
+  const dated = articles
+    .filter((article) => {
+      if (excluded.has(article.id) || seen.has(article.id)) return false;
+      const ts = getArticleSortTimestamp(article);
+      if (ts === null) return false;
+      seen.add(article.id);
+      return true;
+    })
+    .sort((a, b) => {
+      const tsA = getArticleSortTimestamp(a) ?? 0;
+      const tsB = getArticleSortTimestamp(b) ?? 0;
+      if (tsB !== tsA) return tsB - tsA;
+      return a.minutesAgo - b.minutesAgo;
+    });
 
-  return articles
-    .filter((article) => article.placement === 'latest')
-    .sort((a, b) => a.minutesAgo - b.minutesAgo);
+  return dated.slice(0, limit);
+}
+
+export function getAllChronologicalArticles(articles: Article[]): Article[] {
+  const dated = articles
+    .filter((a) => getArticleSortTimestamp(a) !== null)
+    .sort((a, b) => (getArticleSortTimestamp(b) ?? 0) - (getArticleSortTimestamp(a) ?? 0));
+  const undated = articles.filter((a) => getArticleSortTimestamp(a) === null);
+  return [...dated, ...undated];
 }
 
 export function toggleSavedArticleId(savedIds: string[], articleId: string): string[] {
@@ -220,7 +469,7 @@ export function validateSubscriptionEmail(email: string): EmailValidationResult 
   }
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   if (!emailPattern.test(trimmed)) {
-    return { valid: false, error: 'Enter a valid email address (for example, reader@pgss.ca).' };
+    return { valid: false, error: 'Enter a valid email address (for example, reader@example.com).' };
   }
   return { valid: true };
 }
@@ -229,14 +478,14 @@ export interface RegisterSubscriberResult {
   ok: boolean;
   alreadySubscribed?: boolean;
   error?: string;
-  record?: import('../types/editorial').SubscriberRecord;
-  subscribers: import('../types/editorial').SubscriberRecord[];
+  record?: SubscriberRecord;
+  subscribers: SubscriberRecord[];
 }
 
 export function registerSubscriber(
-  subscribers: import('../types/editorial').SubscriberRecord[],
+  subscribers: SubscriberRecord[],
   rawEmail: string,
-  frequency: import('../types/editorial').AlertFrequency,
+  frequency: AlertFrequency,
   source: 'morning-briefing' | 'header-modal',
   nowIso: string = new Date().toISOString(),
 ): RegisterSubscriberResult {
@@ -252,7 +501,7 @@ export function registerSubscriber(
   const normalizedEmail = rawEmail.trim().toLowerCase();
   const existing = subscribers.find((item) => item.email.toLowerCase() === normalizedEmail);
   if (existing) {
-    const updatedRecord: import('../types/editorial').SubscriberRecord = {
+    const updatedRecord: SubscriberRecord = {
       ...existing,
       frequency,
     };
@@ -266,7 +515,7 @@ export function registerSubscriber(
     };
   }
 
-  const record: import('../types/editorial').SubscriberRecord = {
+  const record: SubscriberRecord = {
     email: normalizedEmail,
     frequency,
     subscribedAt: nowIso,
@@ -282,9 +531,9 @@ export function registerSubscriber(
 }
 
 export function removeSubscriber(
-  subscribers: import('../types/editorial').SubscriberRecord[],
+  subscribers: SubscriberRecord[],
   email: string,
-): import('../types/editorial').SubscriberRecord[] {
+): SubscriberRecord[] {
   const normalized = email.trim().toLowerCase();
   return subscribers.filter((item) => item.email.toLowerCase() !== normalized);
 }
@@ -305,18 +554,13 @@ export function getAdjacentPosterIndex(
   return (((currentIndex + delta) % total) + total) % total;
 }
 
-export function resolveIsDarkTheme(
-  mode: import('../types/editorial').ThemeMode,
-  systemPrefersDark: boolean,
-): boolean {
+export function resolveIsDarkTheme(mode: ThemeMode, systemPrefersDark: boolean): boolean {
   if (mode === 'dark') return true;
   if (mode === 'light') return false;
   return systemPrefersDark;
 }
 
-export function getNextThemeMode(
-  current: import('../types/editorial').ThemeMode,
-): import('../types/editorial').ThemeMode {
+export function getNextThemeMode(current: ThemeMode): ThemeMode {
   if (current === 'system') return 'light';
   if (current === 'light') return 'dark';
   return 'system';
@@ -328,19 +572,35 @@ export interface ArticleSharePayload {
   url: string;
 }
 
-export function buildArticleShareUrl(baseUrl: string, articleId: string): string {
-  const safeId = articleId.trim();
+export function buildArticleShareUrl(
+  baseUrl: string,
+  articleOrId: string | Pick<Article, 'id' | 'slug' | 'channel'>,
+  frameNumber?: number,
+): string {
   try {
     const parsed = new URL(baseUrl);
-    if (safeId) {
-      parsed.searchParams.set('article', safeId);
-    } else {
-      parsed.searchParams.delete('article');
-    }
     parsed.hash = '';
+    parsed.search = '';
+
+    if (typeof articleOrId === 'string') {
+      const safeId = articleOrId.trim();
+      if (safeId) {
+        parsed.searchParams.set('article', safeId);
+      }
+    } else {
+      parsed.pathname = getArticleCanonicalPath(articleOrId);
+    }
+
+    if (frameNumber && frameNumber >= 1) {
+      parsed.searchParams.set('frame', String(frameNumber));
+    }
     return parsed.toString();
   } catch {
-    return safeId ? `?article=${encodeURIComponent(safeId)}` : baseUrl;
+    if (typeof articleOrId === 'string') {
+      return articleOrId ? `?article=${encodeURIComponent(articleOrId)}` : baseUrl;
+    }
+    const base = getArticleCanonicalPath(articleOrId);
+    return frameNumber && frameNumber >= 1 ? `${base}?frame=${frameNumber}` : base;
   }
 }
 
@@ -355,13 +615,13 @@ export function extractArticleIdFromUrl(search: string): string | null {
 }
 
 export function buildArticleSharePayload(
-  article: Pick<Article, 'id' | 'headline' | 'deck'>,
+  article: Pick<Article, 'id' | 'slug' | 'channel' | 'headline' | 'deck'>,
   baseUrl: string,
+  frameNumber?: number,
 ): ArticleSharePayload {
   return {
     title: `${article.headline} — PGPA Visual Newsroom`,
     text: article.deck,
-    url: buildArticleShareUrl(baseUrl, article.id),
+    url: buildArticleShareUrl(baseUrl, article, frameNumber),
   };
 }
-

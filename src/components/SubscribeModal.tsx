@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import type { AlertFrequency, SubscriberRecord } from '../types/editorial';
 import { validateSubscriptionEmail } from '../utils/editorialLogic';
 import { useLocale } from '../i18n/LocaleContext';
 import { localizeValidationError } from '../i18n/translations';
+import { attachFocusTrap } from '../utils/focusTrap';
 
 interface SubscribeModalProps {
   isOpen: boolean;
@@ -36,15 +37,18 @@ export function SubscribeModal({
     activeSubscriber?.frequency ?? 'instant',
   );
   const [email, setEmail] = useState('');
+  const [editingEmail, setEditingEmail] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [justSubmitted, setJustSubmitted] = useState<{
     email: string;
     alreadySubscribed: boolean;
   } | null>(null);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!isOpen) return;
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
@@ -53,6 +57,11 @@ export function SubscribeModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen || !dialogRef.current) return;
+    return attachFocusTrap(dialogRef.current, closeBtnRef.current);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -73,6 +82,7 @@ export function SubscribeModal({
     }
 
     setError(null);
+    setEditingEmail(false);
     setJustSubmitted({
       email: result.record?.email ?? email.trim().toLowerCase(),
       alreadySubscribed: Boolean(result.alreadySubscribed),
@@ -83,10 +93,13 @@ export function SubscribeModal({
   const handleClose = () => {
     setError(null);
     setJustSubmitted(null);
+    setEditingEmail(false);
     onClose();
   };
 
-  const displayEmail = justSubmitted?.email ?? activeSubscriber?.email ?? null;
+  const displayEmail = editingEmail
+    ? null
+    : justSubmitted?.email ?? activeSubscriber?.email ?? null;
 
   return (
     <div
@@ -100,7 +113,10 @@ export function SubscribeModal({
         }
       }}
     >
-      <div className="w-full max-w-[490px] border border-[var(--accent-rule)] bg-[var(--bg-elevated)] p-6 sm:p-8">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-[490px] border border-[var(--accent-rule)] bg-[var(--bg-elevated)] p-6 sm:p-8"
+      >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
             <p className="text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--accent-blue)]">
@@ -115,10 +131,11 @@ export function SubscribeModal({
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={handleClose}
             aria-label={t.closeSubscribeAria}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
           >
             <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -141,7 +158,10 @@ export function SubscribeModal({
                 ? t.subscribedInstantBody
                 : t.subscribedMorningBody}
             </p>
-            <div className="flex flex-col gap-2 pt-2 sm:flex-row">
+            <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+              {t.subscribePrivacyNote}
+            </p>
+            <div className="flex flex-wrap gap-2 pt-2">
               <button
                 type="button"
                 onClick={handleClose}
@@ -152,12 +172,24 @@ export function SubscribeModal({
               <button
                 type="button"
                 onClick={() => {
-                  onUnsubscribe(displayEmail);
+                  setEmail(displayEmail);
+                  setEditingEmail(true);
                   setJustSubmitted(null);
                 }}
-                className="rounded-[2px] border border-[var(--border-strong)] px-4 py-2.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
+                className="rounded-[2px] border border-[var(--border-strong)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
               >
-                {t.useAnotherEmail}
+                {t.changeEmail}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onUnsubscribe(displayEmail);
+                  setJustSubmitted(null);
+                  setEditingEmail(false);
+                }}
+                className="rounded-[2px] border border-red-300 px-3.5 py-2.5 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/30 cursor-pointer"
+              >
+                {t.unsubscribeLabel}
               </button>
             </div>
           </div>
@@ -225,7 +257,7 @@ export function SubscribeModal({
                   setEmail(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="reader@pgss.ca"
+                placeholder="reader@example.com"
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? 'subscribe-email-error' : undefined}
                 className="mt-1.5 w-full rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-blue)] focus:outline-none"
@@ -247,6 +279,10 @@ export function SubscribeModal({
             >
               {t.subscribeCta}
             </button>
+
+            <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+              {t.subscribePrivacyNote}
+            </p>
 
             {subscriberCount > 0 && (
               <p className="text-center font-mono text-[11px] tabular-nums text-[var(--text-muted)]">

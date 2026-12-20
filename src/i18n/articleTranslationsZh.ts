@@ -30,9 +30,9 @@ export interface ArticleTranslationZh {
 export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
   'pro-vfc-callum-irving-retirement': {
     categoryLabel: '职业体育',
-    seriesLabel: '致敬队长 · 温哥华 FC',
-    headline: '致敬队长：温哥华 FC 建队首签兼一号门神 Callum Irving 宣布退役，120 场坚守写就传奇',
-    deck: '前几周，温哥华 FC 队长 Callum Irving 正式挂靴告别职业赛场。我们以这组场边影像致敬俱乐部历史上第一位签约球员——用无数次飞身扑救、激情怒吼与赛后看台握手定义兰里主场的城市守门人。',
+    seriesLabel: '影像致敬 · 温哥华 FC',
+    headline: '温哥华 FC 建队队长兼 1 号门将 Callum Irving 宣布退役，留存 120 场出场纪录',
+    deck: '2026 年 11 月 12 日，温哥华 FC 建队首签兼队长 Callum Irving 宣布告别职业赛场。这组场边影像回顾他在威洛比社区公园球场 120 场出场的瞬间。',
     authorRole: 'CPL 场边纪实与致敬特辑 · PGPA 视觉新闻社',
     photoCredit: '视觉致敬：Aaron Peng / PGPA 视觉新闻社 · 兰里威洛比社区公园球场',
     photoCaption: '身戴荧光绿队长袖标走过阳光下的威洛比球场：Callum Irving 双手戴着门将手套紧握水壶与毛巾，步履沉稳地走向属于他的小禁区。',
@@ -78,21 +78,21 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
 
   'pro-vfc-inter-toronto-3-3': {
     categoryLabel: '职业体育',
-    seriesLabel: 'CPL · 3–3 补时过山车',
-    headline: '追平、92 分钟绝杀、97 分钟反绝杀：兰里雾夜里温哥华 FC 令人扼腕的 3–3 荡气回肠之战',
-    deck: '9 月 23 日威洛比社区公园球场的加拿大超级联赛（CPL）夜战跌宕起伏：温哥华 FC 顽强扳成 2–2，随后由 Luis Toomey 在第 90+2 分钟轰入准绝杀，却在读秒第 90+7 分钟惨遭对手反绝杀，遗憾收获 3–3 平局。',
+    seriesLabel: 'CPL · 3–3 平局',
+    headline: '温哥华 FC 补时反超，读秒被追至 3–3',
+    deck: '9 月 23 日威洛比社区公园球场的加拿大超级联赛（CPL）夜战中，温哥华 FC 在第 90+2 分钟由 Luis Toomey 反超至 3–2，国际多伦多则在第 90+7 分钟由 Tomasz Skublak 读秒扳平，最终战成 3–3。',
     authorRole: 'CPL 场边摄影 · PGPA 视觉新闻社',
     photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · 兰里威洛比社区公园球场',
     photoCaption: '兰里夜雾中的贴身拼抢：温哥华 FC 8 号 Luis Toomey 在泛光灯雾霭里抢先伸脚捅球，正面化解客队 3 号的飞身滑铲。',
     topics: ['温哥华 FC', '加拿大超级联赛'],
     body: [
-      '有些足球之夜注定令人久久难以平复。2026 年 9 月 23 日，当秋夜浓雾漫过兰里威洛比社区公园球场，温哥华 FC 与国际多伦多（Inter Toronto FC）在加拿大超级联赛奉献了一场足足打进六球、补时阶段连掀两次惊涛骇浪的 3–3 经典对决——从先声夺人、被反超、奋力追平、补时绝杀到读秒被反绝杀，每一分钟都令人心跳骤停。',
-      '开场仅 8 分钟，温哥华 FC 便由 3 号 Morey Doner 率先破门取得 1–0 领先，进球后他与两名队友紧拥怒吼，点燃整座主场看台。然而客队在上半场顽强反扑：第 24 分钟 Jorge Almagro 扳平为 1–1（画面中记分牌正定格在 1–1，温哥华 6 号在 21 号 Kibato 身前起脚劲射），第 44 分钟 Steffen Yeates 再下一城将比分反超为 1–2。',
-      '下半场雾色愈浓，温哥华 FC 却越战越勇。第 71 分钟，23 号 Kian Proctor 冷静施射完成追平（2–2）；镜头扫过薄雾笼罩的全场，远处记分牌清晰亮着“77:00 · HOME 2 · GUEST 2”，随后面对客队极具威胁的任意球，温哥华 4 人人墙齐齐跃起、7 号 Thierno Bah 贴地躺卧封堵低射，门将 Callum Irving 在门线后沉着指挥，一次次化险为夷。',
-      '全场最高潮在伤停补时第 90+2 分钟轰然爆发：8 号 Luis Toomey 攻入看似锁定胜局的 3–2 绝杀进球，他握拳狂奔甩开客队 5 号队长，随后张开双臂迎接涌来的队友与沸腾看台。然而足球有时格外残酷——补时读秒第 90+7 分钟，客队 Tomasz Skublak 惊险破门完成反绝杀，比分最终定格在令人无比惋惜的 3–3。这六帧雾夜影像，完整记录了那场集追平、绝杀与反绝杀于一身的心碎神剧。',
+      '2026 年 9 月 23 日，秋夜薄雾笼罩兰里威洛比社区公园球场，温哥华 FC 与国际多伦多（Inter Toronto FC）在加拿大超级联赛打进六球，补时阶段两度改写比分，最终以 3–3 握手言和。',
+      '开场第 8 分钟，温哥华 FC 由 3 号 Morey Doner 率先破门取得 1–0 领先，进球后他与两名队友在场边相拥庆祝。客队在上半场迅速回应：第 24 分钟 Ariel Almagro 扳平为 1–1（画面中远处记分牌定格在 1–1，温哥华 6 号在 21 号 Kibato 身前起脚射门），第 44 分钟 Steffen Yeates 再入一球反超为 1–2。',
+      '下半场雾气渐浓，温哥华 FC 持续施压。第 71 分钟，23 号 Kian Proctor 破门将比分扳为 2–2；远处记分牌亮着“77:00 · HOME 2 · GUEST 2”，随后面对客队前场任意球，温哥华 4 人人墙齐跃封堵、7 号 Thierno Bah 卧草防低射，门将 Callum Irving 在门线后沉稳指挥，守住防线。',
+      '伤停补时第 90+2 分钟，8 号 Luis Toomey 攻入反超进球将比分改写为 3–2，他握拳冲过客队 5 号队长，张开双臂迎向冲来的队友与主场看台。但在补时第 90+7 分钟，客队 Tomasz Skublak 读秒扳平，最终将比分定格在 3–3。',
     ],
     pullQuote: {
-      text: '第 71 分钟追平、第 90+2 分钟补时绝杀沸腾全场，却在第 90+7 分钟惨遭反绝杀——六帧雾夜画面，定格本赛季最可惜也最荡气回肠的 3–3。',
+      text: '第 71 分钟追平、第 90+2 分钟补时反超，又在第 90+7 分钟被读秒追平——六帧雾夜画面记录兰里 3–3 平局。',
       attribution: 'Aaron Peng · 兰里威洛比社区公园球场',
     },
     galleryFrames: {
@@ -101,7 +101,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
         exif: '兰里威洛比社区公园球场 · 2026 年 9 月 23 日 · 温哥华 FC 3–3 国际多伦多',
       },
       'vfc-33-toomey-celebrate': {
-        caption: '第 90+2 分钟准绝杀时刻：双联竖图定格 8 号 Luis Toomey 握拳怒吼掠过客队 5 号队长，随后张开双臂迎向奔来拥抱的队友。',
+        caption: '第 90+2 分钟反超时刻：双联竖图定格 8 号 Luis Toomey 握拳掠过客队 5 号队长，随后张开双臂迎向奔来拥抱的队友。',
         exif: '威洛比社区公园球场 · 第 90+2 分钟反超进球 · 双联竖图',
       },
       'vfc-33-doner-embrace': {

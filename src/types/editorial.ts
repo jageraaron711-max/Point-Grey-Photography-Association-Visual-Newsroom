@@ -10,18 +10,25 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 export type Locale = 'en' | 'zh';
 
 export type NavSectionId =
+  | 'latest'
   | 'sports'
   | 'campus-life'
-  | 'cityscapes';
+  | 'cityscapes'
+  | 'posters'
+  | 'about'
+  | 'contact';
 
 export type SportsSubSection = 'pro-sports' | 'ubc-thunderbirds';
 
 export type CampusSubSection = 'campus-sports' | 'campus-events';
 
+export type PhotoEssayFilter = 'all' | 'urban' | 'nature';
+
 export interface NavSectionMeta {
   id: NavSectionId;
   label: string;
   deskNote: string;
+  href: string;
 }
 
 export interface WeeklyReportItem {
@@ -34,13 +41,35 @@ export interface WeeklyReportItem {
 
 export type MediaFormat = 'Photo Essay' | 'With Video' | 'Photo Gallery' | 'Field Report';
 
+export type ArticleContentType =
+  | 'match-report'
+  | 'photo-gallery'
+  | 'photo-tribute'
+  | 'supporter-culture'
+  | 'campus-event'
+  | 'photo-essay'
+  | 'creative-composite';
+
+export interface ArticleSource {
+  label: string;
+  url: string;
+}
+
+export interface ArticleCorrection {
+  date: string;
+  note: string;
+}
+
 export interface GalleryFrame {
   id: string;
   imageUrl: string;
+  alt?: string;
   caption: string;
   photographer: string;
   exif: string;
   orientation?: 'landscape' | 'portrait';
+  width?: number;
+  height?: number;
 }
 
 export interface VideoChapter {
@@ -63,14 +92,25 @@ export interface ArticleTribute {
 
 export interface Article {
   id: string;
+  slug: string;
   channel: ChannelId;
   categoryLabel: string;
   seriesLabel: string;
+  contentType: ArticleContentType;
+  essaySubCategory?: 'urban' | 'nature';
   isBreaking?: boolean;
+  breakingUntil?: string;
+  eventDate?: string;
+  publishedAt?: string;
+  updatedAt?: string;
+  venue?: string;
+  coverageScope?: string;
+  isSelectedCoverage?: boolean;
   headline: string;
   deck: string;
   author: string;
   authorRole: string;
+  photographers?: string[];
   minutesAgo: number;
   readMinutes: number;
   mediaBadge: MediaFormat;
@@ -87,6 +127,9 @@ export interface Article {
     attribution: string;
   };
   tribute?: ArticleTribute;
+  correction?: ArticleCorrection;
+  sources?: ArticleSource[];
+  relatedArticleIds?: string[];
   footerByline?: string;
   galleryFrames?: GalleryFrame[];
   videoMeta?: {
@@ -130,7 +173,9 @@ export interface PosterEdition {
   photographer?: string;
   location: string;
   year: string;
+  previewAspect?: string;
   dimensions: string;
+  printSpec?: string;
   paperStock: string;
   cameraSpec: string;
   editionRun: string;
@@ -145,6 +190,5 @@ export interface DailyThought {
   author: string;
   role: string;
   context: string;
+  source?: string;
 }
-
-

@@ -4,6 +4,8 @@ import {
   Globe,
   Loader2,
   MessageSquare,
+  RotateCcw,
+  Search,
   Send,
   Trash2,
   X,
@@ -11,23 +13,29 @@ import {
 } from 'lucide-react';
 import type { ChatTurn, GroundingMode, GroundingSource } from '../utils/assistantHelpers';
 import { useLocale } from '../i18n/LocaleContext';
+import { attachFocusTrap } from '../utils/focusTrap';
 
 interface AssistantMessage extends ChatTurn {
   id: string;
   sources?: GroundingSource[];
   mode?: GroundingMode;
   error?: boolean;
+  retryPrompt?: string;
 }
 
 interface NewsroomAssistantDrawerProps {
   isOpen: boolean;
   initialPrompt?: { text: string; mode: GroundingMode; nonce: number } | null;
+  onOpenSiteSearch?: (query?: string) => void;
   onClose: () => void;
 }
+
+const REQUEST_TIMEOUT_MS = 15000;
 
 export function NewsroomAssistantDrawer({
   isOpen,
   initialPrompt,
+  onOpenSiteSearch,
   onClose,
 }: NewsroomAssistantDrawerProps) {
   const { t } = useLocale();
@@ -36,6 +44,8 @@ export function NewsroomAssistantDrawer({
   const [inputValue, setInputValue] = useState('');
   const [isSending, setIsSending] = useState(false);
 
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const lastNonceRef = useRef<number>(-1);
 
@@ -49,6 +59,11 @@ export function NewsroomAssistantDrawer({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen || !drawerRef.current) return;
+    return attachFocusTrap(drawerRef.current, closeBtnRef.current);
+  }, [isOpen]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -67,54 +82,84 @@ export function NewsroomAssistantDrawer({
         mode: activeMode,
       };
 
-      const nextHistory = [...messages, userMsg];
-      setMessages(nextHistory);
+      const nextHistory = [...messages.filter((m) => !m.error), userMsg];
+      setMessages((prev) => [...prev, userMsg]);
       setInputValue('');
       setIsSending(true);
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
       try {
         const response = await fetch('/api/chat', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             messages: nextHistory.map((m) => ({ role: m.role, text: m.text })),
             groundingMode: activeMode,
           }),
         });
 
-        const payload = await response.json();
-        if (!response.ok) {
-          throw new Error(payload?.error || t.assistantReachError);
+        const contentType = response.headers.get('content-type') ?? '';
+        const rawBody = await response.text();
+
+        if (!rawBody.trim() || !contentType.toLowerCase().includes('application/json')) {
+          throw new Error(t.assistantReachError);
+        }
+
+        let payload: { text?: unknown; sources?: unknown; error?: unknown };
+        try {
+          payload = JSON.parse(rawBody) as { text?: unknown; sources?: unknown; error?: unknown };
+        } catch {
+          throw new Error(t.assistantReachError);
+        }
+
+        if (!response.ok || !payload.text) {
+          throw new Error(
+            typeof payload.error === 'string' && payload.error.trim()
+              ? payload.error
+              : t.assistantReachError,
+          );
         }
 
         const replyMsg: AssistantMessage = {
           id: `m-${Date.now()}`,
           role: 'model',
-          text: String(payload.text ?? ''),
-          sources: Array.isArray(payload.sources) ? payload.sources : [],
+          text: String(payload.text),
+          sources: Array.isArray(payload.sources) ? (payload.sources as GroundingSource[]) : [],
           mode: activeMode,
         };
         setMessages((prev) => [...prev, replyMsg]);
       } catch (err) {
-        const errMessage = err instanceof Error ? err.message : t.assistantGenericError;
+        // Never surface raw parser/network stack errors such as "Unexpected end of JSON input"
+        const friendlyText =
+          err instanceof Error &&
+          err.name !== 'AbortError' &&
+          !err.message.toLowerCase().includes('json') &&
+          !err.message.toLowerCase().includes('unexpected token')
+            ? err.message
+            : t.assistantReachError;
+
         setMessages((prev) => [
           ...prev,
           {
             id: `e-${Date.now()}`,
             role: 'model',
-            text: errMessage,
+            text: friendlyText,
             error: true,
             mode: activeMode,
+            retryPrompt: cleaned,
           },
         ]);
       } finally {
+        window.clearTimeout(timeoutId);
         setIsSending(false);
       }
     },
-    [isSending, messages, mode, t.assistantGenericError, t.assistantReachError],
+    [isSending, messages, mode, t.assistantReachError],
   );
 
-  // Handle prefilled prompt triggered from external surfaces
   useEffect(() => {
     if (isOpen && initialPrompt && initialPrompt.nonce !== lastNonceRef.current) {
       lastNonceRef.current = initialPrompt.nonce;
@@ -147,7 +192,10 @@ export function NewsroomAssistantDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-[480px] flex-col border-l border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div
+        ref={drawerRef}
+        className="flex h-full w-full max-w-[480px] flex-col border-l border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+      >
         {/* Drawer Header */}
         <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
           <div className="flex items-center gap-2.5">
@@ -172,16 +220,17 @@ export function NewsroomAssistantDrawer({
                 onClick={() => setMessages([])}
                 aria-label={t.clearConversationAria}
                 title={t.clearConversationAria}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={onClose}
               aria-label={t.closeAssistantAria}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[2px] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer"
             >
               <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -190,7 +239,11 @@ export function NewsroomAssistantDrawer({
 
         {/* Grounding Mode Selector */}
         <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3">
-          <div role="tablist" aria-label={t.groundingModeAria} className="grid grid-cols-2 border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-0.5">
+          <div
+            role="tablist"
+            aria-label={t.groundingModeAria}
+            className="grid grid-cols-2 border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-0.5"
+          >
             {modeOptions.map((option) => {
               const selected = mode === option.id;
               return (
@@ -259,7 +312,34 @@ export function NewsroomAssistantDrawer({
               >
                 <div className="whitespace-pre-wrap break-words">{msg.text}</div>
 
-                {/* Grounding Sources (Google Search URLs) */}
+                {msg.error && (
+                  <div className="mt-3 flex flex-wrap items-center gap-3 pt-2 border-t border-red-200 dark:border-red-900/60">
+                    {msg.retryPrompt && (
+                      <button
+                        type="button"
+                        onClick={() => void sendMessage(msg.retryPrompt!, msg.mode)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-4 cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t.retryLabel}</span>
+                      </button>
+                    )}
+                    {onOpenSiteSearch && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenSiteSearch(msg.retryPrompt);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-blue)] underline underline-offset-4 cursor-pointer"
+                      >
+                        <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t.assistantTrySiteSearch}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="mt-3 border-t border-[var(--border-hairline)] pt-2.5">
                     <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">

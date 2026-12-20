@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Camera } from 'lucide-react';
+import { IMAGE_MANIFEST } from '../data/imageManifest';
 
 interface EditorialImageProps {
   src: string;
   alt: string;
-  aspect: '16/9' | '4/3' | 'natural';
+  aspect?: '16/9' | '4/3' | 'natural';
   priority?: boolean;
+  sizes?: string;
   className?: string;
   constrainHeight?: boolean;
   fit?: 'cover' | 'contain';
@@ -14,13 +16,23 @@ interface EditorialImageProps {
 export function EditorialImage({
   src,
   alt,
-  aspect,
+  aspect = 'natural',
   priority = false,
+  sizes,
   className = '',
   constrainHeight = false,
   fit = 'cover',
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
+
+  const manifestEntry = IMAGE_MANIFEST[src];
+  const srcSet =
+    manifestEntry && manifestEntry.variants.length > 0
+      ? [
+          ...manifestEntry.variants.map((v) => `${v.src} ${v.width}w`),
+          `${src} ${manifestEntry.width}w`,
+        ].join(', ')
+      : undefined;
 
   const isNatural = aspect === 'natural';
   const aspectClass =
@@ -41,8 +53,13 @@ export function EditorialImage({
       {!hasError ? (
         <img
           src={src}
+          srcSet={srcSet}
+          sizes={srcSet ? sizes ?? '(max-width: 768px) 100vw, 50vw' : undefined}
+          width={manifestEntry?.width}
+          height={manifestEntry?.height}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setHasError(true)}

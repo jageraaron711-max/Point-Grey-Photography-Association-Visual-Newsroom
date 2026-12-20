@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-masthead: "Bodoni Moda", "Playfair Display", Georgia, "Noto Serif SC", "Songti SC", serif;
@@ -12,13 +13,18 @@
   --bg-canvas: #ffffff;
   --bg-elevated: #ffffff;
   --bg-subtle: #f5f8fc;
+  --bg-surface: #f5f8fc;
+  --bg-image-placeholder: #edf3fa;
   --bg-hover: #edf3fa;
   --text-primary: #0b1220;
   --text-secondary: #334155;
   --text-muted: #64748b;
   --border-hairline: #e2e8f0;
+  --rule-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
+  --rule-strong: #0f4c97;
   --accent-blue: #0f4c97;
+  --accent-text: #0f4c97;
   --accent-blue-hover: #0a356b;
   --accent-button-bg: #0f4c97;
   --accent-button-hover: #0a356b;
@@ -31,13 +37,18 @@ html.dark {
   --bg-canvas: #0a0f1a;
   --bg-elevated: #111827;
   --bg-subtle: #141e30;
+  --bg-surface: #141e30;
+  --bg-image-placeholder: #141e30;
   --bg-hover: #1c2940;
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
   --border-hairline: #1e2d45;
+  --rule-subtle: #1e2d45;
   --border-strong: #334866;
+  --rule-strong: #3b82f6;
   --accent-blue: #60a5fa;
+  --accent-text: #60a5fa;
   --accent-blue-hover: #93c5fd;
   --accent-button-bg: #2563eb;
   --accent-button-hover: #3b82f6;

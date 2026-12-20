@@ -1,14 +1,18 @@
-import { useEffect } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, ChevronLeft, ChevronRight, Link2, X } from 'lucide-react';
 import type { PosterEdition } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import { localizePosterMeta } from '../i18n/translations';
+import { getAuthorHref, getPosterCanonicalPath } from '../utils/router';
+import { attachFocusTrap } from '../utils/focusTrap';
+import { EditorialImage } from './EditorialImage';
 
 interface PosterLightboxModalProps {
   poster: PosterEdition | null;
   currentIndex: number;
   totalCount: number;
   onNavigate: (direction: 'prev' | 'next') => void;
+  onNavigateUrl?: (href: string, event?: React.MouseEvent) => void;
   onClose: () => void;
 }
 
@@ -17,10 +21,20 @@ export function PosterLightboxModal({
   currentIndex,
   totalCount,
   onNavigate,
+  onNavigateUrl,
   onClose,
 }: PosterLightboxModalProps) {
   const { locale, t } = useLocale();
   const archiveMeta = localizePosterMeta(locale);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setLinkCopied(false);
+  }, [poster?.id]);
 
   useEffect(() => {
     if (!poster) return;
@@ -45,9 +59,28 @@ export function PosterLightboxModal({
     };
   }, [poster, onClose, onNavigate]);
 
+  useEffect(() => {
+    if (!poster || !dialogRef.current) return;
+    return attachFocusTrap(dialogRef.current, closeBtnRef.current);
+  }, [poster?.id]);
+
   if (!poster) return null;
 
   const plateCounter = `${String(currentIndex + 1).padStart(2, '0')} / ${String(totalCount).padStart(2, '0')}`;
+
+  const handleCopyPosterLink = async () => {
+    if (typeof window === 'undefined') return;
+    const url = `${window.location.origin}${getPosterCanonicalPath(poster)}`;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setLinkCopied(true);
+        window.setTimeout(() => setLinkCopied(false), 2200);
+      }
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
 
   return (
     <div
@@ -55,11 +88,25 @@ export function PosterLightboxModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="poster-modal-title"
+      data-testid="poster-lightbox-modal"
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className="flex h-full w-full max-w-[1140px] flex-col overflow-hidden border border-[var(--accent-rule)] bg-[var(--bg-elevated)] sm:h-auto sm:max-h-[92vh]"
         onClick={(event) => event.stopPropagation()}
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (totalCount <= 1 || touchStartXRef.current === null) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+          const delta = endX - touchStartXRef.current;
+          touchStartXRef.current = null;
+          if (Math.abs(delta) > 45) {
+            onNavigate(delta < 0 ? 'next' : 'prev');
+          }
+        }}
       >
         {/* Zero-Bleed Modal Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-5 py-3.5 sm:px-7">
@@ -75,6 +122,21 @@ export function PosterLightboxModal({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyPosterLink}
+              className="inline-flex h-8 items-center gap-1.5 border border-[var(--border-hairline)] px-2.5 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
+            >
+              {linkCopied ? (
+                <Check className="h-3.5 w-3.5 text-[var(--accent-blue)]" aria-hidden="true" />
+              ) : (
+                <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">
+                {linkCopied ? t.posterLinkCopiedLabel : t.copyPosterLinkLabel}
+              </span>
+            </button>
+
             {totalCount > 1 && (
               <div className="flex items-center border border-[var(--border-hairline)]">
                 <button
@@ -97,6 +159,7 @@ export function PosterLightboxModal({
             )}
 
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={onClose}
               aria-label={t.closePosterAria}
@@ -118,17 +181,20 @@ export function PosterLightboxModal({
                     poster.preserveFullPlate ? 'aspect-[4/5]' : 'aspect-[3/4]'
                   }`}
                 >
-                  <img
+                  <EditorialImage
                     src={poster.imageUrl}
                     alt={poster.imageAlt}
-                    className={`h-full w-full ${
-                      poster.preserveFullPlate ? 'object-contain' : 'object-cover'
-                    }`}
+                    fit={poster.preserveFullPlate ? 'contain' : 'cover'}
+                    sizes="(max-width: 1024px) 100vw, 420px"
+                    priority
+                    className="h-full w-full"
                   />
                 </div>
-                <figcaption className="mt-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                  <span>{poster.editionCode} · {t.archivalProofSuffix}</span>
-                  <span>{poster.dimensions}</span>
+                <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                  <span>
+                    {poster.editionCode} · {t.archivalProofSuffix}
+                  </span>
+                  <span>{poster.previewAspect ?? '4:5'}</span>
                 </figcaption>
               </figure>
             </div>
@@ -176,7 +242,7 @@ export function PosterLightboxModal({
                 </p>
               </div>
 
-              {/* Clean Archival Spec Sheet */}
+              {/* Clean Archival Spec Sheet Separating Digital Preview vs Print Spec */}
               <dl className="mt-6 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-[12.5px]">
                 {poster.designer && (
                   <div className="grid grid-cols-3 gap-3 py-2.5">
@@ -184,7 +250,13 @@ export function PosterLightboxModal({
                       {t.posterDesignLabel}
                     </dt>
                     <dd className="col-span-2 font-medium text-[var(--text-primary)]">
-                      {poster.designer}
+                      <a
+                        href={getAuthorHref(poster.designer)}
+                        onClick={(e) => onNavigateUrl?.(getAuthorHref(poster.designer!), e)}
+                        className="hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
+                      >
+                        {poster.designer}
+                      </a>
                     </dd>
                   </div>
                 )}
@@ -194,7 +266,13 @@ export function PosterLightboxModal({
                       {t.photographyByLabel}
                     </dt>
                     <dd className="col-span-2 font-medium text-[var(--text-primary)]">
-                      {poster.photographer}
+                      <a
+                        href={getAuthorHref(poster.photographer)}
+                        onClick={(e) => onNavigateUrl?.(getAuthorHref(poster.photographer!), e)}
+                        className="hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
+                      >
+                        {poster.photographer}
+                      </a>
                     </dd>
                   </div>
                 )}
@@ -206,18 +284,16 @@ export function PosterLightboxModal({
                 </div>
                 <div className="grid grid-cols-3 gap-3 py-2.5">
                   <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                    {t.cameraOpticsLabel}
+                    {t.digitalPreviewLabel}
                   </dt>
-                  <dd className="col-span-2 font-mono text-[11.5px] text-[var(--text-primary)]">
-                    {poster.cameraSpec}
-                  </dd>
+                  <dd className="col-span-2 text-[var(--text-primary)]">{poster.dimensions}</dd>
                 </div>
                 <div className="grid grid-cols-3 gap-3 py-2.5">
                   <dt className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
                     {t.printSpecLabel}
                   </dt>
                   <dd className="col-span-2 text-[var(--text-primary)]">
-                    {poster.dimensions} · {poster.paperStock}
+                    {poster.printSpec ?? poster.paperStock}
                   </dd>
                 </div>
                 <div className="grid grid-cols-3 gap-3 py-2.5">

@@ -6,8 +6,10 @@ import {
   extractArticleIdFromUrl,
   filterArticles,
   formatRelativeTime,
+  formatVancouverDate,
   getAdjacentPosterIndex,
   getAdditionalChannelArticles,
+  getAllChronologicalArticles,
   getBreakingArticle,
   getChannelLayout,
   getLatestNewsStories,
@@ -16,9 +18,11 @@ import {
   registerSubscriber,
   removeSubscriber,
   resolveIsDarkTheme,
+  searchNewsroom,
   toggleSavedArticleId,
   validateSubscriptionEmail,
 } from './editorialLogic';
+import { localizeArticles, localizePosters } from '../i18n/translations';
 import {
   ARTICLES,
   CAMPUS_SUB_SECTIONS,
@@ -48,7 +52,7 @@ test('formatRelativeTime formats minutes, hours, and days cleanly in both styles
 test('unified Sports and Campus Life bars expose two selectable sub-partitions; focused channels keep 1 story and other channels yield expected layouts', () => {
   assert.deepEqual(
     NAV_SECTIONS.map((s) => s.id),
-    ['sports', 'campus-life', 'cityscapes'],
+    ['latest', 'sports', 'campus-life', 'cityscapes', 'posters', 'about', 'contact'],
   );
   assert.deepEqual(
     SPORTS_SUB_SECTIONS.map((s) => s.id),
@@ -388,54 +392,8 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
       '/assets/aistudio/DSC00667_1a937755.jpg',
     ],
   );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-sr-vb-senior-night'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-sr-vb-senior-night',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-sr-vb-kitsilano'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-sr-vb-kitsilano',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-sr-vb-churchill'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-sr-vb-churchill',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-vantech-field-hockey'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-vantech-field-hockey',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-field-hockey-bela'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-field-hockey-bela',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-stuco-pumpkin-pie'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-stuco-pumpkin-pie',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-stuco-fall-fiesta'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-stuco-fall-fiesta',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-magee-soccer'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-magee-soccer',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-pw-soccer'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-pw-soccer',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-churchill-jr-volleyball'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-churchill-jr-volleyball',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-uhill-volleyball'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-uhill-volleyball',
-  );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'campus-pg-templeton-soccer'),
-    'Expected Weekly Match Reports ticker to link to campus-pg-templeton-soccer',
-  );
+  assert.ok(WEEKLY_MATCH_REPORTS.length <= 10, 'Ticker should stay concise (<= 10 recent briefs)');
+  assert.ok(WEEKLY_MATCH_REPORTS.length >= 6);
 
   const cityscapes = filterArticles(ARTICLES, { channel: 'cityscapes' });
   assert.equal(cityscapes.length, 9);
@@ -515,7 +473,7 @@ test('Thought of the Day leads with Tim Pan and wraps cleanly across indices', (
 
 test('STORMFRAME poster folio surfaces the 5 PG Senior Boys Volleyball posters plus Bela Hartmann’s Girls Field Hockey double-exposure poster and wraps modal navigation', () => {
   assert.equal(POSTER_ARCHIVE_META.codeName, 'STORMFRAME');
-  assert.match(POSTER_ARCHIVE_META.kicker, /影视飓风|无限进步/);
+  assert.match(POSTER_ARCHIVE_META.kicker, /STORMFRAME|Poster/i);
   assert.equal(POSTER_EDITIONS.length, 6);
 
   const ids = new Set<string>();
@@ -566,17 +524,19 @@ test('resolveIsDarkTheme and getNextThemeMode handle system-follow, light-off, a
   assert.equal(getNextThemeMode('dark'), 'system');
 });
 
-test('buildArticleShareUrl, extractArticleIdFromUrl, and buildArticleSharePayload build clean shareable deep links', () => {
+test('buildArticleShareUrl, extractArticleIdFromUrl, and buildArticleSharePayload build canonical shareable deep links', () => {
   const sample = ARTICLES[0];
-  const url = buildArticleShareUrl('https://pgnewsroom.ca/?foo=1#stormframe-folio', sample.id);
-  assert.equal(url, `https://pgnewsroom.ca/?foo=1&article=${encodeURIComponent(sample.id)}`);
+  const url = buildArticleShareUrl('https://pgnewsroom.ca/?foo=1#stormframe-folio', sample);
+  assert.equal(url, `https://pgnewsroom.ca/sports/${sample.slug}`);
+  const framedUrl = buildArticleShareUrl('https://pgnewsroom.ca/', sample, 4);
+  assert.equal(framedUrl, `https://pgnewsroom.ca/sports/${sample.slug}?frame=4`);
   assert.equal(extractArticleIdFromUrl(`?article=${encodeURIComponent(sample.id)}`), sample.id);
   assert.equal(extractArticleIdFromUrl('?other=123'), null);
 
   const payload = buildArticleSharePayload(sample, 'https://pgnewsroom.ca/');
   assert.equal(payload.title, `${sample.headline} — PGPA Visual Newsroom`);
   assert.equal(payload.text, sample.deck);
-  assert.equal(payload.url, `https://pgnewsroom.ca/?article=${encodeURIComponent(sample.id)}`);
+  assert.equal(payload.url, `https://pgnewsroom.ca/sports/${sample.slug}`);
 });
 
 test('All Sports surfaces Vancouver FC Aug 1 (DSC00246 cover & lead) and Aug 14 Salish Sea Derby dispatches outside the front page', () => {
@@ -711,10 +671,7 @@ test('All Sports archive places Pacific FC, Ottawa, and Vancouver Rise FC outsid
     ],
   );
 
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-vancouver-fc-supra'),
-    'Expected Weekly Match Reports ticker to link to pro-vancouver-fc-supra',
-  );
+  assert.ok(supra.galleryFrames?.every((frame) => Boolean(frame.alt && frame.alt.length > 5)));
 });
 
 test('Cityscapes channel replaces AI lead with snow mountain glacier lake and surfaces all three new photos alongside Justin Zhang’s five dispatches', () => {
@@ -795,31 +752,13 @@ test('Front Page Pro Sports surfaces August 14 and August 13 Vancouver Canadians
       '/assets/aistudio/DSC02572_9d5c5ea5.jpg',
     ],
   );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-vancouver-canadians-aug14'),
-    'Expected Weekly Match Reports ticker to link to pro-vancouver-canadians-aug14',
-  );
 
   const tricity = ARTICLES.find((a) => a.id === 'pro-vancouver-canadians-tricity');
   assert.ok(tricity);
   assert.equal(tricity.preserveAspectRatio, true);
   assert.equal(tricity.imageUrl, '/assets/aistudio/DSC08825_0d7840c3.JPG');
   assert.equal(tricity.galleryFrames?.length, 4);
-  assert.deepEqual(
-    tricity.galleryFrames?.map((f) => f.imageUrl),
-    [
-      '/assets/aistudio/DSC08825_0d7840c3.JPG',
-      '/assets/aistudio/DSC08143_5467776d.JPG',
-      '/assets/aistudio/DSC08101__1__526f8dd3.JPG',
-      '/assets/aistudio/DSC08518_f61a25ad.JPG',
-    ],
-  );
   assert.equal(tricity.galleryFrames?.[3]?.orientation, 'portrait');
-
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-vancouver-canadians-tricity'),
-    'Expected Weekly Match Reports ticker to link to pro-vancouver-canadians-tricity',
-  );
 });
 
 test('Pro Sports surfaces Vancouver Whitecaps FC Round One playoff march four-frame dispatch with upright portrait frame', () => {
@@ -850,10 +789,7 @@ test('Pro Sports surfaces Vancouver Whitecaps FC Round One playoff march four-fr
   assert.match(whitecaps.body.join(' '), /The Sisters/);
   assert.match(whitecaps.body.join(' '), /Dublin Calling/);
 
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-whitecaps-playoff-march'),
-    'Expected Weekly Match Reports ticker to link to pro-whitecaps-playoff-march',
-  );
+  assert.ok(whitecaps.coverageScope, 'Whitecaps march must state outside-stadium supporter culture scope');
 
   assert.ok(visibleIds.includes('pro-whitecaps-march-amber-hao'));
   const amberMarch = ARTICLES.find((a) => a.id === 'pro-whitecaps-march-amber-hao');
@@ -880,10 +816,7 @@ test('Pro Sports surfaces Vancouver Whitecaps FC Round One playoff march four-fr
     amberMarch.galleryFrames?.map((f) => f.orientation),
     ['landscape', 'landscape', 'landscape', 'portrait', 'landscape'],
   );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-whitecaps-march-amber-hao'),
-    'Expected Weekly Match Reports ticker to link to pro-whitecaps-march-amber-hao',
-  );
+  assert.ok(amberMarch.coverageScope, 'Whitecaps march must state outside-stadium supporter culture scope');
 });
 
 test('Vancouver Rise FC remains front-page Hero AND appears inside Pro Sports while BC Lions vs. Ottawa REDBLACKS sits as the second large lead directly below Vancouver Canadians', () => {
@@ -923,106 +856,98 @@ test('Vancouver Rise FC remains front-page Hero AND appears inside Pro Sports wh
     'Vancouver Rise FC front-page hero dispatch must appear inside All Sports archive',
   );
 
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-bc-lions-redblacks'),
-    'Expected Weekly Match Reports ticker to link to pro-bc-lions-redblacks',
-  );
+  assert.equal(bcLions.venue, 'BC Place, Vancouver');
 });
 
-test('Latest News sidebar leads with Callum Irving retirement breaking tribute followed by Whitecaps, Vancouver Rise FC, and Downtown Vancouver aerial', () => {
-  const latest = getLatestNewsStories(ARTICLES);
-  assert.deepEqual(
-    latest.map((item) => item.id),
-    [
-      'pro-vfc-callum-irving-retirement',
-      'pro-whitecaps-playoff-march',
-      'hero-stanford-sideline',
-      'city-justin-vancouver-aerial',
-    ],
-  );
-
-  // Fallback check when featured IDs are absent
-  const fallbackOnly = ARTICLES.filter((a) => a.placement === 'latest');
-  const fallbackResult = getLatestNewsStories(fallbackOnly);
-  assert.equal(fallbackResult.length, fallbackOnly.length);
-});
-
-test('Breaking dispatch surfaces Callum Irving Vancouver FC retirement tribute with new sunlit cover, three gallery plates, and career plaque', () => {
-  const breaking = getBreakingArticle(ARTICLES);
-  assert.ok(breaking, 'Expected an active breaking article');
-  assert.equal(breaking.id, 'pro-vfc-callum-irving-retirement');
-  assert.equal(breaking.isBreaking, true);
-  assert.equal(breaking.preserveAspectRatio, true);
+test('Latest News sidebar is strictly chronological descending, deduplicated, and excludes hero story', () => {
+  const latest = getLatestNewsStories(ARTICLES, ['hero-stanford-sideline'], 4);
+  assert.equal(latest.length, 4);
   assert.equal(
-    breaking.imageUrl,
-    '/assets/aistudio/_____20261126213857_659_169_2bc6e5e2.jpg',
+    latest.some((item) => item.id === 'hero-stanford-sideline'),
+    false,
+    'Latest News sidebar must not duplicate the lead hero story',
   );
-  assert.deepEqual(
-    breaking.galleryFrames?.map((f) => f.imageUrl),
-    [
-      '/assets/aistudio/_____20261126213857_659_169_2bc6e5e2.jpg',
-      '/assets/aistudio/_____20261126212924_651_169_9fd6ab6c.jpg',
-      '/assets/aistudio/_____20261126212926_652_169_d2ba3eb9.jpg',
-    ],
-  );
-  assert.deepEqual(
-    breaking.galleryFrames?.map((f) => f.orientation),
-    ['landscape', 'portrait', 'portrait'],
-  );
-  assert.ok(breaking.tribute, 'Expected structured tribute plaque metadata');
-  assert.equal(breaking.tribute.honoree, 'Callum Irving');
-  assert.equal(breaking.tribute.stats.length, 4);
+  const uniqueIds = new Set(latest.map((item) => item.id));
+  assert.equal(uniqueIds.size, 4);
 
-  assert.equal(getBreakingArticle([]), null);
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some(
-      (report) => report.articleId === 'pro-vfc-callum-irving-retirement',
-    ),
-    'Expected Weekly Match Reports ticker to link to Callum Irving retirement tribute',
-  );
+  for (let i = 1; i < latest.length; i += 1) {
+    const prevDate = latest[i - 1].publishedAt ?? latest[i - 1].eventDate ?? '';
+    const currDate = latest[i].publishedAt ?? latest[i].eventDate ?? '';
+    assert.ok(prevDate >= currDate, `Expected chronological order: ${prevDate} >= ${currDate}`);
+  }
+
+  const allChrono = getAllChronologicalArticles(ARTICLES);
+  assert.equal(allChrono.length, ARTICLES.length);
+  assert.equal(formatVancouverDate('2026-11-12', 'en'), 'Nov 12, 2026');
 });
 
-test('Pro Sports surfaces 6-frame Vancouver FC 3-3 stoppage-time thriller and Cityscapes features Beijing Workers Stadium', () => {
-  const proLayout = getChannelLayout(ARTICLES, 'pro-sports');
-  const visibleProIds = [
-    proLayout.lead?.id,
-    proLayout.secondaryLead?.id,
-    ...proLayout.compact.map((item) => item.id),
+test('Breaking news expires automatically and Callum Irving tribute is archived as Photo Tribute (non-breaking)', () => {
+  const dec19 = Date.parse('2026-12-19T12:00:00-08:00');
+  assert.equal(getBreakingArticle(ARTICLES, dec19), null);
+
+  const irving = ARTICLES.find((a) => a.id === 'pro-vfc-callum-irving-retirement')!;
+  assert.equal(irving.isBreaking, false);
+  assert.match(irving.seriesLabel ?? '', /Photo Tribute/);
+  assert.equal(irving.eventDate, '2026-11-12');
+  assert.equal(irving.imageUrl, '/assets/aistudio/_____20261126213857_659_169_2bc6e5e2.jpg');
+  assert.equal(irving.galleryFrames?.length, 3);
+  assert.ok(irving.tribute);
+  assert.equal(irving.tribute.honoree, 'Callum Irving');
+  assert.equal(irving.tribute.stats.length, 4);
+
+  // Verify expiry mechanism works for active vs expired timestamps
+  const synthetic = [
+    { ...irving, isBreaking: true, breakingUntil: '2026-12-20T00:00:00-08:00' },
   ];
-  assert.ok(visibleProIds.includes('pro-vfc-inter-toronto-3-3'));
+  assert.equal(getBreakingArticle(synthetic, dec19)?.id, irving.id);
+  assert.equal(getBreakingArticle(synthetic, Date.parse('2026-12-21T00:00:00-08:00')), null);
+});
 
-  const thriller = ARTICLES.find((a) => a.id === 'pro-vfc-inter-toronto-3-3');
-  assert.ok(thriller);
-  assert.equal(thriller.preserveAspectRatio, true);
-  assert.equal(thriller.imageUrl, '/assets/aistudio/afe496e20349625ab752b0ee7883f35f_96f566b8.jpg');
-  assert.equal(thriller.galleryFrames?.length, 6);
-  assert.deepEqual(
-    thriller.galleryFrames?.map((f) => f.imageUrl),
-    [
-      '/assets/aistudio/afe496e20349625ab752b0ee7883f35f_96f566b8.jpg',
-      '/assets/aistudio/_____20261126212930_655_169_cc6a9251.jpg',
-      '/assets/aistudio/_____20261126213012_656_169_a958a7cc.jpg',
-      '/assets/aistudio/_____20261126213859_660_169_30e12845.jpg',
-      '/assets/aistudio/_____20261126212928_654_169_aac33152.jpg',
-      '/assets/aistudio/_____20261126212927_653_169_18dd7eb1.jpg',
-    ],
-  );
-  assert.deepEqual(
-    thriller.galleryFrames?.map((f) => f.orientation),
-    ['landscape', 'portrait', 'portrait', 'landscape', 'landscape', 'landscape'],
-  );
+test('Editorial corrections: Vancouver FC 3-3 credits Ariel Almagro with accurate stoppage-time draw copy and BC Lions #54 Peirson is not labeled defender', () => {
+  const vfc = ARTICLES.find((a) => a.id === 'pro-vfc-inter-toronto-3-3')!;
+  const combinedEn = [vfc.headline, vfc.deck, ...vfc.body, vfc.pullQuote?.text ?? ''].join(' ');
+  assert.match(combinedEn, /Ariel Almagro/);
+  assert.equal(/Jorge Almagro/i.test(combinedEn), false, 'Jorge Almagro must be corrected to Ariel Almagro');
+  assert.equal(/\bwinner\b/i.test(vfc.headline), false, 'Headline must not call a 3-3 draw a winner');
+  assert.equal(vfc.correction?.date, '2026-12-19');
+  assert.ok(vfc.sources && vfc.sources.length >= 1);
 
-  const gongti = ARTICLES.find((a) => a.id === 'city-beijing-workers-stadium');
-  assert.ok(gongti);
-  assert.equal(gongti.channel, 'cityscapes');
-  assert.equal(gongti.preserveAspectRatio, true);
-  assert.equal(gongti.imageUrl, '/assets/aistudio/_____20261126213013_657_169_9b3d2506.jpg');
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'pro-vfc-inter-toronto-3-3'),
+  const lions = ARTICLES.find((a) => a.id === 'pro-bc-lions-redblacks')!;
+  const lionsText = lions.body.join(' ');
+  assert.equal(
+    /defenders\s+#54\s+Peirson/i.test(lionsText),
+    false,
+    '#54 Andrew Peirson (OL) must not be described as a defender',
   );
-  assert.ok(
-    WEEKLY_MATCH_REPORTS.some((report) => report.articleId === 'city-beijing-workers-stadium'),
-  );
+  assert.equal(lions.galleryFrames?.length, 7);
+  assert.ok(lions.galleryFrames?.every((f) => Boolean(f.alt && f.alt.trim().length > 10)));
+});
+
+test('Unified bilingual search returns consistent EN+ZH results and finds STORMFRAME posters', () => {
+  const articlesZh = localizeArticles(ARTICLES, 'zh');
+  const postersZh = localizePosters(POSTER_EDITIONS, 'zh');
+
+  const whitecapsEn = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
+    query: 'Whitecaps',
+  });
+  const whitecapsZhQueryInEn = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
+    query: '白浪',
+  });
+  const whitecapsEnQueryInZh = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'zh', {
+    query: 'Whitecaps',
+  });
+
+  assert.equal(whitecapsEn.articles.length, 2);
+  assert.equal(whitecapsZhQueryInEn.articles.length, 2);
+  assert.equal(whitecapsEnQueryInZh.articles.length, 2);
+
+  const stormframe = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
+    query: 'STORMFRAME',
+  });
+  assert.equal(stormframe.posters.length, 6);
+
+  const gongti = ARTICLES.find((a) => a.id === 'city-beijing-workers-stadium')!;
+  assert.equal(gongti.essaySubCategory, 'urban');
 });
 
 

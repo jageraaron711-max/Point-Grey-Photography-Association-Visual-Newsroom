@@ -21,6 +21,11 @@ const LocaleContext = createContext<LocaleContextValue>({
 function loadLocaleFromStorage(): Locale {
   if (typeof window === 'undefined') return 'en';
   try {
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = params.get('lang');
+    if (urlLang === 'en' || urlLang === 'zh') {
+      return urlLang;
+    }
     const raw = window.localStorage.getItem(LOCALE_STORAGE_KEY);
     if (raw === 'en' || raw === 'zh') {
       return raw;

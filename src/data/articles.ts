@@ -1,4 +1,5 @@
 import type { Article, CampusSubSection, ChannelMeta, NavSectionMeta, SportsSubSection, TrendingTopic } from '../types/editorial';
+import { ARTICLE_EDITORIAL_META } from './articleMeta';
 
 const IMG = {
   ubcCelebration: '/assets/aistudio/DSC08959_81c46e63.jpg',
@@ -127,19 +128,46 @@ const IMG = {
 
 export const NAV_SECTIONS: NavSectionMeta[] = [
   {
+    id: 'latest',
+    label: 'Latest',
+    href: '/latest',
+    deskNote: 'Recent sports, campus and community dispatches from Metro Vancouver.',
+  },
+  {
     id: 'sports',
     label: 'Sports',
-    deskNote: 'Off-campus professional sidelines and UBC Thunderbirds collegiate dispatches.',
+    href: '/sports',
+    deskNote: 'Metro Vancouver professional sidelines, supporter culture and UBC Thunderbirds Canada West dispatches.',
   },
   {
     id: 'campus-life',
-    label: 'Campus Life',
-    deskNote: 'Point Grey Secondary campus sports, student clubs, assemblies, and school community moments.',
+    label: 'Campus',
+    href: '/campus',
+    deskNote: 'Point Grey Secondary athletics, student clubs, assemblies and school community photography.',
   },
   {
     id: 'cityscapes',
-    label: 'Cityscapes',
-    deskNote: 'Vancouver dusk skylines, coastal harbor fog, rain-slicked transit corridors, and urban light.',
+    label: 'Photo Essays',
+    href: '/photo-essays',
+    deskNote: 'Urban skylines, coastal aerials and Pacific Northwest landscapes by PGPA photographers.',
+  },
+  {
+    id: 'posters',
+    label: 'Posters',
+    href: '/posters',
+    deskNote: 'STORMFRAME graphic poster editions pairing PGPA photography with editorial typography.',
+  },
+  {
+    id: 'about',
+    label: 'About',
+    href: '/about',
+    deskNote: 'Who publishes PGPA Visual Newsroom, editorial standards, contributors and corrections policy.',
+  },
+  {
+    id: 'contact',
+    label: 'Contact',
+    href: '/contact',
+    deskNote: 'Editorial inquiries, media accreditation links, factual corrections and campus photo requests.',
   },
 ];
 
@@ -147,7 +175,7 @@ export const SPORTS_SUB_SECTIONS: { id: SportsSubSection; label: string; deskNot
   {
     id: 'pro-sports',
     label: 'Pro Sports',
-    deskNote: 'Off-campus professional and NCAA collegiate sidelines, track circuits, and arena dispatches.',
+    deskNote: 'Metro Vancouver professional sidelines, supporter culture and championship match photography.',
   },
   {
     id: 'ubc-thunderbirds',
@@ -160,12 +188,12 @@ export const CAMPUS_SUB_SECTIONS: { id: CampusSubSection; label: string; deskNot
   {
     id: 'campus-sports',
     label: 'Campus Sports',
-    deskNote: 'Point Grey Secondary Greyhounds varsity athletics, home turf fixtures, and school matchups.',
+    deskNote: 'Point Grey Secondary Greyhounds varsity athletics, home turf fixtures and school matchups.',
   },
   {
     id: 'campus-events',
     label: 'Campus Events',
-    deskNote: 'Point Grey Secondary clubs, group portraits, assemblies, and everyday student life.',
+    deskNote: 'Point Grey Secondary clubs, group portraits, assemblies and student life.',
   },
 ];
 
@@ -173,7 +201,7 @@ export const CHANNELS: ChannelMeta[] = [
   {
     id: 'pro-sports',
     label: 'Pro Sports',
-    deskNote: 'Off-campus professional and NCAA collegiate sidelines, track circuits, and arena dispatches.',
+    deskNote: 'Metro Vancouver professional sidelines, supporter culture and championship match photography.',
   },
   {
     id: 'ubc-thunderbirds',
@@ -183,30 +211,32 @@ export const CHANNELS: ChannelMeta[] = [
   {
     id: 'campus-sports',
     label: 'Campus Sports',
-    deskNote: 'Point Grey Secondary Greyhounds varsity athletics, home turf fixtures, and school matchups.',
+    deskNote: 'Point Grey Secondary Greyhounds varsity athletics, home turf fixtures and school matchups.',
   },
   {
     id: 'campus-events',
     label: 'Campus Events',
-    deskNote: 'Point Grey Secondary clubs, group portraits, assemblies, and everyday student life.',
+    deskNote: 'Point Grey Secondary clubs, group portraits, assemblies and student life.',
   },
   {
     id: 'cityscapes',
-    label: 'Cityscapes',
-    deskNote: 'Vancouver dusk skylines, coastal harbor fog, rain-slicked transit corridors, and urban light.',
+    label: 'Photo Essays',
+    deskNote: 'Urban skylines, coastal aerials and Pacific Northwest landscapes by PGPA photographers.',
   },
 ];
 
 export const TRENDING_TOPICS: TrendingTopic[] = [
   { id: 't1', label: 'Vancouver FC', slug: 'Vancouver FC' },
   { id: 't2', label: 'PG Greyhounds', slug: 'PG Greyhounds' },
-  { id: 't4', label: 'Vancouver Dusk', slug: 'Vancouver Dusk' },
+  { id: 't4', label: 'Photo Essays', slug: 'Vancouver Dusk' },
   { id: 't5', label: 'Vancouver Canadians', slug: 'Vancouver Canadians' },
   { id: 't6', label: 'Vancouver Whitecaps FC', slug: 'Vancouver Whitecaps FC' },
   { id: 't7', label: 'Senior Volleyball', slug: 'Senior Volleyball' },
 ];
 
-export const ARTICLES: Article[] = [
+type RawArticle = Omit<Article, 'slug' | 'contentType'>;
+
+const RAW_ARTICLES: RawArticle[] = [
   // ================= HERO LEAD VISUAL STORY (65% LEFT) =================
   {
     id: 'hero-stanford-sideline',
@@ -1219,7 +1249,7 @@ export const ARTICLES: Article[] = [
     placement: 'channel-lead',
     body: [
       'Few sports reward standing inches off the turf like Canadian Football League nights under the roof of BC Place. When the BC Lions squared off against the Ottawa REDBLACKS in Vancouver, the matchup announced itself before kickoff in blinding golden pyrotechnics and billowing white smoke—framing Ottawa quarterback McLeod Bethel-Thompson (#3) and teammates (#31, #32 Jordan) in cinematic stadium haze.',
-      'Once the whistle blew, every yard had to be earned in violent black-and-orange collisions. On the play that anchors this seven-frame field report, a wall of Lions defenders (#54 Peirson, #59) collided with a surging pack of Ottawa jerseys (#1 Morgan, #19 Cormier) in a sprawling turf pileup right in front of the roaring lower bowl.',
+      'Once the whistle blew, every yard had to be earned in physical black-and-orange collisions. On the play that anchors this seven-frame field report, BC Lions players (#54 Peirson, #59) collided with a surging pack of Ottawa jerseys (#1 Morgan, #19 Cormier) in a sprawling turf pileup right in front of the lower bowl.',
       'Moments later, BC Lions ball carrier #9 Williams Sr. met an Ottawa tackler helmet-to-shoulder at full sprint, tearing a spray of black rubber turf pellets off the field while teammates #0 and #8 closed from behind. When the Lions struck back, the black-and-orange defense turned the turf into a celebration stage—#9 clutching the football at the center of a jubilant circle alongside #24 Rene, #90 Mathieu Betts, #29 Beaulieu, and #33 Findlay.',
       'Between the collisions live the quieter frames that define gridiron photography: #21 Kent Jr. standing beneath the yellow goalpost facing the towering orange BC Lions banner, bright orange gloves and mouthguard glowing against shallow sideline bokeh, and a crisp vertical portrait of #90 Mathieu Betts catching his breath with hands on hips under the dome lights.',
     ],
@@ -1291,10 +1321,10 @@ export const ARTICLES: Article[] = [
     id: 'pro-vfc-callum-irving-retirement',
     channel: 'pro-sports',
     categoryLabel: 'Pro Sports',
-    seriesLabel: 'Tribute · Vancouver FC',
-    isBreaking: true,
-    headline: 'Thank You, Captain: Vancouver FC’s Inaugural #1 Callum Irving Announces Retirement After 120 Club Appearances',
-    deck: 'Weeks after hanging up his gloves on his own terms, we pay tribute to Vancouver FC’s very first signing—the hometown goalkeeper and captain whose saves, roar, and post-match handshakes defined Willoughby Community Park.',
+    seriesLabel: 'Photo Tribute · Vancouver FC',
+    isBreaking: false,
+    headline: 'Callum Irving retires after 120 appearances as Vancouver FC’s inaugural captain',
+    deck: 'Following his November 12, 2026 retirement announcement, this photo tribute looks back at Vancouver FC’s inaugural signing and #1 goalkeeper across 120 appearances at Willoughby Community Park.',
     author: 'Aaron Peng',
     authorRole: 'CPL Sideline & Tribute Desk · PGPA Visual Newsroom',
     minutesAgo: 12,
@@ -1361,9 +1391,9 @@ export const ARTICLES: Article[] = [
     id: 'pro-vfc-inter-toronto-3-3',
     channel: 'pro-sports',
     categoryLabel: 'Pro Sports',
-    seriesLabel: 'CPL · 3–3 Stoppage-Time Thriller',
-    headline: 'Equalizer, 92nd-Minute Winner, 97th-Minute Heartbreak: Vancouver FC’s Wild 3–3 Night Under the Langley Mist',
-    deck: 'In a breathless Canadian Premier League roller coaster on September 23 at Willoughby Community Park, Vancouver FC fought back to 2–2, thought Luis Toomey’s 90+2’ strike had sealed a miracle victory, and watched a cruel 90+7’ counter-equalizer snatch two points away.',
+    seriesLabel: 'CPL · 3–3 Draw',
+    headline: 'Inter Toronto equalizes in stoppage time as Vancouver FC draws 3–3',
+    deck: 'In a Canadian Premier League match on September 23 at Willoughby Community Park, Vancouver FC pulled ahead 3–2 through Luis Toomey in the 90+2′ before Tomasz Skublak equalized in the 90+7′ for a 3–3 draw.',
     author: 'Aaron Peng',
     authorRole: 'CPL Sideline Photography · PGPA Visual Newsroom',
     minutesAgo: 52,
@@ -1377,13 +1407,13 @@ export const ARTICLES: Article[] = [
     topics: ['Vancouver FC', 'Canadian Premier League'],
     placement: 'channel-compact',
     body: [
-      'Some nights in football refuse to give anyone a clean exhale. Under low autumn mist rolling across Willoughby Community Park on September 23, 2026, Vancouver FC and Inter Toronto FC traded six goals and two stoppage-time gut punches in a 3–3 Canadian Premier League thriller that felt won, lost, won again, and finally torn in two at the very last breath.',
-      'Vancouver FC opened at full throttle when Morey Doner (#3) fired the Eagles ahead in the 8th minute—triggering a roaring three-man embrace along the sideline as teammates grabbed his shoulders in celebration. Inter Toronto hit back hard before halftime, equalizing through Jorge Almagro in the 24th minute (with the distant board locked at 1–1 as Vancouver’s #6 blasted through midfield past #21 Kibato) and edging ahead 2–1 on Steffen Yeates’s 44th-minute finish.',
-      'Refusing to fold in the fog, Vancouver poured forward after the interval. Kian Proctor (#23) pulled the hosts level 2–2 in the 71st minute, setting up a white-knuckle final quarter where the scoreboard glowed 2–2 at 77:00 through swirling haze and Vancouver’s defensive wall—four black jerseys leaping in unison while Thierno Bah (#7) stretched flat behind them in front of Callum Irving—survived wave after wave of set-piece danger.',
-      'Then came the eruption everyone in Langley thought was the winner. Two minutes into stoppage time (90+2’), Luis Toomey (#8) drove home the go-ahead goal for 3–2, sprinting past the stunned visitors with fists clenched before throwing his arms wide in front of the erupting stand. Yet football can be merciless: deep in the seventh minute of added time (90+7’), Tomasz Skublak struck a cruel counter-equalizer to level it 3–3—leaving Vancouver FC with one unforgettable night of grit, spectacle, and bitter heartbreak.',
+      'Under low autumn mist rolling across Willoughby Community Park on September 23, 2026, Vancouver FC and Inter Toronto FC traded six goals and two stoppage-time swings in a 3–3 Canadian Premier League draw that shifted twice after the 90th minute.',
+      'Vancouver FC opened strongly when Morey Doner (#3) fired the hosts ahead in the 8th minute—triggering a three-man embrace along the sideline. Inter Toronto answered before halftime, equalizing through Ariel Almagro in the 24th minute (with the distant scoreboard reading 1–1 as Vancouver’s #6 shot through midfield past #21 Kibato) and taking a 2–1 lead on Steffen Yeates’s 44th-minute finish.',
+      'Vancouver pushed forward after the interval. Kian Proctor (#23) leveled the match 2–2 in the 71st minute, setting up a tense final quarter where the scoreboard read 2–2 at 77:00 through swirling haze and Vancouver’s defensive wall—four black jerseys leaping in unison while Thierno Bah (#7) stretched flat behind them in front of Callum Irving—held firm against set-piece pressure.',
+      'Two minutes into stoppage time (90+2′), Luis Toomey (#8) drove home a go-ahead goal for 3–2, sprinting past the visiting captain with fists clenched before opening his arms toward the home stand. Deep in the seventh minute of added time (90+7′), Tomasz Skublak struck a late equalizer to finish the match level at 3–3.',
     ],
     pullQuote: {
-      text: 'Equalizing at 71’, exploding for a 90+2’ stoppage-time winner, and watching a 90+7’ counter-equalizer silence the stadium—six frames of the cruelest, wildest 3–3 draw of the season.',
+      text: 'Equalizing at 71′, taking a 3–2 lead at 90+2′, and conceding a 90+7′ equalizer—six frames from a chaotic 3–3 draw in the Langley mist.',
       attribution: 'Aaron Peng · Willoughby Community Park',
     },
     galleryFrames: [
@@ -2266,3 +2296,41 @@ export const ARTICLES: Article[] = [
     footerByline: 'by Justin Zhang',
   },
 ];
+
+export const ARTICLES: Article[] = RAW_ARTICLES.map((article) => {
+  const meta = ARTICLE_EDITORIAL_META[article.id];
+  const categoryLabel =
+    article.channel === 'cityscapes' ? 'Photo Essays' : article.categoryLabel;
+
+  const framePhotographers = Array.from(
+    new Set(
+      (article.galleryFrames ?? [])
+        .map((frame) => frame.photographer)
+        .filter((name): name is string => Boolean(name)),
+    ),
+  );
+
+  return {
+    ...article,
+    categoryLabel,
+    slug: meta?.slug ?? article.id,
+    headline: meta?.headlineEn ?? article.headline,
+    eventDate: meta?.eventDate,
+    publishedAt: meta?.publishedAt,
+    updatedAt: meta?.updatedAt,
+    venue: meta?.venueEn,
+    contentType: meta?.contentType ?? 'photo-gallery',
+    essaySubCategory: meta?.essaySubCategory,
+    isSelectedCoverage: meta?.isSelectedCoverage,
+    coverageScope: meta?.coverageScopeEn,
+    sources: meta?.sources,
+    correction: meta?.correctionEn,
+    relatedArticleIds: meta?.relatedArticleIds,
+    photographers: framePhotographers.length > 0 ? framePhotographers : [article.author],
+    galleryFrames: article.galleryFrames?.map((frame) => ({
+      ...frame,
+      alt: frame.alt ?? frame.caption,
+    })),
+  };
+});
+
