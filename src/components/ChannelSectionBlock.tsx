@@ -46,7 +46,7 @@ export function ChannelSectionBlock<T extends string = string>({
 }: ChannelSectionBlockProps<T>) {
   const { locale, t } = useLocale();
   const HeadingTag = isStandaloneView ? 'h1' : 'h2';
-  const sectionHref = getSectionHref(sectionId);
+  const sectionHref = getSectionHref(sectionId, locale);
 
   const renderBylineMeta = (article: Article) => {
     const formattedDate = formatVancouverDate(article.eventDate ?? article.publishedAt, locale);
@@ -132,7 +132,7 @@ export function ChannelSectionBlock<T extends string = string>({
       {compactStories.length === 0 ? (
         <article data-testid={`channel-lead-${sectionId}`}>
           <a
-            href={getArticleCanonicalPath(leadStory)}
+            href={getArticleCanonicalPath(leadStory, locale)}
             onClick={(e) => onSelectArticle(leadStory, e)}
             className="group grid w-full grid-cols-1 items-center gap-6 text-left lg:grid-cols-12 lg:gap-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
           >
@@ -176,7 +176,7 @@ export function ChannelSectionBlock<T extends string = string>({
           <div className="lg:col-span-6 lg:pr-8 lg:border-r lg:border-[var(--border-hairline)]">
             <article data-testid={`channel-lead-${sectionId}`}>
               <a
-                href={getArticleCanonicalPath(leadStory)}
+                href={getArticleCanonicalPath(leadStory, locale)}
                 onClick={(e) => onSelectArticle(leadStory, e)}
                 className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
               >
@@ -213,7 +213,7 @@ export function ChannelSectionBlock<T extends string = string>({
                 className="mt-8 border-t border-[var(--border-hairline)] pt-8"
               >
                 <a
-                  href={getArticleCanonicalPath(secondaryLeadStory)}
+                  href={getArticleCanonicalPath(secondaryLeadStory, locale)}
                   onClick={(e) => onSelectArticle(secondaryLeadStory, e)}
                   className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
                 >
@@ -254,7 +254,7 @@ export function ChannelSectionBlock<T extends string = string>({
             {compactStories.map((story) => (
               <article key={story.id} className="py-4 first:pt-0 last:pb-0">
                 <a
-                  href={getArticleCanonicalPath(story)}
+                  href={getArticleCanonicalPath(story, locale)}
                   onClick={(e) => onSelectArticle(story, e)}
                   className="group flex w-full items-start justify-between gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
                 >

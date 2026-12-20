@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Link2, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Link2, Mail, X } from 'lucide-react';
 import type { PosterEdition } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import { localizePosterMeta } from '../i18n/translations';
 import { getAuthorHref, getPosterCanonicalPath } from '../utils/router';
+import { buildContactHref } from '../config/siteConfig';
 import { attachFocusTrap } from '../utils/focusTrap';
 import { EditorialImage } from './EditorialImage';
 
@@ -25,6 +26,7 @@ export function PosterLightboxModal({
   onClose,
 }: PosterLightboxModalProps) {
   const { locale, t } = useLocale();
+  const isZh = locale === 'zh';
   const archiveMeta = localizePosterMeta(locale);
   const [linkCopied, setLinkCopied] = useState(false);
 
@@ -67,13 +69,21 @@ export function PosterLightboxModal({
   if (!poster) return null;
 
   const plateCounter = `${String(currentIndex + 1).padStart(2, '0')} / ${String(totalCount).padStart(2, '0')}`;
+  const origin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://pgpavisualnewsroom.netlify.app';
+  const posterCanonicalUrl = `${origin}${getPosterCanonicalPath(poster, locale)}`;
+  const licensingHref = buildContactHref({
+    topic: 'licensing',
+    url: posterCanonicalUrl,
+    locale,
+  });
 
   const handleCopyPosterLink = async () => {
-    if (typeof window === 'undefined') return;
-    const url = `${window.location.origin}${getPosterCanonicalPath(poster)}`;
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(posterCanonicalUrl);
         setLinkCopied(true);
         window.setTimeout(() => setLinkCopied(false), 2200);
       }
@@ -251,8 +261,8 @@ export function PosterLightboxModal({
                     </dt>
                     <dd className="col-span-2 font-medium text-[var(--text-primary)]">
                       <a
-                        href={getAuthorHref(poster.designer)}
-                        onClick={(e) => onNavigateUrl?.(getAuthorHref(poster.designer!), e)}
+                        href={getAuthorHref(poster.designer, locale)}
+                        onClick={(e) => onNavigateUrl?.(getAuthorHref(poster.designer!, locale), e)}
                         className="hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
                       >
                         {poster.designer}
@@ -267,8 +277,8 @@ export function PosterLightboxModal({
                     </dt>
                     <dd className="col-span-2 font-medium text-[var(--text-primary)]">
                       <a
-                        href={getAuthorHref(poster.photographer)}
-                        onClick={(e) => onNavigateUrl?.(getAuthorHref(poster.photographer!), e)}
+                        href={getAuthorHref(poster.photographer, locale)}
+                        onClick={(e) => onNavigateUrl?.(getAuthorHref(poster.photographer!, locale), e)}
                         className="hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
                       >
                         {poster.photographer}
@@ -303,6 +313,17 @@ export function PosterLightboxModal({
                   <dd className="col-span-2 text-[var(--text-primary)]">{poster.editionRun}</dd>
                 </div>
               </dl>
+
+              <div className="mt-5 flex justify-end">
+                <a
+                  href={licensingHref}
+                  onClick={(e) => onNavigateUrl?.(licensingHref, e)}
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--accent-blue)] hover:underline underline-offset-4"
+                >
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{isZh ? '海报授权或联系编辑部' : 'Licensing & Print Inquiries'}</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>

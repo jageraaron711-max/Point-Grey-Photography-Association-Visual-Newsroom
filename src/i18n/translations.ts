@@ -63,6 +63,7 @@ export interface UIStrings {
 
   // Hero & Channel sections
   heroSectionAria: string;
+  editorsPickLabel: string;
   latestNews: string;
   breakingLabel: string;
   breakingDispatchAria: string;
@@ -79,6 +80,9 @@ export interface UIStrings {
   archiveSubtitle: string;
   archiveDateFallback: string;
   updatedLabel: string;
+  publishedLabel: string;
+  editorialNoteHeading: string;
+  reportOrContactLabel: string;
 
   // Filtered feed & Search
   savedReadingListTitle: string;
@@ -254,12 +258,13 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hideBriefs: 'Hide',
     showBriefs: 'Show briefs',
     searchDispatchesAria: 'Search stories and posters',
-    searchPlaceholder: 'Search stories, teams, authors, STORMFRAME...',
+    searchPlaceholder: 'Search PGPA',
     clearSearchAria: 'Clear search',
     searchLabel: 'Search',
 
-    heroSectionAria: 'Lead story and latest dispatches',
-    latestNews: 'Latest',
+    heroSectionAria: 'Featured dispatch and recent events',
+    editorsPickLabel: 'Editor’s Pick',
+    latestNews: 'Recent Events',
     breakingLabel: 'BREAKING',
     breakingDispatchAria: 'Breaking News Dispatch',
     readTributeLabel: 'Read Photo Tribute',
@@ -275,6 +280,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     archiveSubtitle: 'Archive',
     archiveDateFallback: 'Archive',
     updatedLabel: 'Updated',
+    publishedLabel: 'Published',
+    editorialNoteHeading: 'Editorial Verification Note',
+    reportOrContactLabel: 'Correction / Photo Request',
 
     savedReadingListTitle: 'Saved Reading List',
     savedLocalNote: 'Saved items are stored locally in this browser only and do not sync across devices.',
@@ -458,12 +466,13 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hideBriefs: '收起',
     showBriefs: '展开速报',
     searchDispatchesAria: '搜索报道与海报',
-    searchPlaceholder: '搜索球队、作者、报道或 STORMFRAME 海报...',
+    searchPlaceholder: '搜索报道与海报',
     clearSearchAria: '清空搜索',
     searchLabel: '搜索',
 
-    heroSectionAria: '头条专题与最新报道',
-    latestNews: '最新报道',
+    heroSectionAria: '编辑精选与近期活动',
+    editorsPickLabel: '编辑精选',
+    latestNews: '近期活动',
     breakingLabel: '快讯',
     breakingDispatchAria: '快讯报道',
     readTributeLabel: '阅读影像致敬',
@@ -479,6 +488,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     archiveSubtitle: '档案',
     archiveDateFallback: '归档报道',
     updatedLabel: '更新于',
+    publishedLabel: '发布于',
+    editorialNoteHeading: '编辑核实说明',
+    reportOrContactLabel: '更正 / 照片反馈',
 
     savedReadingListTitle: '我的收藏列表',
     savedLocalNote: '收藏记录仅保存在当前浏览器本机，不会跨设备同步。',
@@ -620,8 +632,8 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
 
 const NAV_SECTIONS_ZH: Record<NavSectionId, { label: string; deskNote: string }> = {
   latest: {
-    label: '最新',
-    deskNote: '大温哥华体育、校园与社区近期视觉报道与更新。',
+    label: '近期活动',
+    deskNote: '按已核实比赛与活动日期排序的大温哥华视觉报道，未注明日期的归档报道排在后方。',
   },
   sports: {
     label: '体育',
@@ -967,6 +979,7 @@ export function localizeArticle(article: Article, locale: Locale): Article {
     footerByline: tr?.footerByline !== undefined ? tr.footerByline : article.footerByline,
     venue: meta?.venueZh ?? article.venue,
     coverageScope: meta?.coverageScopeZh ?? article.coverageScope,
+    editorialNote: meta?.editorialNoteZh ?? article.editorialNote,
     correction: meta?.correctionZh ?? article.correction,
     galleryFrames: article.galleryFrames?.map((frame) => {
       const frameTr = tr?.galleryFrames?.[frame.id];

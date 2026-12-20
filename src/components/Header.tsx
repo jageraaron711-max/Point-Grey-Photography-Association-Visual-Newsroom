@@ -24,7 +24,12 @@ import type {
 } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import { ARTICLES } from '../data/articles';
-import { buildSearchHref, getArticleCanonicalPath, getSectionHref } from '../utils/router';
+import {
+  buildSearchHref,
+  getArticleCanonicalPath,
+  getLocalizedPath,
+  getSectionHref,
+} from '../utils/router';
 
 const CLUB_LOGO_PATH = '/assets/aistudio/a0a0e36ec5be61919b44205f78b6c9c8_a31b2e26.png';
 
@@ -35,13 +40,21 @@ export const ENABLE_EMAIL_ALERTS = false;
 interface HeaderProps {
   sections: NavSectionMeta[];
   weeklyReports: WeeklyReportItem[];
-  activeSection: NavSectionId | 'front-page' | 'selected-coverage' | 'search' | 'saved' | 'author' | 'not-found';
+  activeSection:
+    | NavSectionId
+    | 'front-page'
+    | 'selected-coverage'
+    | 'search'
+    | 'saved'
+    | 'author'
+    | 'not-found';
   activeSportsSub: SportsSubSection;
   activeCampusSub: CampusSubSection;
   searchQuery: string;
   savedCount: number;
   themeMode: ThemeMode;
   onCycleThemeMode: () => void;
+  onToggleLocale?: () => void;
   onNavigate: (href: string, event?: React.MouseEvent) => void;
   onSelectWeeklyReport: (report: WeeklyReportItem, event?: React.MouseEvent) => void;
   onSearchSubmit: (query: string) => void;
@@ -59,6 +72,7 @@ export function Header({
   savedCount,
   themeMode,
   onCycleThemeMode,
+  onToggleLocale,
   onNavigate,
   onSelectWeeklyReport,
   onSearchSubmit,
@@ -96,6 +110,19 @@ export function Header({
     onSearchSubmit(draftQuery);
   };
 
+  const handleLocaleClick = () => {
+    if (onToggleLocale) {
+      onToggleLocale();
+    } else {
+      toggleLocale();
+    }
+  };
+
+  const homeHref = getLocalizedPath('/', locale);
+  const selectedCoverageHref = getLocalizedPath('/selected-coverage', locale);
+  const savedHref = getLocalizedPath('/saved', locale);
+  const searchBaseHref = buildSearchHref({}, locale);
+
   const themeLabel =
     themeMode === 'system'
       ? t.themeAutoAria
@@ -117,9 +144,9 @@ export function Header({
       </a>
 
       <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
-        {/* Top Row: Clean, Zero-Overlap Masthead Bar (320px through 1440px+) */}
+        {/* Top Row: Clean, Zero-Overlap Masthead Bar (320px through 1440px+, including 768px tablet) */}
         <div className="mx-auto flex h-14 sm:h-16 max-w-[1360px] items-center justify-between gap-2 px-2.5 sm:px-6 lg:px-8">
-          {/* Left: Mobile Menu Button + Brand Mark */}
+          {/* Left: Mobile/Tablet Menu Button + Brand Mark */}
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
@@ -139,8 +166,8 @@ export function Header({
             </button>
 
             <a
-              href="/"
-              onClick={(e) => handleLinkClick('/', e)}
+              href={homeHref}
+              onClick={(e) => handleLinkClick(homeHref, e)}
               aria-label={t.frontPageAria}
               data-testid="site-brand-link"
               className="group inline-flex min-w-0 items-center gap-2 sm:gap-3 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
@@ -152,7 +179,7 @@ export function Header({
                 height={40}
                 className="h-8 w-8 sm:h-10 sm:w-10 rounded-full object-contain shrink-0"
               />
-              <span className="font-masthead flex items-baseline gap-1.5 text-[18px] sm:text-[21px] md:text-[23px] font-extrabold tracking-[0.03em] leading-none">
+              <span className="font-masthead flex items-baseline gap-1.5 text-[18px] sm:text-[21px] lg:text-[23px] font-extrabold tracking-[0.03em] leading-none">
                 <span className="text-[var(--accent-blue)]">PGPA</span>
                 <span className="hidden sm:inline text-[var(--text-primary)]">
                   VISUAL NEWSROOM
@@ -161,14 +188,14 @@ export function Header({
             </a>
           </div>
 
-          {/* Right Utilities: Search + Language + Desktop Theme (All >= 44px touch on mobile) */}
-          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
-            {/* Desktop Inline Search in Primary Header */}
+          {/* Right Utilities: Search + Language + Theme (Zero overlap at 768px; expandable search on < lg) */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Desktop Inline Search in Primary Header (>= 1024px) */}
             <form
               onSubmit={handleSearchFormSubmit}
               role="search"
               aria-label={t.searchDispatchesAria}
-              className="hidden md:flex items-center border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 h-9 focus-within:border-[var(--accent-blue)]"
+              className="hidden lg:flex items-center border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 h-9 focus-within:border-[var(--accent-blue)]"
             >
               <Search className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0 mr-2" aria-hidden="true" />
               <label htmlFor="header-desktop-search" className="sr-only">
@@ -181,7 +208,7 @@ export function Header({
                 value={draftQuery}
                 onChange={(e) => setDraftQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-40 lg:w-52 bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                className="w-44 xl:w-56 bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
               />
               {draftQuery && (
                 <button
@@ -200,7 +227,7 @@ export function Header({
               )}
             </form>
 
-            {/* Mobile/Small Tablet Search Button (44x44) */}
+            {/* Mobile & Tablet Search Button (320px through 1023px, >= 44x44 touch target) */}
             <button
               type="button"
               onClick={() => {
@@ -210,7 +237,7 @@ export function Header({
               aria-label={t.searchDispatchesAria}
               aria-expanded={mobileSearchOpen}
               data-testid="mobile-search-toggle"
-              className="inline-flex h-11 w-11 md:hidden items-center justify-center rounded-[2px] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
+              className="inline-flex h-11 w-11 lg:hidden items-center justify-center rounded-[2px] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
             >
               <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -232,7 +259,7 @@ export function Header({
             <button
               type="button"
               data-testid="locale-toggle"
-              onClick={toggleLocale}
+              onClick={handleLocaleClick}
               aria-label={t.languageSwitchAria}
               title={t.languageSwitchTitle}
               className="inline-flex h-11 min-w-[44px] sm:h-9 sm:min-w-0 items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
@@ -285,7 +312,7 @@ export function Header({
               className="flex items-center gap-6 xl:gap-8"
             >
               {sections.map((section) => {
-                const href = section.href || getSectionHref(section.id);
+                const href = getSectionHref(section.id, locale);
                 const isActive = activeSection === section.id;
                 return (
                   <a
@@ -307,8 +334,8 @@ export function Header({
 
             <div className="flex items-center gap-5 text-[12px] font-mono">
               <a
-                href="/selected-coverage"
-                onClick={(e) => handleLinkClick('/selected-coverage', e)}
+                href={selectedCoverageHref}
+                onClick={(e) => handleLinkClick(selectedCoverageHref, e)}
                 aria-current={activeSection === 'selected-coverage' ? 'page' : undefined}
                 className={`py-3 transition-colors whitespace-nowrap ${
                   activeSection === 'selected-coverage'
@@ -319,8 +346,8 @@ export function Header({
                 {t.selectedCoverage}
               </a>
               <a
-                href="/saved"
-                onClick={(e) => handleLinkClick('/saved', e)}
+                href={savedHref}
+                onClick={(e) => handleLinkClick(savedHref, e)}
                 aria-current={activeSection === 'saved' ? 'page' : undefined}
                 className={`inline-flex items-center gap-1 py-3 transition-colors whitespace-nowrap ${
                   activeSection === 'saved'
@@ -335,14 +362,14 @@ export function Header({
           </div>
         </div>
 
-        {/* Mobile Expandable Search Panel */}
+        {/* Mobile & Tablet Expandable Search Panel (< 1024px) */}
         {mobileSearchOpen && (
-          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-3 md:hidden">
+          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-6 py-3 lg:hidden">
             <form
               onSubmit={handleSearchFormSubmit}
               role="search"
               aria-label={t.searchDispatchesAria}
-              className="flex items-center gap-2"
+              className="mx-auto flex max-w-2xl items-center gap-2"
             >
               <label htmlFor="header-mobile-search" className="sr-only">
                 {t.searchDispatchesAria}
@@ -370,12 +397,12 @@ export function Header({
         {mobileMenuOpen && (
           <nav
             aria-label={t.mobileSectionsAria}
-            className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-3 lg:hidden max-h-[80vh] overflow-y-auto"
+            className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 sm:px-6 py-3 lg:hidden max-h-[80vh] overflow-y-auto"
           >
             <div className="flex flex-col divide-y divide-[var(--border-hairline)]">
               <a
-                href="/"
-                onClick={(e) => handleLinkClick('/', e)}
+                href={homeHref}
+                onClick={(e) => handleLinkClick(homeHref, e)}
                 className={`py-3 text-sm font-medium ${
                   activeSection === 'front-page'
                     ? 'text-[var(--accent-blue)]'
@@ -386,7 +413,11 @@ export function Header({
               </a>
 
               {sections.map((section) => {
-                const href = section.href || getSectionHref(section.id);
+                const href = getSectionHref(section.id, locale);
+                const proSportsHref = getLocalizedPath('/sports?division=pro-sports', locale);
+                const ubcHref = getLocalizedPath('/sports?division=ubc-thunderbirds', locale);
+                const campusSportsHref = getLocalizedPath('/campus?division=campus-sports', locale);
+                const campusEventsHref = getLocalizedPath('/campus?division=campus-events', locale);
                 return (
                   <div key={section.id} className="py-2.5">
                     <a
@@ -403,8 +434,8 @@ export function Header({
                     {section.id === 'sports' && (
                       <div className="mt-1.5 flex items-center gap-4 pl-3 text-xs">
                         <a
-                          href="/sports?division=pro-sports"
-                          onClick={(e) => handleLinkClick('/sports?division=pro-sports', e)}
+                          href={proSportsHref}
+                          onClick={(e) => handleLinkClick(proSportsHref, e)}
                           className={
                             activeSportsSub === 'pro-sports' && activeSection === 'sports'
                               ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
@@ -414,8 +445,8 @@ export function Header({
                           {t.proSports}
                         </a>
                         <a
-                          href="/sports?division=ubc-thunderbirds"
-                          onClick={(e) => handleLinkClick('/sports?division=ubc-thunderbirds', e)}
+                          href={ubcHref}
+                          onClick={(e) => handleLinkClick(ubcHref, e)}
                           className={
                             activeSportsSub === 'ubc-thunderbirds' && activeSection === 'sports'
                               ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
@@ -429,8 +460,8 @@ export function Header({
                     {section.id === 'campus-life' && (
                       <div className="mt-1.5 flex items-center gap-4 pl-3 text-xs">
                         <a
-                          href="/campus?division=campus-sports"
-                          onClick={(e) => handleLinkClick('/campus?division=campus-sports', e)}
+                          href={campusSportsHref}
+                          onClick={(e) => handleLinkClick(campusSportsHref, e)}
                           className={
                             activeCampusSub === 'campus-sports' && activeSection === 'campus-life'
                               ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
@@ -440,8 +471,8 @@ export function Header({
                           {t.campusSports}
                         </a>
                         <a
-                          href="/campus?division=campus-events"
-                          onClick={(e) => handleLinkClick('/campus?division=campus-events', e)}
+                          href={campusEventsHref}
+                          onClick={(e) => handleLinkClick(campusEventsHref, e)}
                           className={
                             activeCampusSub === 'campus-events' && activeSection === 'campus-life'
                               ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
@@ -457,8 +488,8 @@ export function Header({
               })}
 
               <a
-                href="/selected-coverage"
-                onClick={(e) => handleLinkClick('/selected-coverage', e)}
+                href={selectedCoverageHref}
+                onClick={(e) => handleLinkClick(selectedCoverageHref, e)}
                 className={`py-3 text-sm font-medium ${
                   activeSection === 'selected-coverage'
                     ? 'text-[var(--accent-blue)]'
@@ -469,8 +500,8 @@ export function Header({
               </a>
 
               <a
-                href={buildSearchHref({})}
-                onClick={(e) => handleLinkClick('/search', e)}
+                href={searchBaseHref}
+                onClick={(e) => handleLinkClick(searchBaseHref, e)}
                 className="py-3 text-sm font-medium text-[var(--text-primary)]"
               >
                 {t.searchLabel}
@@ -478,8 +509,8 @@ export function Header({
 
               <div className="py-3 space-y-1">
                 <a
-                  href="/saved"
-                  onClick={(e) => handleLinkClick('/saved', e)}
+                  href={savedHref}
+                  onClick={(e) => handleLinkClick(savedHref, e)}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)]"
                 >
                   <Bookmark className="h-4 w-4 text-[var(--accent-blue)]" aria-hidden="true" />
@@ -543,10 +574,10 @@ export function Header({
                           ? ARTICLES.find((a) => a.id === report.articleId)
                           : undefined;
                         const href = report.scrollToFolio
-                          ? '/posters'
+                          ? getLocalizedPath('/posters', locale)
                           : matchedArticle
-                            ? getArticleCanonicalPath(matchedArticle)
-                            : '/latest';
+                            ? getArticleCanonicalPath(matchedArticle, locale)
+                            : getLocalizedPath('/latest', locale);
                         return (
                           <a
                             key={`${loopIdx}-${report.id}`}

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Locale } from '../types/editorial';
+import { stripLocalePrefix } from '../utils/router';
 import { getNextLocale, UI_STRINGS, type UIStrings } from './translations';
 
 const LOCALE_STORAGE_KEY = 'pg_visual_newsroom_locale_v1';
@@ -25,6 +26,9 @@ function loadLocaleFromStorage(): Locale {
     const urlLang = params.get('lang');
     if (urlLang === 'en' || urlLang === 'zh') {
       return urlLang;
+    }
+    if (stripLocalePrefix(window.location.pathname).isChinesePath) {
+      return 'zh';
     }
     const raw = window.localStorage.getItem(LOCALE_STORAGE_KEY);
     if (raw === 'en' || raw === 'zh') {

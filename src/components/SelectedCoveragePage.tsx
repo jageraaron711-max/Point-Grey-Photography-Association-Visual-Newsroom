@@ -1,9 +1,10 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Check, Link2, Mail } from 'lucide-react';
 import type { Article } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
-import { formatVancouverDate } from '../utils/editorialLogic';
-import { getArticleCanonicalPath, getAuthorHref } from '../utils/router';
+import { buildArticleShareUrl, formatVancouverDate } from '../utils/editorialLogic';
+import { buildContactHref } from '../config/siteConfig';
+import { getArticleCanonicalPath, getAuthorHref, getLocalizedPath } from '../utils/router';
 import { EditorialImage } from './EditorialImage';
 
 interface SelectedCoveragePageProps {
@@ -12,22 +13,24 @@ interface SelectedCoveragePageProps {
   onSelectArticle: (article: Article, event?: React.MouseEvent) => void;
 }
 
-const MATCHDAY_IDS = [
-  'hero-stanford-sideline',
-  'pro-bc-lions-redblacks',
-  'pro-vfc-inter-toronto-3-3',
-  'pro-vfc-callum-irving-retirement',
-  'pro-vancouver-fc-supra',
-  'pro-vancouver-fc-finale',
-  'pro-vancouver-canadians-g2',
-  'pro-vancouver-canadians-g1',
-  'school-lead',
-];
+export function getSelectedCoverageGroups(articles: Article[]): {
+  matchdayItems: Article[];
+  supporterItems: Article[];
+} {
+  const selected = articles.filter((article) => article.isSelectedCoverage);
+  const sortByOrder = (a: Article, b: Article) =>
+    (a.selectedCoverageOrder ?? 999) - (b.selectedCoverageOrder ?? 999);
 
-const SUPPORTER_CULTURE_IDS = [
-  'pro-whitecaps-playoff-march',
-  'pro-whitecaps-march-amber-hao',
-];
+  const matchdayItems = selected
+    .filter((article) => article.selectedCoverageGroup !== 'supporter-culture')
+    .sort(sortByOrder);
+
+  const supporterItems = selected
+    .filter((article) => article.selectedCoverageGroup === 'supporter-culture')
+    .sort(sortByOrder);
+
+  return { matchdayItems, supporterItems };
+}
 
 export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
   articles,
@@ -36,16 +39,58 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
 }) => {
   const { locale, t } = useLocale();
   const isZh = locale === 'zh';
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const byId = new Map(articles.map((a) => [a.id, a]));
-  const matchdayItems = MATCHDAY_IDS.map((id) => byId.get(id)).filter((a): a is Article => Boolean(a));
-  const supporterItems = SUPPORTER_CULTURE_IDS.map((id) => byId.get(id)).filter((a): a is Article => Boolean(a));
+  const { matchdayItems, supporterItems } = getSelectedCoverageGroups(articles);
+  const aboutHref = getLocalizedPath('/about', locale);
+  const contactHref = getLocalizedPath('/contact', locale);
+
+  const handleCopyPermalink = async (article: Article) => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = buildArticleShareUrl(window.location.origin, article, undefined, locale);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopiedId(article.id);
+        window.setTimeout(() => setCopiedId((prev) => (prev === article.id ? null : prev)), 2200);
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareUrl;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      if (document.execCommand('copy')) {
+        setCopiedId(article.id);
+        window.setTimeout(() => setCopiedId((prev) => (prev === article.id ? null : prev)), 2200);
+      }
+      document.body.removeChild(textarea);
+    } catch {
+      // Ignore clipboard error
+    }
+  };
 
   const renderCard = (article: Article) => {
-    const href = getArticleCanonicalPath(article);
-    const authorHref = getAuthorHref(article.author);
+    const href = getArticleCanonicalPath(article, locale);
+    const authorHref = getAuthorHref(article.author, locale);
     const formattedDate = formatVancouverDate(article.eventDate ?? article.publishedAt, locale);
     const frameCount = article.galleryFrames?.length ?? 1;
+    const absoluteRef =
+      typeof window !== 'undefined'
+        ? buildArticleShareUrl(window.location.origin, article, undefined, locale)
+        : href;
+    const verifyHref = buildContactHref({
+      topic: 'media-verification',
+      url: absoluteRef,
+      locale,
+    });
+    const isCopied = copiedId === article.id;
 
     return (
       <article
@@ -104,6 +149,36 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
             {article.coverageScope}
           </p>
         )}
+        <div className="mt-3 pt-2.5 border-t border-[var(--rule-subtle)] flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
+          <button
+            type="button"
+            onClick={() => handleCopyPermalink(article)}
+            className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline underline-offset-4 cursor-pointer"
+          >
+            {isCopied ? (
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>
+              {isCopied
+                ? isZh
+                  ? '已复制链接'
+                  : 'Link Copied'
+                : isZh
+                  ? '复制永久链接'
+                  : 'Copy Permalink'}
+            </span>
+          </button>
+          <a
+            href={verifyHref}
+            onClick={(e) => onNavigate(verifyHref, e)}
+            className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--accent-text)] hover:underline underline-offset-4"
+          >
+            <Mail className="h-3 w-3" aria-hidden="true" />
+            <span>{isZh ? '核验 / 联系' : 'Verify / Contact'}</span>
+          </a>
+        </div>
       </article>
     );
   };
@@ -119,7 +194,7 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
         </h1>
         <p className="mt-4 text-[16px] leading-[1.65] text-[var(--text-secondary)]">
           {isZh
-            ? '本页汇总 PGPA 视觉新闻社在 BC Lions、Vancouver FC、Vancouver Canadians、Vancouver Rise FC 及 UBC Thunderbirds 赛场拍摄的原创报道，并将场外球迷游行街拍单独归类标注，便于俱乐部媒体部门快速核实摄影师署名与拍摄范围。'
+            ? '本页汇总 PGPA 视觉新闻社在 BC Lions、Vancouver FC、Vancouver Canadians、Vancouver Rise FC 及 UBC Thunderbirds 赛场拍摄的原创报道，并将场外球迷游行街拍单独归类标注，便于俱乐部媒体部门核实摄影师署名、拍摄范围与永久链接。'
             : 'A curated index of original PGPA matchday coverage across BC Lions, Vancouver FC, Vancouver Canadians, Vancouver Rise FC and UBC Thunderbirds, with pre-match street supporter culture separated clearly below for transparent credit and scope review.'}
         </p>
       </header>
@@ -149,7 +224,7 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
           </h2>
           <p className="mt-1.5 text-[14px] text-[var(--text-secondary)] max-w-2xl">
             {isZh
-              ? '以下两组白浪队（Vancouver Whitecaps FC）季后赛赛前游行影像均在市中心公共街道与 BC Place 场外拍摄，独立保留每位摄影师署名，不涉及球场内持证比赛区域。'
+              ? '以下两组白浪队（Vancouver Whitecaps FC）季后赛赛前游行影像均在市中心公共街道与 BC Place 场外拍摄，独立保留每位摄影师署名，不涉及球场内比赛区域。'
               : 'Both Vancouver Whitecaps FC playoff march dispatches below were photographed on public downtown streets outside BC Place ahead of kickoff, credited individually to each photographer.'}
           </p>
         </div>
@@ -161,21 +236,21 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
       <footer className="border-t border-[var(--rule-subtle)] pt-6 flex flex-wrap items-center justify-between gap-4">
         <p className="text-[13px] text-[var(--text-muted)]">
           {isZh
-            ? '需要核实具体报道或摄影师信息？请查阅我们的机构说明与联系页面。'
+            ? '需要核实具体报道、摄影师信息或提交更正？请查阅机构说明或直接联系编辑部。'
             : 'Need to verify a dispatch, photographer credit or editorial standard?'}
         </p>
         <div className="flex items-center gap-5 font-mono text-[12px]">
           <a
-            href="/about"
-            onClick={(e) => onNavigate('/about', e)}
+            href={aboutHref}
+            onClick={(e) => onNavigate(aboutHref, e)}
             className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline underline-offset-4"
           >
             <span>{isZh ? '关于 PGPA' : 'About PGPA'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
           <a
-            href="/contact"
-            onClick={(e) => onNavigate('/contact', e)}
+            href={contactHref}
+            onClick={(e) => onNavigate(contactHref, e)}
             className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline underline-offset-4"
           >
             <span>{isZh ? '联系编辑部' : 'Contact Desk'}</span>

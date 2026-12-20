@@ -106,6 +106,9 @@ export interface Article {
   venue?: string;
   coverageScope?: string;
   isSelectedCoverage?: boolean;
+  selectedCoverageGroup?: 'matchday' | 'supporter-culture';
+  selectedCoverageOrder?: number;
+  editorialNote?: string;
   headline: string;
   deck: string;
   author: string;

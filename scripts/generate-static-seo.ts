@@ -4,9 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { ARTICLES } from '../src/data/articles';
 import { POSTER_EDITIONS } from '../src/data/curatedArchive';
 import { localizeArticles, localizePosters } from '../src/i18n/translations';
+import type { Locale } from '../src/types/editorial';
 import {
   getAllAuthors,
   getArticleCanonicalPath,
+  getLocalizedPath,
   getPosterCanonicalPath,
   parseRoute,
 } from '../src/utils/router';
@@ -22,7 +24,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
 
-async function writeRouteHtml(template: string, routePath: string, articlesZh: typeof ARTICLES, postersZh: typeof POSTER_EDITIONS) {
+async function writeRouteHtml(
+  template: string,
+  routePath: string,
+  locale: Locale,
+  articlesZh: typeof ARTICLES,
+  postersZh: typeof POSTER_EDITIONS,
+) {
   const parsed = parseRoute(routePath, ARTICLES, POSTER_EDITIONS);
   const seo = computePageSeoMeta({
     route: parsed,
@@ -30,11 +38,11 @@ async function writeRouteHtml(template: string, routePath: string, articlesZh: t
     articlesZh,
     postersEn: POSTER_EDITIONS,
     postersZh,
-    locale: 'en',
+    locale,
     origin: DEFAULT_SITE_ORIGIN,
   });
 
-  const html = injectSeoIntoHtml(template, seo, 'en');
+  const html = injectSeoIntoHtml(template, seo, locale === 'zh' ? 'zh-CN' : 'en');
   const cleanRel = routePath.replace(/^\/+/, '').replace(/\/+$/, '');
   const outPath = cleanRel
     ? path.join(DIST_DIR, cleanRel, 'index.html')
@@ -44,6 +52,24 @@ async function writeRouteHtml(template: string, routePath: string, articlesZh: t
   await fs.writeFile(outPath, html, 'utf-8');
 }
 
+async function writeNotFoundHtml(
+  template: string,
+  articlesZh: typeof ARTICLES,
+  postersZh: typeof POSTER_EDITIONS,
+) {
+  const seo = computePageSeoMeta({
+    route: { kind: 'not-found', pathname: '/404' },
+    articlesEn: ARTICLES,
+    articlesZh,
+    postersEn: POSTER_EDITIONS,
+    postersZh,
+    locale: 'en',
+    origin: DEFAULT_SITE_ORIGIN,
+  });
+  const html = injectSeoIntoHtml(template, seo, 'en');
+  await fs.writeFile(path.join(DIST_DIR, '404.html'), html, 'utf-8');
+}
+
 async function main() {
   const templatePath = path.join(DIST_DIR, 'index.html');
   const template = await fs.readFile(templatePath, 'utf-8');
@@ -51,7 +77,7 @@ async function main() {
   const articlesZh = localizeArticles(ARTICLES, 'zh');
   const postersZh = localizePosters(POSTER_EDITIONS, 'zh');
 
-  const staticPaths: string[] = [
+  const basePaths: string[] = [
     '/',
     '/latest',
     '/sports',
@@ -63,14 +89,22 @@ async function main() {
     '/selected-coverage',
     '/search',
     '/saved',
-    ...ARTICLES.map((a) => getArticleCanonicalPath(a)),
-    ...POSTER_EDITIONS.map((p) => getPosterCanonicalPath(p)),
+    ...ARTICLES.map((a) => getArticleCanonicalPath(a, 'en')),
+    ...POSTER_EDITIONS.map((p) => getPosterCanonicalPath(p, 'en')),
     ...getAllAuthors(ARTICLES, POSTER_EDITIONS).map((author) => `/authors/${author.slug}`),
   ];
 
-  for (const routePath of staticPaths) {
-    await writeRouteHtml(template, routePath, articlesZh, postersZh);
+  let generatedCount = 0;
+  for (const enPath of basePaths) {
+    await writeRouteHtml(template, enPath, 'en', articlesZh, postersZh);
+    generatedCount += 1;
+
+    const zhPath = getLocalizedPath(enPath, 'zh');
+    await writeRouteHtml(template, zhPath, 'zh', articlesZh, postersZh);
+    generatedCount += 1;
   }
+
+  await writeNotFoundHtml(template, articlesZh, postersZh);
 
   await fs.writeFile(
     path.join(DIST_DIR, 'sitemap.xml'),
@@ -84,7 +118,7 @@ async function main() {
   );
 
   console.log(
-    `[generate-static-seo] Generated ${staticPaths.length} static SEO route files + sitemap.xml + robots.txt`,
+    `[generate-static-seo] Generated ${generatedCount} static bilingual SEO route files + 404.html + sitemap.xml + robots.txt`,
   );
 }
 

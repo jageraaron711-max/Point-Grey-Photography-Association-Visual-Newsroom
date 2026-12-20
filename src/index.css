@@ -18,7 +18,7 @@
   --bg-hover: #edf3fa;
   --text-primary: #0b1220;
   --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text-muted: #525e70;
   --border-hairline: #e2e8f0;
   --rule-subtle: #e2e8f0;
   --border-strong: #cbd5e1;
@@ -42,7 +42,7 @@ html.dark {
   --bg-hover: #1c2940;
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-muted: #a3b2c7;
   --border-hairline: #1e2d45;
   --rule-subtle: #1e2d45;
   --border-strong: #334866;

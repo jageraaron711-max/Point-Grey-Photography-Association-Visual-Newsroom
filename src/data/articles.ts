@@ -129,9 +129,9 @@ const IMG = {
 export const NAV_SECTIONS: NavSectionMeta[] = [
   {
     id: 'latest',
-    label: 'Latest',
+    label: 'Recent Events',
     href: '/latest',
-    deskNote: 'Recent sports, campus and community dispatches from Metro Vancouver.',
+    deskNote: 'Dispatches ordered by verified event date across Metro Vancouver, followed by undated archive entries.',
   },
   {
     id: 'sports',
@@ -1324,7 +1324,7 @@ const RAW_ARTICLES: RawArticle[] = [
     seriesLabel: 'Photo Tribute · Vancouver FC',
     isBreaking: false,
     headline: 'Callum Irving retires after 120 appearances as Vancouver FC’s inaugural captain',
-    deck: 'Following his November 12, 2026 retirement announcement, this photo tribute looks back at Vancouver FC’s inaugural signing and #1 goalkeeper across 120 appearances at Willoughby Community Park.',
+    deck: 'Callum Irving made 120 appearances over four seasons with Vancouver FC. These photographs look back at the club’s first captain in Langley.',
     author: 'Aaron Peng',
     authorRole: 'CPL Sideline & Tribute Desk · PGPA Visual Newsroom',
     minutesAgo: 12,
@@ -1339,12 +1339,12 @@ const RAW_ARTICLES: RawArticle[] = [
     placement: 'channel-compact',
     body: [
       'When Vancouver FC built a professional football club from scratch ahead of the 2023 Canadian Premier League season, they needed more than a starting goalkeeper—they needed a standard-bearer who knew what football in the Lower Mainland meant. They found him in Vancouver native Callum Irving, the club’s very first signing and inaugural captain.',
-      'A few weeks ago in November 2026, Irving officially announced his retirement from professional soccer, choosing to step away on his own terms while still healthy, sharp, and deeply respected across Canadian football. Across four foundational seasons in Langley, #1 logged 120 appearances for Vancouver FC, anchoring the backline through expansion growing pains, fierce Salish Sea derbies, and electric floodlit evenings at Willoughby Community Park.',
+      'On November 12, 2026, Irving officially announced his retirement from professional soccer, choosing to step away on his own terms while still healthy, sharp, and deeply respected across Canadian football. Over four seasons with Vancouver FC, #1 logged 120 total club appearances across home and away competitions, anchoring the backline through expansion growing pains, fierce Salish Sea derbies, and floodlit evenings photographed here at Willoughby Community Park in Langley.',
       'Behind the armband stood a decade-long professional career carved through persistence—from Rio Grande Valley Toros, a loan with Houston Dynamo, and Ottawa Fury to lifting the 2021 Canadian Premier League Championship with Pacific FC and earning a senior cap for Canada. Yet for everyone who stood behind the boards in Langley, Irving will be remembered most through unmistakable human frames: striding across the sun-washed turf with the neon armband on his sleeve and towel in his gloves, diving horizontally at full stretch to claw a strike off the line, and roaring with clenched fists beside #16 Lee after a vital stop.',
       'Perhaps the truest measure of his captaincy happened after the final whistle. Long after the floodlights dimmed over the stands, Callum Irving walked the turf with the captain’s band still wrapped around his sleeve and crossed straight to the supporters’ railing—reaching up to shake hands with the faithful who backed the Eagles through every cold autumn night. As he begins his next chapter off the pitch, PGPA Visual Newsroom salutes a leader who gave Vancouver FC its voice, its spine, and its heart.',
     ],
     pullQuote: {
-      text: 'A club’s first captain sets the tone for every shirt that follows. Callum Irving gave Vancouver FC 120 nights of fearless saves, steady leadership, and a genuine bond with every supporter along the rail.',
+      text: 'A club’s first captain sets the tone for every shirt that follows. Over four seasons and 120 appearances with Vancouver FC, Callum Irving delivered steady leadership and a genuine bond with supporters along the rail.',
       attribution: 'Aaron Peng · Tribute to Captain #1',
     },
     tribute: {
@@ -2322,7 +2322,10 @@ export const ARTICLES: Article[] = RAW_ARTICLES.map((article) => {
     contentType: meta?.contentType ?? 'photo-gallery',
     essaySubCategory: meta?.essaySubCategory,
     isSelectedCoverage: meta?.isSelectedCoverage,
+    selectedCoverageGroup: meta?.selectedCoverageGroup,
+    selectedCoverageOrder: meta?.selectedCoverageOrder,
     coverageScope: meta?.coverageScopeEn,
+    editorialNote: meta?.editorialNoteEn,
     sources: meta?.sources,
     correction: meta?.correctionEn,
     relatedArticleIds: meta?.relatedArticleIds,

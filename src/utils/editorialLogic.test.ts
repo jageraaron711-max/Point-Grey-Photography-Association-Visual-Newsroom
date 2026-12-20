@@ -950,6 +950,70 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   assert.equal(gongti.essaySubCategory, 'urban');
 });
 
+test('Callum Irving tribute accurately states 120 appearances over four seasons without relative-time phrasing and cites official CPL announcement', () => {
+  const irvingEn = ARTICLES.find((a) => a.id === 'pro-vfc-callum-irving-retirement')!;
+  const irvingZh = localizeArticles(ARTICLES, 'zh').find(
+    (a) => a.id === 'pro-vfc-callum-irving-retirement',
+  )!;
+
+  const combinedEn = [irvingEn.headline, irvingEn.deck, ...irvingEn.body, irvingEn.pullQuote?.text ?? ''].join(' ');
+  const combinedZh = [irvingZh.headline, irvingZh.deck, ...irvingZh.body, irvingZh.pullQuote?.text ?? ''].join(' ');
+
+  assert.match(combinedEn, /120 appearances over four seasons/i);
+  assert.equal(/a few weeks ago/i.test(combinedEn), false, 'Must not keep stale relative timing "A few weeks ago"');
+  assert.equal(/前几周|几周前/.test(combinedZh), false, 'Chinese copy must not keep stale relative timing "前几周/几周前"');
+  assert.match(combinedZh, /四个赛季/);
+  assert.match(combinedZh, /120/);
+  assert.ok(
+    irvingEn.sources?.some((s) => s.url.includes('cplsoccer.com/vancouverfc/news/vancouver-fc-captain-callum-irving')),
+    'Expected official CPL retirement announcement source URL',
+  );
+});
+
+test('October 29 University Hill volleyball dispatches carry bilingual editorial verification notes', () => {
+  const zhArticles = localizeArticles(ARTICLES, 'zh');
+  for (const id of ['campus-pg-sr-vb-senior-night', 'campus-pg-uhill-volleyball']) {
+    const en = ARTICLES.find((a) => a.id === id)!;
+    const zh = zhArticles.find((a) => a.id === id)!;
+    assert.ok(en.editorialNote && en.editorialNote.includes('October 29'), `Expected EN editorialNote for ${id}`);
+    assert.ok(zh.editorialNote && zh.editorialNote.includes('10 月 29 日'), `Expected ZH editorialNote for ${id}`);
+  }
+});
+
+test('Selected Coverage metadata uses single-source grouping separating matchday photography from supporter culture', () => {
+  const matchday = ARTICLES.filter(
+    (a) => a.isSelectedCoverage && a.selectedCoverageGroup === 'matchday',
+  );
+  const supporter = ARTICLES.filter(
+    (a) => a.isSelectedCoverage && a.selectedCoverageGroup === 'supporter-culture',
+  );
+
+  assert.equal(matchday.length, 9);
+  assert.equal(supporter.length, 2);
+  assert.deepEqual(
+    supporter.map((a) => a.id).sort(),
+    ['pro-whitecaps-march-amber-hao', 'pro-whitecaps-playoff-march'],
+  );
+  for (const item of supporter) {
+    assert.ok(item.coverageScope, `Supporter culture dispatch ${item.id} must state outside-stadium scope`);
+  }
+});
+
+test('buildArticleShareUrl preserves Chinese locale prefix and frame query parameter', () => {
+  const sample = ARTICLES.find((a) => a.id === 'hero-stanford-sideline')!;
+  const zhUrl = buildArticleShareUrl('https://pgpavisualnewsroom.netlify.app', sample, 3, 'zh');
+  assert.equal(
+    zhUrl,
+    `https://pgpavisualnewsroom.netlify.app/zh/sports/${sample.slug}?frame=3`,
+  );
+  const zhPayload = buildArticleSharePayload(sample, 'https://pgpavisualnewsroom.netlify.app', 2, 'zh');
+  assert.equal(
+    zhPayload.url,
+    `https://pgpavisualnewsroom.netlify.app/zh/sports/${sample.slug}?frame=2`,
+  );
+  assert.match(zhPayload.title, /PGPA 视觉新闻社/);
+});
+
 
 
 

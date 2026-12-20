@@ -1,7 +1,7 @@
 import React from 'react';
 import type { NavSectionMeta, SubscriberRecord } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
-import { getSectionHref } from '../utils/router';
+import { getLocalizedPath, getSectionHref } from '../utils/router';
 import { ENABLE_EMAIL_ALERTS } from './Header';
 
 const CLUB_LOGO_PATH = '/assets/aistudio/a0a0e36ec5be61919b44205f78b6c9c8_a31b2e26.png';
@@ -21,7 +21,10 @@ export function Footer({
   onNavigate,
   onOpenSubscribe,
 }: FooterProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const homeHref = getLocalizedPath('/', locale);
+  const selectedCoverageHref = getLocalizedPath('/selected-coverage', locale);
+  const savedHref = getLocalizedPath('/saved', locale);
 
   return (
     <footer className="mt-12 border-t-2 border-[var(--accent-rule)] bg-[var(--bg-canvas)]">
@@ -29,8 +32,8 @@ export function Footer({
         <div className="flex flex-col gap-6 border-b border-[var(--border-hairline)] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-md">
             <a
-              href="/"
-              onClick={(e) => onNavigate('/', e)}
+              href={homeHref}
+              onClick={(e) => onNavigate(homeHref, e)}
               className="inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
             >
               <img
@@ -55,7 +58,7 @@ export function Footer({
             className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[12px] font-medium text-[var(--text-secondary)] lg:justify-end"
           >
             {sections.map((section) => {
-              const href = section.href || getSectionHref(section.id);
+              const href = getSectionHref(section.id, locale);
               return (
                 <a
                   key={section.id}
@@ -68,8 +71,8 @@ export function Footer({
               );
             })}
             <a
-              href="/selected-coverage"
-              onClick={(e) => onNavigate('/selected-coverage', e)}
+              href={selectedCoverageHref}
+              onClick={(e) => onNavigate(selectedCoverageHref, e)}
               className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
             >
               {t.selectedCoverage}
@@ -78,8 +81,8 @@ export function Footer({
               |
             </span>
             <a
-              href="/saved"
-              onClick={(e) => onNavigate('/saved', e)}
+              href={savedHref}
+              onClick={(e) => onNavigate(savedHref, e)}
               className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
             >
               {t.footerSaved(savedCount)}

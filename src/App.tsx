@@ -31,13 +31,14 @@ import {
   buildSearchHref,
   getAllAuthors,
   getArticleCanonicalPath,
+  getLocalizedPath,
   getPosterCanonicalPath,
   getSectionForChannel,
   getSectionHref,
   parseRoute,
 } from './utils/router';
 import { computePageSeoMeta } from './utils/seoMeta';
-import { Header } from './components/Header';
+import { ENABLE_EMAIL_ALERTS, Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ChannelSectionBlock, type SectionPartitionOption } from './components/ChannelSectionBlock';
 import { PosterGallerySection } from './components/PosterGallerySection';
@@ -121,6 +122,17 @@ function upsertMetaTag(attr: 'name' | 'property', key: string, content: string) 
   el.setAttribute('content', content);
 }
 
+function upsertAlternateLink(hreflang: string, href: string) {
+  let el = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${hreflang}"]`);
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'alternate');
+    el.setAttribute('hreflang', hreflang);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
+
 function NewsroomApp() {
   const { locale, setLocale, t } = useLocale();
   const [currentUrl, setCurrentUrl] = useState<string>(getCurrentBrowserUrl);
@@ -157,7 +169,9 @@ function NewsroomApp() {
     }
   });
 
-  const [subscribers, setSubscribers] = useState<SubscriberRecord[]>(loadSubscribersFromStorage);
+  const [subscribers, setSubscribers] = useState<SubscriberRecord[]>(() =>
+    ENABLE_EMAIL_ALERTS ? loadSubscribersFromStorage() : [],
+  );
   const backgroundShellRef = useRef<HTMLDivElement>(null);
 
   // Parsed route for current URL & underlying non-modal background view
@@ -253,6 +267,7 @@ function NewsroomApp() {
   }, [savedIds]);
 
   useEffect(() => {
+    if (!ENABLE_EMAIL_ALERTS) return;
     try {
       window.localStorage.setItem(SUBSCRIBERS_STORAGE_KEY, JSON.stringify(subscribers));
     } catch {
@@ -365,6 +380,12 @@ function NewsroomApp() {
     upsertMetaTag('property', 'og:type', seo.ogType);
     upsertMetaTag('property', 'og:url', seo.canonicalUrl);
     upsertMetaTag('property', 'og:image', seo.ogImage);
+    upsertMetaTag('property', 'og:locale', seo.ogLocale);
+    upsertMetaTag(
+      'property',
+      'og:locale:alternate',
+      seo.ogLocale === 'zh_CN' ? 'en_CA' : 'zh_CN',
+    );
     upsertMetaTag('name', 'twitter:card', 'summary_large_image');
     upsertMetaTag('name', 'twitter:title', seo.title);
     upsertMetaTag('name', 'twitter:description', seo.description);
@@ -377,6 +398,10 @@ function NewsroomApp() {
       document.head.appendChild(canonicalEl);
     }
     canonicalEl.setAttribute('href', seo.canonicalUrl);
+
+    upsertAlternateLink('en', seo.alternateEnUrl);
+    upsertAlternateLink('zh-Hans', seo.alternateZhUrl);
+    upsertAlternateLink('x-default', seo.alternateEnUrl);
 
     let ldScript = document.getElementById('pgpa-jsonld') as HTMLScriptElement | null;
     if (!ldScript) {
@@ -447,11 +472,34 @@ function NewsroomApp() {
     [route.kind, backgroundUrl, currentUrl],
   );
 
+  const handleToggleLocale = useCallback(() => {
+    const nextLocale = locale === 'en' ? 'zh' : 'en';
+    setLocale(nextLocale);
+
+    const stripLangParam = (url: string) => {
+      const [pathPart, searchPart = ''] = url.split('?');
+      const params = new URLSearchParams(searchPart);
+      params.delete('lang');
+      const qs = params.toString();
+      return qs ? `${pathPart}?${qs}` : pathPart;
+    };
+
+    const nextUrl = getLocalizedPath(stripLangParam(currentUrl), nextLocale);
+    const nextBgUrl = getLocalizedPath(stripLangParam(backgroundUrl), nextLocale);
+    try {
+      window.history.replaceState(window.history.state, '', nextUrl);
+    } catch {
+      // Ignore restricted history APIs.
+    }
+    setCurrentUrl(nextUrl);
+    setBackgroundUrl(nextBgUrl);
+  }, [locale, setLocale, currentUrl, backgroundUrl]);
+
   const handleSelectArticle = useCallback(
     (article: Article, event?: React.MouseEvent) => {
-      navigateTo(getArticleCanonicalPath(article), event);
+      navigateTo(getArticleCanonicalPath(article, locale), event);
     },
-    [navigateTo],
+    [locale, navigateTo],
   );
 
   const handleCloseArticle = useCallback(() => {
@@ -461,15 +509,15 @@ function NewsroomApp() {
       return;
     }
     const fallbackHref = selectedArticle
-      ? getSectionHref(getSectionForChannel(selectedArticle.channel))
-      : '/';
+      ? getSectionHref(getSectionForChannel(selectedArticle.channel), locale)
+      : getLocalizedPath('/', locale);
     navigateTo(fallbackHref, undefined, { replace: false });
-  }, [selectedArticle, navigateTo]);
+  }, [selectedArticle, locale, navigateTo]);
 
   const handleArticleFrameChange = useCallback(
     (frameIndex: number) => {
       if (!selectedArticle) return;
-      const basePath = getArticleCanonicalPath(selectedArticle);
+      const basePath = getArticleCanonicalPath(selectedArticle, locale);
       const params = new URLSearchParams(window.location.search);
       params.delete('article');
       if (frameIndex > 0) {
@@ -488,14 +536,14 @@ function NewsroomApp() {
         setCurrentUrl(nextUrl);
       }
     },
-    [selectedArticle],
+    [selectedArticle, locale],
   );
 
   const handleSelectPoster = useCallback(
     (poster: PosterEdition, event?: React.MouseEvent) => {
-      navigateTo(getPosterCanonicalPath(poster), event);
+      navigateTo(getPosterCanonicalPath(poster, locale), event);
     },
-    [navigateTo],
+    [locale, navigateTo],
   );
 
   const handleNavigatePoster = useCallback(
@@ -504,13 +552,13 @@ function NewsroomApp() {
       const nextIdx = getAdjacentPosterIndex(selectedPosterIndex, localizedPosters.length, direction);
       const nextPoster = localizedPosters[nextIdx];
       if (nextPoster) {
-        navigateTo(getPosterCanonicalPath(nextPoster), undefined, {
+        navigateTo(getPosterCanonicalPath(nextPoster, locale), undefined, {
           replace: true,
           preserveScroll: true,
         });
       }
     },
-    [selectedPosterIndex, localizedPosters, navigateTo],
+    [selectedPosterIndex, localizedPosters, locale, navigateTo],
   );
 
   const handleClosePoster = useCallback(() => {
@@ -519,61 +567,67 @@ function NewsroomApp() {
       window.history.back();
       return;
     }
-    navigateTo('/posters');
-  }, [navigateTo]);
+    navigateTo(getLocalizedPath('/posters', locale));
+  }, [locale, navigateTo]);
 
   const handleSelectWeeklyReport = useCallback(
     (report: WeeklyReportItem, event?: React.MouseEvent) => {
       if (report.scrollToFolio) {
-        navigateTo('/posters', event);
+        navigateTo(getLocalizedPath('/posters', locale), event);
         return;
       }
       if (report.articleId) {
         const matched = localizedArticles.find((a) => a.id === report.articleId);
         if (matched) {
-          navigateTo(getArticleCanonicalPath(matched), event);
+          navigateTo(getArticleCanonicalPath(matched, locale), event);
         }
       }
     },
-    [localizedArticles, navigateTo],
+    [localizedArticles, locale, navigateTo],
   );
 
   const handleSearchSubmit = useCallback(
     (query: string) => {
-      const href = buildSearchHref({ q: query });
+      const href = buildSearchHref({ q: query }, locale);
       navigateTo(href);
     },
-    [navigateTo],
+    [locale, navigateTo],
   );
 
   const handleSearchQueryChange = useCallback(
     (query: string) => {
-      const href = buildSearchHref({
-        q: query,
-        type: route.searchType ?? 'all',
-      });
+      const href = buildSearchHref(
+        {
+          q: query,
+          type: route.searchType ?? 'all',
+        },
+        locale,
+      );
       navigateTo(href, undefined, { replace: true, preserveScroll: true });
     },
-    [route.searchType, navigateTo],
+    [route.searchType, locale, navigateTo],
   );
 
   const handleSearchTypeChange = useCallback(
     (nextType: 'all' | 'articles' | 'posters') => {
-      const href = buildSearchHref({
-        q: route.searchQuery,
-        topic: route.topic,
-        type: nextType,
-      });
+      const href = buildSearchHref(
+        {
+          q: route.searchQuery,
+          topic: route.topic,
+          type: nextType,
+        },
+        locale,
+      );
       navigateTo(href, undefined, { replace: true, preserveScroll: true });
     },
-    [route.searchQuery, route.topic, navigateTo],
+    [route.searchQuery, route.topic, locale, navigateTo],
   );
 
   const handleSelectTopic = useCallback(
     (topic: string) => {
-      navigateTo(buildSearchHref({ topic }));
+      navigateTo(buildSearchHref({ topic }, locale));
     },
-    [navigateTo],
+    [locale, navigateTo],
   );
 
   const handleCycleThemeMode = useCallback(() => {
@@ -604,31 +658,40 @@ function NewsroomApp() {
     (sub: SportsSubSection) => {
       setActiveSportsSub(sub);
       if (backgroundRoute.kind === 'section' && backgroundRoute.section === 'sports') {
-        navigateTo(`/sports?division=${sub}`, undefined, { replace: true, preserveScroll: true });
+        navigateTo(getLocalizedPath(`/sports?division=${sub}`, locale), undefined, {
+          replace: true,
+          preserveScroll: true,
+        });
       }
     },
-    [backgroundRoute.kind, backgroundRoute.section, navigateTo],
+    [backgroundRoute.kind, backgroundRoute.section, locale, navigateTo],
   );
 
   const handleSelectCampusPartition = useCallback(
     (sub: CampusSubSection) => {
       setActiveCampusSub(sub);
       if (backgroundRoute.kind === 'section' && backgroundRoute.section === 'campus-life') {
-        navigateTo(`/campus?division=${sub}`, undefined, { replace: true, preserveScroll: true });
+        navigateTo(getLocalizedPath(`/campus?division=${sub}`, locale), undefined, {
+          replace: true,
+          preserveScroll: true,
+        });
       }
     },
-    [backgroundRoute.kind, backgroundRoute.section, navigateTo],
+    [backgroundRoute.kind, backgroundRoute.section, locale, navigateTo],
   );
 
   const handleSelectEssayPartition = useCallback(
     (filter: PhotoEssayFilter) => {
       setActiveEssayFilter(filter);
       if (backgroundRoute.kind === 'section' && backgroundRoute.section === 'cityscapes') {
-        const href = filter === 'all' ? '/photo-essays' : `/photo-essays?category=${filter}`;
-        navigateTo(href, undefined, { replace: true, preserveScroll: true });
+        const rawHref = filter === 'all' ? '/photo-essays' : `/photo-essays?category=${filter}`;
+        navigateTo(getLocalizedPath(rawHref, locale), undefined, {
+          replace: true,
+          preserveScroll: true,
+        });
       }
     },
-    [backgroundRoute.kind, backgroundRoute.section, navigateTo],
+    [backgroundRoute.kind, backgroundRoute.section, locale, navigateTo],
   );
 
   // Derived front-page & section data
@@ -641,11 +704,6 @@ function NewsroomApp() {
   const breakingStory = useMemo(
     () => getBreakingArticle(localizedArticles),
     [localizedArticles],
-  );
-
-  const latestStories = useMemo(
-    () => getLatestNewsStories(localizedArticles, [heroStory.id], 4),
-    [localizedArticles, heroStory.id],
   );
 
   const allChronologicalArticles = useMemo(
@@ -700,6 +758,30 @@ function NewsroomApp() {
 
   const currentSportsLayout = sportsLayouts[activeSportsSub];
   const currentCampusLayout = campusLayouts[activeCampusSub];
+
+  // Deduplicate the front-page Recent Events rail against Hero and primary channel leads below
+  const frontPageLeadIds = useMemo(
+    () =>
+      [
+        heroStory.id,
+        currentSportsLayout.lead?.id,
+        currentSportsLayout.secondaryLead?.id,
+        currentCampusLayout.lead?.id,
+        cityscapesLayout.lead?.id,
+      ].filter((id): id is string => Boolean(id)),
+    [
+      heroStory.id,
+      currentSportsLayout.lead?.id,
+      currentSportsLayout.secondaryLead?.id,
+      currentCampusLayout.lead?.id,
+      cityscapesLayout.lead?.id,
+    ],
+  );
+
+  const latestStories = useMemo(
+    () => getLatestNewsStories(localizedArticles, frontPageLeadIds, 4),
+    [localizedArticles, frontPageLeadIds],
+  );
 
   const allAuthors = useMemo(
     () => getAllAuthors(localizedArticles, localizedPosters),
@@ -784,10 +866,24 @@ function NewsroomApp() {
   const renderMainView = () => {
     switch (backgroundRoute.kind) {
       case 'about':
-        return <AboutPage authors={allAuthors} onNavigate={navigateTo} />;
+        return (
+          <AboutPage
+            authors={allAuthors}
+            articleCount={ARTICLES.length}
+            posterCount={POSTER_EDITIONS.length}
+            onNavigate={navigateTo}
+          />
+        );
 
       case 'contact':
-        return <ContactPage onNavigate={navigateTo} />;
+        return (
+          <ContactPage
+            initialTopic={backgroundRoute.contactTopic}
+            initialReferenceUrl={backgroundRoute.contactRefUrl}
+            initialFrame={backgroundRoute.contactFrame}
+            onNavigate={navigateTo}
+          />
+        );
 
       case 'selected-coverage':
         return (
@@ -819,7 +915,7 @@ function NewsroomApp() {
             articles={savedArticles}
             onSelectArticle={handleSelectArticle}
             onNavigate={navigateTo}
-            onClearFilter={() => navigateTo('/')}
+            onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
           />
         );
 
@@ -848,7 +944,7 @@ function NewsroomApp() {
             onSelectArticle={handleSelectArticle}
             onSelectPoster={handleSelectPoster}
             onNavigate={navigateTo}
-            onClearFilter={() => navigateTo('/')}
+            onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
           />
         );
       }
@@ -871,7 +967,7 @@ function NewsroomApp() {
               articles={allChronologicalArticles}
               onSelectArticle={handleSelectArticle}
               onNavigate={navigateTo}
-              onClearFilter={() => navigateTo('/')}
+              onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
             />
           );
         }
@@ -922,7 +1018,7 @@ function NewsroomApp() {
                     isEmbedded
                     onSelectArticle={handleSelectArticle}
                     onNavigate={navigateTo}
-                    onClearFilter={() => navigateTo('/')}
+                    onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
                   />
                 </>
               )}
@@ -966,7 +1062,7 @@ function NewsroomApp() {
                     isEmbedded
                     onSelectArticle={handleSelectArticle}
                     onNavigate={navigateTo}
-                    onClearFilter={() => navigateTo('/')}
+                    onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
                   />
                 </>
               )}
@@ -1010,7 +1106,7 @@ function NewsroomApp() {
                     isEmbedded
                     onSelectArticle={handleSelectArticle}
                     onNavigate={navigateTo}
-                    onClearFilter={() => navigateTo('/')}
+                    onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
                   />
                 </>
               )}
@@ -1044,7 +1140,7 @@ function NewsroomApp() {
                 secondaryLeadStory={currentSportsLayout.secondaryLead}
                 compactStories={currentSportsLayout.compact}
                 onSelectArticle={handleSelectArticle}
-                onViewSection={(sec, e) => navigateTo(getSectionHref(sec), e)}
+                onViewSection={(sec, e) => navigateTo(getSectionHref(sec, locale), e)}
                 partitions={localizedSportsSubs}
                 activePartition={activeSportsSub}
                 onSelectPartition={handleSelectSportsPartition}
@@ -1063,7 +1159,7 @@ function NewsroomApp() {
                 secondaryLeadStory={currentCampusLayout.secondaryLead}
                 compactStories={currentCampusLayout.compact}
                 onSelectArticle={handleSelectArticle}
-                onViewSection={(sec, e) => navigateTo(getSectionHref(sec), e)}
+                onViewSection={(sec, e) => navigateTo(getSectionHref(sec, locale), e)}
                 partitions={localizedCampusSubs}
                 activePartition={activeCampusSub}
                 onSelectPartition={handleSelectCampusPartition}
@@ -1081,7 +1177,7 @@ function NewsroomApp() {
                 leadStory={cityscapesLayout.lead}
                 compactStories={cityscapesLayout.compact}
                 onSelectArticle={handleSelectArticle}
-                onViewSection={(sec, e) => navigateTo(getSectionHref(sec), e)}
+                onViewSection={(sec, e) => navigateTo(getSectionHref(sec, locale), e)}
                 partitions={photoEssayPartitions}
                 activePartition={activeEssayFilter}
                 onSelectPartition={handleSelectEssayPartition}
@@ -1114,6 +1210,7 @@ function NewsroomApp() {
           savedCount={savedIds.length}
           themeMode={themeMode}
           onCycleThemeMode={handleCycleThemeMode}
+          onToggleLocale={handleToggleLocale}
           onNavigate={navigateTo}
           onSelectWeeklyReport={handleSelectWeeklyReport}
           onSearchSubmit={handleSearchSubmit}

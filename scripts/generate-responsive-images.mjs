@@ -27,10 +27,12 @@ for (const file of sourceFiles) {
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
+const FORCE_REGEN = process.argv.includes('--force');
 const TARGET_WIDTHS = [320, 640];
 const manifest = {};
 
 let processed = 0;
+let regenerated = 0;
 for (const webPath of Array.from(referencedPaths).sort()) {
   const absPath = path.join(PUBLIC_DIR, webPath.replace(/^\//, ''));
   if (!fs.existsSync(absPath)) continue;
@@ -58,10 +60,12 @@ for (const webPath of Array.from(referencedPaths).sort()) {
     const outAbs = path.join(OUT_DIR, outFilename);
     const outWeb = `/assets/responsive/${outFilename}`;
 
-    if (!fs.existsSync(outAbs)) {
+    if (FORCE_REGEN || !fs.existsSync(outAbs)) {
       const args = [
         absPath,
         '-auto-orient',
+        '-colorspace',
+        'sRGB',
         '-strip',
         '-resize',
         `${targetW}x`,
@@ -70,6 +74,7 @@ for (const webPath of Array.from(referencedPaths).sort()) {
         outAbs,
       ];
       execFileSync('convert', args);
+      regenerated++;
     }
 
     variants.push({ width: targetW, src: outWeb });

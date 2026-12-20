@@ -2,6 +2,7 @@ import type { Article, Locale, PosterEdition } from '../types/editorial';
 import {
   getAllAuthors,
   getArticleCanonicalPath,
+  getLocalizedPath,
   getPosterCanonicalPath,
   getSectionHref,
   type ParsedRoute,
@@ -14,6 +15,9 @@ export interface PageSeoMeta {
   title: string;
   description: string;
   canonicalUrl: string;
+  alternateEnUrl: string;
+  alternateZhUrl: string;
+  ogLocale: 'en_CA' | 'zh_CN';
   ogImage: string;
   ogType: 'website' | 'article';
   jsonLd: Record<string, unknown>;
@@ -46,10 +50,11 @@ export function computePageSeoMeta(params: {
   } = params;
 
   const isZh = locale === 'zh';
+  const ogLocale: 'en_CA' | 'zh_CN' = isZh ? 'zh_CN' : 'en_CA';
   const siteName = isZh ? 'PGPA 视觉新闻社' : 'PGPA Visual Newsroom';
   const defaultDesc = isZh
-    ? 'PGPA 视觉新闻社——大温哥华地区青年主导的职业体育、高校联赛、校园纪实与城市风光视觉新闻平台。'
-    : 'Youth-led photography and reporting on sports, schools and community life in Metro Vancouver.';
+    ? 'PGPA 视觉新闻社是由青年主导的视觉新闻出版物，记录大温哥华地区的体育赛事、校园生活与社区日常。'
+    : 'PGPA Visual Newsroom is a youth-led publication covering sports, schools and community life across Metro Vancouver.';
   const localizedArticles = isZh ? articlesZh : articlesEn;
   const localizedPosters = isZh ? postersZh : postersEn;
 
@@ -58,7 +63,7 @@ export function computePageSeoMeta(params: {
     '@type': 'WebSite',
     name: 'PGPA Visual Newsroom',
     alternateName: 'PGPA 视觉新闻社',
-    url: toAbsoluteUrl('/', origin),
+    url: toAbsoluteUrl(getLocalizedPath('/', locale), origin),
     description: defaultDesc,
     inLanguage: isZh ? 'zh-CN' : 'en-CA',
   };
@@ -66,10 +71,12 @@ export function computePageSeoMeta(params: {
   if (route.kind === 'article' && route.articleId) {
     const article = localizedArticles.find((a) => a.id === route.articleId);
     if (article) {
-      const canonicalPath = getArticleCanonicalPath(article);
-      const canonicalUrl = toAbsoluteUrl(canonicalPath, origin);
+      const enPath = getArticleCanonicalPath(article, 'en');
+      const zhPath = getArticleCanonicalPath(article, 'zh');
+      const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+      const alternateEnUrl = toAbsoluteUrl(enPath, origin);
+      const alternateZhUrl = toAbsoluteUrl(zhPath, origin);
       const ogImage = toAbsoluteUrl(article.imageUrl, origin);
-      const publishedOrEventDate = article.publishedAt ?? article.eventDate;
 
       const jsonLd: Record<string, unknown> = {
         '@context': 'https://schema.org',
@@ -94,8 +101,9 @@ export function computePageSeoMeta(params: {
         inLanguage: isZh ? 'zh-CN' : 'en-CA',
       };
 
-      if (publishedOrEventDate) {
-        jsonLd.datePublished = publishedOrEventDate;
+      // Only emit verified publication/update timestamps; never fabricate datePublished from eventDate.
+      if (article.publishedAt) {
+        jsonLd.datePublished = article.publishedAt;
       }
       if (article.updatedAt) {
         jsonLd.dateModified = article.updatedAt;
@@ -111,6 +119,9 @@ export function computePageSeoMeta(params: {
         title: `${article.headline} — ${siteName}`,
         description: article.deck,
         canonicalUrl,
+        alternateEnUrl,
+        alternateZhUrl,
+        ogLocale,
         ogImage,
         ogType: 'article',
         jsonLd,
@@ -121,14 +132,18 @@ export function computePageSeoMeta(params: {
   if (route.kind === 'poster' && route.posterId) {
     const poster = localizedPosters.find((p) => p.id === route.posterId);
     if (poster) {
-      const canonicalPath = getPosterCanonicalPath(poster);
-      const canonicalUrl = toAbsoluteUrl(canonicalPath, origin);
+      const enPath = getPosterCanonicalPath(poster, 'en');
+      const zhPath = getPosterCanonicalPath(poster, 'zh');
+      const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
       const ogImage = toAbsoluteUrl(poster.imageUrl, origin);
 
       return {
         title: `${poster.editionCode} · ${poster.title} — STORMFRAME — ${siteName}`,
         description: poster.subtitle,
         canonicalUrl,
+        alternateEnUrl: toAbsoluteUrl(enPath, origin),
+        alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+        ogLocale,
         ogImage,
         ogType: 'article',
         jsonLd: {
@@ -152,13 +167,18 @@ export function computePageSeoMeta(params: {
   }
 
   if (route.kind === 'about') {
-    const canonicalUrl = toAbsoluteUrl('/about', origin);
+    const enPath = '/about';
+    const zhPath = '/zh/about';
+    const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     return {
-      title: isZh ? `关于我们与编辑规范 — ${siteName}` : `About & Editorial Standards — ${siteName}`,
+      title: isZh ? `关于 PGPA 与编辑规范 — ${siteName}` : `About PGPA & Editorial Standards — ${siteName}`,
       description: isZh
-        ? '了解 PGPA 视觉新闻社的出版身份、编辑部成员、核查与更正规范、图片使用条款及隐私说明。'
-        : 'Publication identity, contributor masthead, corrections policy, photo use rights and privacy notice for PGPA Visual Newsroom.',
+        ? '了解 Point Grey Photography Association（PGPA）及其青年主导的视觉新闻使命、成员署名、更正规范、图片使用条款与隐私说明。'
+        : 'Point Grey Photography Association (PGPA) mission, contributor masthead, corrections policy, photo use rights and privacy notice.',
       canonicalUrl,
+      alternateEnUrl: toAbsoluteUrl(enPath, origin),
+      alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
       jsonLd: {
@@ -171,13 +191,18 @@ export function computePageSeoMeta(params: {
   }
 
   if (route.kind === 'contact') {
-    const canonicalUrl = toAbsoluteUrl('/contact', origin);
+    const enPath = '/contact';
+    const zhPath = '/zh/contact';
+    const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     return {
       title: isZh ? `联系编辑部与更正入口 — ${siteName}` : `Contact & Corrections — ${siteName}`,
       description: isZh
         ? '向 PGPA 视觉新闻社提交媒体核验、事实更正、图片授权或校园照片下架请求。'
-        : 'Reach PGPA Visual Newsroom for accreditation verification, factual corrections, photo licensing or campus photo requests.',
+        : 'Reach PGPA Visual Newsroom for media verification, factual corrections, photo licensing or image removal requests.',
       canonicalUrl,
+      alternateEnUrl: toAbsoluteUrl(enPath, origin),
+      alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
       jsonLd: {
@@ -190,13 +215,18 @@ export function computePageSeoMeta(params: {
   }
 
   if (route.kind === 'selected-coverage') {
-    const canonicalUrl = toAbsoluteUrl('/selected-coverage', origin);
+    const enPath = '/selected-coverage';
+    const zhPath = '/zh/selected-coverage';
+    const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     return {
       title: isZh ? `精选体育与现场作品 — ${siteName}` : `Selected Coverage — ${siteName}`,
       description: isZh
-        ? 'PGPA 视觉新闻社精选原创体育与现场报道合集：温哥华 FC、BC Lions、温哥华 Rise、温哥华加拿大人队、UBC 雷鸟队与白浪队赛前球迷游行。'
+        ? 'PGPA 视觉新闻社精选原创体育与现场报道合集，明确区分赛场摄影与赛前球迷文化纪实。'
         : 'Selected original sports and supporter-culture coverage by PGPA Visual Newsroom photographers across Metro Vancouver.',
       canonicalUrl,
+      alternateEnUrl: toAbsoluteUrl(enPath, origin),
+      alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
       jsonLd: {
@@ -211,7 +241,9 @@ export function computePageSeoMeta(params: {
   if (route.kind === 'author' && route.authorSlug) {
     const authors = getAllAuthors(localizedArticles, localizedPosters);
     const author = authors.find((a) => a.slug === route.authorSlug);
-    const canonicalUrl = toAbsoluteUrl(`/authors/${route.authorSlug}`, origin);
+    const enPath = `/authors/${route.authorSlug}`;
+    const zhPath = `/zh/authors/${route.authorSlug}`;
+    const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     const authorName = author?.name ?? route.authorSlug;
     return {
       title: `${authorName} — ${siteName}`,
@@ -219,6 +251,9 @@ export function computePageSeoMeta(params: {
         ? `${authorName} 在 PGPA 视觉新闻社发布的全部原创报道与摄影作品索引。`
         : `Original photojournalism, dispatches and poster credits by ${authorName} at PGPA Visual Newsroom.`,
       canonicalUrl,
+      alternateEnUrl: toAbsoluteUrl(enPath, origin),
+      alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogLocale,
       ogImage: toAbsoluteUrl(author?.articles[0]?.imageUrl ?? DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
       jsonLd: {
@@ -237,10 +272,10 @@ export function computePageSeoMeta(params: {
   if (route.kind === 'section' && route.section) {
     const sectionTitles: Record<string, { en: string; zh: string; descEn: string; descZh: string }> = {
       latest: {
-        en: 'Latest Dispatches',
-        zh: '最新报道',
-        descEn: 'Chronological archive of verified visual dispatches from PGPA Visual Newsroom.',
-        descZh: '按比赛与拍摄日期排列的 PGPA 视觉新闻社最新报道索引。',
+        en: 'Recent Events',
+        zh: '近期活动',
+        descEn: 'Event-date archive of visual dispatches from PGPA Visual Newsroom across Metro Vancouver.',
+        descZh: '按比赛与拍摄日期排列的 PGPA 视觉新闻社近期活动报道索引。',
       },
       sports: {
         en: 'Sports Coverage',
@@ -269,12 +304,17 @@ export function computePageSeoMeta(params: {
     };
 
     const meta = sectionTitles[route.section];
-    const canonicalUrl = toAbsoluteUrl(getSectionHref(route.section), origin);
+    const enPath = getSectionHref(route.section, 'en');
+    const zhPath = getSectionHref(route.section, 'zh');
+    const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     if (meta) {
       return {
         title: `${isZh ? meta.zh : meta.en} — ${siteName}`,
         description: isZh ? meta.descZh : meta.descEn,
         canonicalUrl,
+        alternateEnUrl: toAbsoluteUrl(enPath, origin),
+        alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+        ogLocale,
         ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
         ogType: 'website',
         jsonLd: {
@@ -289,7 +329,9 @@ export function computePageSeoMeta(params: {
 
   if (route.kind === 'search') {
     const query = route.searchQuery?.trim() || route.topic?.trim();
-    const canonicalUrl = toAbsoluteUrl('/search', origin);
+    const enPath = '/search';
+    const zhPath = '/zh/search';
+    const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     return {
       title: query
         ? isZh
@@ -300,6 +342,9 @@ export function computePageSeoMeta(params: {
           : `Search Archive — ${siteName}`,
       description: defaultDesc,
       canonicalUrl,
+      alternateEnUrl: toAbsoluteUrl(enPath, origin),
+      alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
       jsonLd: websiteJsonLd,
@@ -307,10 +352,15 @@ export function computePageSeoMeta(params: {
   }
 
   if (route.kind === 'saved') {
+    const enPath = '/saved';
+    const zhPath = '/zh/saved';
     return {
       title: isZh ? `本地收藏列表 — ${siteName}` : `Saved Reading List — ${siteName}`,
       description: defaultDesc,
-      canonicalUrl: toAbsoluteUrl('/saved', origin),
+      canonicalUrl: toAbsoluteUrl(isZh ? zhPath : enPath, origin),
+      alternateEnUrl: toAbsoluteUrl(enPath, origin),
+      alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
       jsonLd: websiteJsonLd,
@@ -322,6 +372,9 @@ export function computePageSeoMeta(params: {
       title: isZh ? `页面未找到 (404) — ${siteName}` : `Page Not Found (404) — ${siteName}`,
       description: defaultDesc,
       canonicalUrl: toAbsoluteUrl(route.pathname || '/', origin),
+      alternateEnUrl: toAbsoluteUrl('/', origin),
+      alternateZhUrl: toAbsoluteUrl('/zh', origin),
+      ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
       jsonLd: websiteJsonLd,
@@ -333,7 +386,10 @@ export function computePageSeoMeta(params: {
       ? 'PGPA 视觉新闻社 — 大温哥华体育、校园与城市影像报道'
       : 'PGPA Visual Newsroom — Metro Vancouver Sports, Campus & Photojournalism',
     description: defaultDesc,
-    canonicalUrl: toAbsoluteUrl('/', origin),
+    canonicalUrl: toAbsoluteUrl(isZh ? '/zh' : '/', origin),
+    alternateEnUrl: toAbsoluteUrl('/', origin),
+    alternateZhUrl: toAbsoluteUrl('/zh', origin),
+    ogLocale,
     ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
     ogType: 'website',
     jsonLd: websiteJsonLd,
@@ -389,6 +445,12 @@ export function injectSeoIntoHtml(
   replaceOrInsertMeta('property', 'og:type', meta.ogType);
   replaceOrInsertMeta('property', 'og:url', meta.canonicalUrl);
   replaceOrInsertMeta('property', 'og:image', meta.ogImage);
+  replaceOrInsertMeta('property', 'og:locale', meta.ogLocale);
+  replaceOrInsertMeta(
+    'property',
+    'og:locale:alternate',
+    meta.ogLocale === 'zh_CN' ? 'en_CA' : 'zh_CN',
+  );
   replaceOrInsertMeta('name', 'twitter:card', 'summary_large_image');
   replaceOrInsertMeta('name', 'twitter:title', meta.title);
   replaceOrInsertMeta('name', 'twitter:description', meta.description);
@@ -400,6 +462,24 @@ export function injectSeoIntoHtml(
   } else {
     html = html.replace('</head>', `    ${canonicalTag}\n  </head>`);
   }
+
+  const replaceOrInsertAlternate = (hreflang: string, href: string) => {
+    const escaped = escapeHtmlAttr(href);
+    const regex = new RegExp(
+      `<link\\s+rel="alternate"\\s+hreflang="${hreflang}"\\s+href="[^"]*"\\s*\\/?>`,
+      'i',
+    );
+    const tag = `<link rel="alternate" hreflang="${hreflang}" href="${escaped}" />`;
+    if (regex.test(html)) {
+      html = html.replace(regex, tag);
+    } else {
+      html = html.replace('</head>', `    ${tag}\n  </head>`);
+    }
+  };
+
+  replaceOrInsertAlternate('en', meta.alternateEnUrl);
+  replaceOrInsertAlternate('zh-Hans', meta.alternateZhUrl);
+  replaceOrInsertAlternate('x-default', meta.alternateEnUrl);
 
   const jsonLdScript = `<script id="pgpa-jsonld" type="application/ld+json">${escapeJsonLd(meta.jsonLd)}</script>`;
   if (/<script\s+id="pgpa-jsonld"[^>]*>[\s\S]*?<\/script>/i.test(html)) {
@@ -417,48 +497,66 @@ export function generateSitemapXml(
   origin: string = DEFAULT_SITE_ORIGIN,
 ): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
-  const urls: Array<{ loc: string; lastmod?: string; priority: string }> = [
-    { loc: `${cleanOrigin}/`, priority: '1.0' },
-    { loc: `${cleanOrigin}/latest`, priority: '0.9' },
-    { loc: `${cleanOrigin}/sports`, priority: '0.9' },
-    { loc: `${cleanOrigin}/campus`, priority: '0.8' },
-    { loc: `${cleanOrigin}/photo-essays`, priority: '0.8' },
-    { loc: `${cleanOrigin}/posters`, priority: '0.8' },
-    { loc: `${cleanOrigin}/selected-coverage`, priority: '0.9' },
-    { loc: `${cleanOrigin}/about`, priority: '0.7' },
-    { loc: `${cleanOrigin}/contact`, priority: '0.7' },
+  const pairs: Array<{
+    enPath: string;
+    zhPath: string;
+    lastmod?: string;
+    priority: string;
+  }> = [
+    { enPath: '/', zhPath: '/zh', priority: '1.0' },
+    { enPath: '/latest', zhPath: '/zh/latest', priority: '0.9' },
+    { enPath: '/sports', zhPath: '/zh/sports', priority: '0.9' },
+    { enPath: '/campus', zhPath: '/zh/campus', priority: '0.8' },
+    { enPath: '/photo-essays', zhPath: '/zh/photo-essays', priority: '0.8' },
+    { enPath: '/posters', zhPath: '/zh/posters', priority: '0.8' },
+    { enPath: '/selected-coverage', zhPath: '/zh/selected-coverage', priority: '0.9' },
+    { enPath: '/about', zhPath: '/zh/about', priority: '0.7' },
+    { enPath: '/contact', zhPath: '/zh/contact', priority: '0.7' },
   ];
 
   for (const article of articles) {
-    urls.push({
-      loc: `${cleanOrigin}${getArticleCanonicalPath(article)}`,
-      lastmod: article.updatedAt ?? article.publishedAt ?? article.eventDate,
+    // Only emit verified updatedAt/publishedAt as <lastmod>; never use eventDate.
+    const verifiedLastmod = article.updatedAt ?? article.publishedAt;
+    pairs.push({
+      enPath: getArticleCanonicalPath(article, 'en'),
+      zhPath: getArticleCanonicalPath(article, 'zh'),
+      lastmod: verifiedLastmod,
       priority: article.isSelectedCoverage ? '0.9' : '0.8',
     });
   }
 
   for (const poster of posters) {
-    urls.push({
-      loc: `${cleanOrigin}${getPosterCanonicalPath(poster)}`,
+    pairs.push({
+      enPath: getPosterCanonicalPath(poster, 'en'),
+      zhPath: getPosterCanonicalPath(poster, 'zh'),
       priority: '0.7',
     });
   }
 
   for (const author of getAllAuthors(articles, posters)) {
-    urls.push({
-      loc: `${cleanOrigin}/authors/${author.slug}`,
+    pairs.push({
+      enPath: `/authors/${author.slug}`,
+      zhPath: `/zh/authors/${author.slug}`,
       priority: '0.6',
     });
   }
 
-  const entries = urls
-    .map((entry) => {
-      const lastmodTag = entry.lastmod ? `\n    <lastmod>${entry.lastmod}</lastmod>` : '';
-      return `  <url>\n    <loc>${entry.loc}</loc>${lastmodTag}\n    <priority>${entry.priority}</priority>\n  </url>`;
-    })
-    .join('\n');
+  const entries: string[] = [];
+  for (const pair of pairs) {
+    const enLoc = `${cleanOrigin}${pair.enPath}`;
+    const zhLoc = `${cleanOrigin}${pair.zhPath}`;
+    const lastmodTag = pair.lastmod ? `\n    <lastmod>${pair.lastmod}</lastmod>` : '';
+    const alternates = `\n    <xhtml:link rel="alternate" hreflang="en" href="${enLoc}" />\n    <xhtml:link rel="alternate" hreflang="zh-Hans" href="${zhLoc}" />\n    <xhtml:link rel="alternate" hreflang="x-default" href="${enLoc}" />`;
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+    entries.push(
+      `  <url>\n    <loc>${enLoc}</loc>${lastmodTag}${alternates}\n    <priority>${pair.priority}</priority>\n  </url>`,
+    );
+    entries.push(
+      `  <url>\n    <loc>${zhLoc}</loc>${lastmodTag}${alternates}\n    <priority>${pair.priority}</priority>\n  </url>`,
+    );
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
 }
 
 export function generateRobotsTxt(origin: string = DEFAULT_SITE_ORIGIN): string {

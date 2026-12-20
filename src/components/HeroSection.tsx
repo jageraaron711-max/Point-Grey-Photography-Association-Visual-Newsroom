@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Article } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import { formatVancouverDate } from '../utils/editorialLogic';
-import { getArticleCanonicalPath, getAuthorHref } from '../utils/router';
+import { getArticleCanonicalPath, getAuthorHref, getLocalizedPath } from '../utils/router';
 import { CategorySeriesTag } from './ArticleMeta';
 import { EditorialImage } from './EditorialImage';
 
@@ -23,8 +23,9 @@ export function HeroSection({
   onNavigate,
 }: HeroSectionProps) {
   const { locale, t } = useLocale();
-  const leadHref = getArticleCanonicalPath(leadStory);
-  const leadAuthorHref = getAuthorHref(leadStory.author);
+  const leadHref = getArticleCanonicalPath(leadStory, locale);
+  const leadAuthorHref = getAuthorHref(leadStory.author, locale);
+  const latestHref = getLocalizedPath('/latest', locale);
   const leadDate = formatVancouverDate(leadStory.eventDate ?? leadStory.publishedAt, locale);
 
   return (
@@ -41,7 +42,7 @@ export function HeroSection({
           className="mb-6 border-t-2 border-t-[#B91C1C] border-b border-b-[var(--border-hairline)] bg-[var(--bg-subtle)] dark:border-t-[#DC2626]"
         >
           <a
-            href={getArticleCanonicalPath(breakingStory)}
+            href={getArticleCanonicalPath(breakingStory, locale)}
             onClick={(e) => onSelectArticle(breakingStory, e)}
             className="group flex w-full flex-col gap-2 px-3.5 py-3 text-left transition-colors hover:bg-[var(--bg-hover)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
           >
@@ -61,10 +62,10 @@ export function HeroSection({
         </div>
       )}
 
-      {/* 65/35 Broadsheet Split: One Dominant Lead Visual Story + Chronological Deduplicated Latest */}
+      {/* 65/35 Broadsheet Split: One Dominant Editor's Pick Lead Story + Event-Date Recent Dispatches */}
       <div className="w-full">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] lg:gap-0">
-          {/* Left 65%: Dominant Lead Story */}
+          {/* Left 65%: Dominant Editor's Pick Lead Story */}
           <article className="flex flex-col lg:pr-8 lg:border-r lg:border-[var(--border-hairline)]">
             <a
               href={leadHref}
@@ -80,12 +81,20 @@ export function HeroSection({
               />
 
               <div className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
-                <CategorySeriesTag
-                  category={leadStory.categoryLabel}
-                  series={leadStory.seriesLabel}
-                  isBreaking={false}
-                  prominent
-                />
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                    {t.editorsPickLabel}
+                  </span>
+                  <span className="text-[var(--border-strong)]" aria-hidden="true">
+                    ·
+                  </span>
+                  <CategorySeriesTag
+                    category={leadStory.categoryLabel}
+                    series={leadStory.seriesLabel}
+                    isBreaking={false}
+                    prominent
+                  />
+                </div>
 
                 <h1 className="font-serif text-[26px] font-bold leading-[1.13] tracking-[-0.02em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-blue)] sm:text-[35px] lg:text-[40px]">
                   {leadStory.headline}
@@ -122,7 +131,7 @@ export function HeroSection({
             </div>
           </article>
 
-          {/* Right 35%: Strictly Chronological, Deduplicated Latest Dispatches */}
+          {/* Right 35%: Deduplicated Recent Events Rail */}
           <aside
             aria-label={t.latestNews}
             className="flex flex-col lg:pl-8"
@@ -132,8 +141,8 @@ export function HeroSection({
                 {t.latestNews}
               </h2>
               <a
-                href="/latest"
-                onClick={(e) => onNavigate?.('/latest', e)}
+                href={latestHref}
+                onClick={(e) => onNavigate?.(latestHref, e)}
                 className="font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
               >
                 {t.allSectionPrefix}
@@ -145,7 +154,7 @@ export function HeroSection({
               className="flex flex-1 flex-col divide-y divide-[var(--border-hairline)]"
             >
               {latestStories.map((story) => {
-                const storyHref = getArticleCanonicalPath(story);
+                const storyHref = getArticleCanonicalPath(story, locale);
                 const storyDate = formatVancouverDate(story.eventDate ?? story.publishedAt, locale);
                 return (
                   <li key={story.id} className="py-4 first:pt-4 last:pb-0">
@@ -169,7 +178,7 @@ export function HeroSection({
                           {story.deck}
                         </p>
 
-                        <div className="mt-2 flex flex-wrap items-center gap-x-1.5 font-mono text-[10.5px] text-[var(--text-muted)]">
+                        <div className="mt-2 flex flex-wrap items-center gap-x-1.5 font-mono text-[11px] text-[var(--text-muted)]">
                           <span>{story.author}</span>
                           {storyDate && (
                             <>

@@ -3,7 +3,12 @@ import { ArrowLeft } from 'lucide-react';
 import type { Article, PosterEdition } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import { formatVancouverDate } from '../utils/editorialLogic';
-import { getArticleCanonicalPath, getPosterCanonicalPath, type AuthorProfile } from '../utils/router';
+import {
+  getArticleCanonicalPath,
+  getLocalizedPath,
+  getPosterCanonicalPath,
+  type AuthorProfile,
+} from '../utils/router';
 import { EditorialImage } from './EditorialImage';
 
 interface AuthorPageProps {
@@ -26,8 +31,8 @@ export const AuthorPage: React.FC<AuthorPageProps> = ({
     <div className="py-10 sm:py-14">
       <div className="mb-6">
         <a
-          href="/about"
-          onClick={(e) => onNavigate('/about', e)}
+          href={getLocalizedPath('/about', locale)}
+          onClick={(e) => onNavigate(getLocalizedPath('/about', locale), e)}
           className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -70,7 +75,7 @@ export const AuthorPage: React.FC<AuthorPageProps> = ({
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
             {author.articles.map((article) => {
-              const href = getArticleCanonicalPath(article);
+              const href = getArticleCanonicalPath(article, locale);
               const dateLabel = formatVancouverDate(article.eventDate ?? article.publishedAt, locale);
               return (
                 <article key={article.id} className="flex flex-col border-b border-[var(--rule-subtle)] pb-6">
@@ -123,7 +128,7 @@ export const AuthorPage: React.FC<AuthorPageProps> = ({
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {author.posters.map((poster) => {
-              const href = getPosterCanonicalPath(poster);
+              const href = getPosterCanonicalPath(poster, locale);
               return (
                 <article key={poster.id} className="flex flex-col border-b border-[var(--rule-subtle)] pb-5">
                   <a

@@ -1,2 +1,17 @@
-# Netlify SPA fallback for dynamic client routes and legacy /?article=<id> links
-/*  /index.html  200
+# Static EN & /zh/... canonical routes and root /?article=<id> are served directly from dist/ with HTTP 200.
+# Explicit 200 SPA rules for alias and client-filtered paths:
+/search         /search/index.html         200
+/zh/search      /zh/search/index.html      200
+/saved          /saved/index.html          200
+/zh/saved       /zh/saved/index.html       200
+/sports/pro     /sports/index.html         200
+/sports/ubc     /sports/index.html         200
+/zh/sports/pro  /zh/sports/index.html      200
+/zh/sports/ubc  /zh/sports/index.html      200
+/campus-life    /campus/index.html         200
+/zh/campus-life /zh/campus/index.html      200
+/cityscapes     /photo-essays/index.html   200
+/zh/cityscapes  /zh/photo-essays/index.html 200
+
+# Return real HTTP 404 for unknown routes while rendering the SPA not-found experience:
+/*              /404.html                  404

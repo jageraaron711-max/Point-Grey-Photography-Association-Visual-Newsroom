@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Flag,
   Link2,
   Maximize2,
   Minimize2,
@@ -23,6 +24,12 @@ import {
   getSectionForChannel,
   getSectionHref,
 } from '../utils/router';
+import {
+  clampFrameIndex,
+  reduceGalleryOnEscape,
+  wrapFrameIndex,
+} from '../utils/galleryZoomState';
+import { buildContactHref } from '../config/siteConfig';
 import { attachFocusTrap } from '../utils/focusTrap';
 import { useLocale } from '../i18n/LocaleContext';
 import { EditorialImage } from './EditorialImage';
@@ -67,9 +74,14 @@ export function ArticleModal({
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const zoomDialogRef = useRef<HTMLDivElement>(null);
+  const zoomExitBtnRef = useRef<HTMLButtonElement>(null);
+  const zoomTriggerBtnRef = useRef<HTMLButtonElement>(null);
   const shareResetTimerRef = useRef<number | null>(null);
   const frameCopyTimerRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number | null>(null);
+  const zoomTouchStartXRef = useRef<number | null>(null);
+  const prevArticleIdRef = useRef<string | null>(null);
 
   const frames =
     article && article.galleryFrames && article.galleryFrames.length > 0
@@ -88,13 +100,13 @@ export function ArticleModal({
         : [];
 
   const totalFrames = frames.length;
-  const safeFrameIndex = totalFrames > 0 ? Math.min(Math.max(activeFrameIndex, 0), totalFrames - 1) : 0;
+  const safeFrameIndex = clampFrameIndex(activeFrameIndex, totalFrames);
   const currentFrame = frames[safeFrameIndex];
 
   const selectFrame = useCallback(
     (nextIndex: number) => {
       if (totalFrames <= 0) return;
-      const wrapped = ((nextIndex % totalFrames) + totalFrames) % totalFrames;
+      const wrapped = wrapFrameIndex(nextIndex, totalFrames);
       setActiveFrameIndex(wrapped);
       onFrameChange?.(wrapped);
     },
@@ -140,7 +152,7 @@ export function ArticleModal({
   const handleShare = useCallback(async () => {
     if (!article || typeof window === 'undefined') return;
     const frameNumber = totalFrames > 1 && safeFrameIndex > 0 ? safeFrameIndex + 1 : undefined;
-    const payload = buildArticleSharePayload(article, window.location.origin, frameNumber);
+    const payload = buildArticleSharePayload(article, window.location.origin, frameNumber, locale);
 
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
@@ -158,11 +170,11 @@ export function ArticleModal({
     const copied = await copyText(payload.url);
     setShareStatus(copied ? 'copied' : 'error');
     scheduleShareReset();
-  }, [article, copyText, safeFrameIndex, scheduleShareReset, totalFrames]);
+  }, [article, copyText, locale, safeFrameIndex, scheduleShareReset, totalFrames]);
 
   const handleCopyFrameLink = useCallback(async () => {
     if (!article || typeof window === 'undefined') return;
-    const url = buildArticleShareUrl(window.location.origin, article, safeFrameIndex + 1);
+    const url = buildArticleShareUrl(window.location.origin, article, safeFrameIndex + 1, locale);
     const copied = await copyText(url);
     if (copied) {
       setFrameLinkCopied(true);
@@ -172,20 +184,28 @@ export function ArticleModal({
         frameCopyTimerRef.current = null;
       }, 2200);
     }
-  }, [article, copyText, safeFrameIndex]);
+  }, [article, copyText, locale, safeFrameIndex]);
 
+  // Reset full modal state ONLY when switching to a different article (never when switching frames)
   useEffect(() => {
-    const clamped =
-      article?.galleryFrames && article.galleryFrames.length > 0
-        ? Math.min(Math.max(initialFrameIndex, 0), article.galleryFrames.length - 1)
-        : 0;
-    setActiveFrameIndex(clamped);
-    setZoomOpen(false);
-    setVideoPlaying(false);
-    setActiveChapterIdx(0);
-    setShareStatus('idle');
-    setFrameLinkCopied(false);
-  }, [article?.id, initialFrameIndex]);
+    const nextId = article?.id ?? null;
+    if (prevArticleIdRef.current !== nextId) {
+      prevArticleIdRef.current = nextId;
+      const clamped = clampFrameIndex(initialFrameIndex, totalFrames);
+      setActiveFrameIndex(clamped);
+      setZoomOpen(false);
+      setVideoPlaying(false);
+      setActiveChapterIdx(0);
+      setShareStatus('idle');
+      setFrameLinkCopied(false);
+    }
+  }, [article?.id, initialFrameIndex, totalFrames]);
+
+  // Sync external ?frame=N updates without ever closing full-screen zoom
+  useEffect(() => {
+    const clamped = clampFrameIndex(initialFrameIndex, totalFrames);
+    setActiveFrameIndex((prev) => (prev === clamped ? prev : clamped));
+  }, [initialFrameIndex, totalFrames]);
 
   useEffect(() => {
     return () => {
@@ -194,20 +214,34 @@ export function ArticleModal({
     };
   }, []);
 
-  // Keyboard navigation (Escape, Left/Right arrows) + scroll lock
+  const exitZoom = useCallback(() => {
+    setZoomOpen(false);
+    window.requestAnimationFrame(() => {
+      zoomTriggerBtnRef.current?.focus();
+    });
+  }, []);
+
+  // Keyboard navigation (Two-stage Escape, Left/Right arrows) + scroll lock
   useEffect(() => {
     if (!article) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        if (zoomOpen) {
-          setZoomOpen(false);
-        } else {
+        const result = reduceGalleryOnEscape({
+          articleId: article.id,
+          frameIndex: safeFrameIndex,
+          zoomOpen,
+        });
+        if (result.shouldCloseModal) {
           onClose();
+        } else {
+          exitZoom();
         }
       } else if (totalFrames > 1 && event.key === 'ArrowLeft') {
+        event.preventDefault();
         selectFrame(safeFrameIndex - 1);
       } else if (totalFrames > 1 && event.key === 'ArrowRight') {
+        event.preventDefault();
         selectFrame(safeFrameIndex + 1);
       }
     };
@@ -220,21 +254,45 @@ export function ArticleModal({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [article, onClose, safeFrameIndex, selectFrame, totalFrames, zoomOpen]);
+  }, [article, exitZoom, onClose, safeFrameIndex, selectFrame, totalFrames, zoomOpen]);
 
-  // Accessible Focus Trap + Focus Restoration
+  // Accessible Focus Trap for Article Modal
   useEffect(() => {
-    if (!article || !dialogRef.current) return;
+    if (!article || !dialogRef.current || zoomOpen) return;
     return attachFocusTrap(dialogRef.current, closeBtnRef.current);
-  }, [article?.id]);
+  }, [article?.id, zoomOpen]);
+
+  // Dedicated Accessible Focus Trap for Full-Screen Zoom Overlay
+  useEffect(() => {
+    if (!zoomOpen || !zoomDialogRef.current) return;
+    return attachFocusTrap(zoomDialogRef.current, zoomExitBtnRef.current);
+  }, [zoomOpen]);
 
   if (!article || !currentFrame) return null;
 
   const sectionId = getSectionForChannel(article.channel);
-  const sectionHref = getSectionHref(sectionId);
-  const authorHref = getAuthorHref(article.author);
-  const formattedEventDate = formatVancouverDate(article.eventDate ?? article.publishedAt, locale);
+  const sectionHref = getSectionHref(sectionId, locale);
+  const authorHref = getAuthorHref(article.author, locale);
+  const formattedEventDate = formatVancouverDate(article.eventDate, locale);
+  const formattedPublishedDate = formatVancouverDate(article.publishedAt, locale);
   const formattedUpdatedDate = formatVancouverDate(article.updatedAt, locale);
+
+  const currentOrigin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://pgpavisualnewsroom.netlify.app';
+  const currentFrameShareUrl = buildArticleShareUrl(
+    currentOrigin,
+    article,
+    totalFrames > 1 ? safeFrameIndex + 1 : undefined,
+    locale,
+  );
+  const reportOrContactHref = buildContactHref({
+    topic: 'correction',
+    url: currentFrameShareUrl,
+    frame: safeFrameIndex + 1,
+    locale,
+  });
 
   const currentFrameAlt = currentFrame.alt || currentFrame.caption || article.imageAlt;
   const currentFrameCredit =
@@ -252,7 +310,7 @@ export function ArticleModal({
       data-testid="article-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-0 sm:p-6 lg:p-10"
       onClick={(e) => {
-        if (e.target === e.currentTarget) {
+        if (e.target === e.currentTarget && !zoomOpen) {
           onClose();
         }
       }}
@@ -371,7 +429,7 @@ export function ArticleModal({
               {article.deck}
             </p>
 
-            {/* Structured Newsroom Metadata Bar (Author, Date <time>, Venue, Updated, Scope) */}
+            {/* Structured Newsroom Metadata Bar (Strictly Separating eventDate, publishedAt, updatedAt) */}
             <div className="mt-5 border-y border-[var(--border-hairline)] py-3 font-mono text-[11.5px] text-[var(--text-muted)] space-y-1.5">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <span>
@@ -390,10 +448,24 @@ export function ArticleModal({
                     <span>
                       {t.eventDateLabel}:{' '}
                       <time
-                        dateTime={article.eventDate ?? article.publishedAt}
+                        dateTime={article.eventDate}
                         className="text-[var(--text-primary)]"
                       >
                         {formattedEventDate}
+                      </time>
+                    </span>
+                  </>
+                )}
+                {formattedPublishedDate && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {t.publishedLabel}:{' '}
+                      <time
+                        dateTime={article.publishedAt}
+                        className="text-[var(--text-primary)]"
+                      >
+                        {formattedPublishedDate}
                       </time>
                     </span>
                   </>
@@ -415,11 +487,24 @@ export function ArticleModal({
                 )}
               </div>
 
-              {article.coverageScope && (
-                <p className="text-[11px] text-[var(--accent-blue)]">
-                  {t.scopeLabel}: {article.coverageScope}
-                </p>
-              )}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {article.coverageScope ? (
+                  <p className="text-[11px] text-[var(--accent-blue)]">
+                    {t.scopeLabel}: {article.coverageScope}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <a
+                  href={reportOrContactHref}
+                  onClick={(e) => onNavigate(reportOrContactHref, e)}
+                  data-testid="article-report-link"
+                  className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
+                >
+                  <Flag className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <span>{t.reportOrContactLabel}</span>
+                </a>
+              </div>
             </div>
 
             {/* Dated Editorial Correction Notice */}
@@ -436,6 +521,20 @@ export function ArticleModal({
                   </time>
                 </p>
                 <p>{article.correction.note}</p>
+              </aside>
+            )}
+
+            {/* Editorial Verification Note (e.g. pending division confirmation) */}
+            {article.editorialNote && (
+              <aside
+                aria-label={t.editorialNoteHeading}
+                data-testid="article-editorial-note"
+                className="mt-4 border-l-2 border-l-[var(--accent-blue)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+              >
+                <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-blue)] mb-1">
+                  {t.editorialNoteHeading}
+                </p>
+                <p>{article.editorialNote}</p>
               </aside>
             )}
           </header>
@@ -490,10 +589,12 @@ export function ArticleModal({
 
               {/* Full-Size Aspect-Preserving Zoom Trigger */}
               <button
+                ref={zoomTriggerBtnRef}
                 type="button"
+                data-testid="article-zoom-open"
                 onClick={() => setZoomOpen(true)}
                 aria-label={t.zoomFrameLabel}
-                className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 bg-black/65 px-2.5 py-1.5 font-mono text-[11px] text-white hover:bg-black/85 transition-colors cursor-pointer"
+                className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 bg-black/65 px-2.5 py-1.5 font-mono text-[11px] text-white hover:bg-black/85 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
               >
                 <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">{t.zoomFrameLabel}</span>
@@ -539,7 +640,9 @@ export function ArticleModal({
             {totalFrames > 1 && (
               <div className="mt-3 space-y-2.5 border-b border-[var(--border-hairline)] pb-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
-                  <span>{t.frameCounter(safeFrameIndex + 1, totalFrames)}</span>
+                  <span data-testid="article-frame-counter">
+                    {t.frameCounter(safeFrameIndex + 1, totalFrames)}
+                  </span>
                   <div className="flex flex-wrap items-center gap-3">
                     {currentFrame.exif && <span>{currentFrame.exif}</span>}
                     <button
@@ -725,7 +828,7 @@ export function ArticleModal({
               </h2>
               <ul className="divide-y divide-[var(--border-hairline)]">
                 {relatedArticles.map((related) => {
-                  const href = getArticleCanonicalPath(related);
+                  const href = getArticleCanonicalPath(related, locale);
                   const relatedDate = formatVancouverDate(
                     related.eventDate ?? related.publishedAt,
                     locale,
@@ -770,7 +873,7 @@ export function ArticleModal({
           <div className="mx-auto mt-8 flex max-w-[65ch] flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-5 text-xs">
             <span className="font-semibold text-[var(--text-muted)]">{t.topicsLabel}</span>
             {article.topics.map((topic, idx) => {
-              const topicHref = buildSearchHref({ topic });
+              const topicHref = buildSearchHref({ topic }, locale);
               return (
                 <span key={topic} className="inline-flex items-center gap-3">
                   {idx > 0 && (
@@ -795,35 +898,122 @@ export function ArticleModal({
         </article>
       </div>
 
-      {/* Full-Resolution Aspect-Preserving Zoom Overlay */}
+      {/* Full-Resolution Aspect-Preserving Zoom Overlay (Stays open across frame navigation) */}
       {zoomOpen && (
         <div
+          ref={zoomDialogRef}
           role="dialog"
           aria-modal="true"
           aria-label={t.zoomFrameLabel}
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/95 p-4 sm:p-8"
-          onClick={() => setZoomOpen(false)}
+          data-testid="article-zoom-overlay"
+          className="fixed inset-0 z-[60] flex flex-col items-center justify-between bg-black/95 p-4 sm:p-6"
+          onClick={exitZoom}
+          onTouchStart={(e) => {
+            zoomTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (totalFrames <= 1 || zoomTouchStartXRef.current === null) return;
+            const endX = e.changedTouches[0]?.clientX ?? zoomTouchStartXRef.current;
+            const delta = endX - zoomTouchStartXRef.current;
+            zoomTouchStartXRef.current = null;
+            if (Math.abs(delta) > 45) {
+              selectFrame(delta < 0 ? safeFrameIndex + 1 : safeFrameIndex - 1);
+            }
+          }}
         >
-          <button
-            type="button"
-            onClick={() => setZoomOpen(false)}
-            aria-label={t.exitZoomLabel}
-            className="absolute top-4 right-4 inline-flex items-center gap-1.5 border border-white/30 bg-black/70 px-3 py-2 font-mono text-xs text-white hover:bg-white hover:text-black cursor-pointer"
-          >
-            <Minimize2 className="h-4 w-4" aria-hidden="true" />
-            <span>{t.exitZoomLabel}</span>
-          </button>
-          <img
-            src={currentFrame.imageUrl}
-            alt={currentFrameAlt}
-            className="max-h-[85vh] max-w-[94vw] object-contain"
+          {/* Zoom Top Bar */}
+          <div
+            className="flex w-full max-w-6xl items-center justify-between gap-3"
             onClick={(e) => e.stopPropagation()}
-          />
-          {currentFrame.caption && (
-            <p className="mt-4 max-w-3xl text-center text-xs text-white/80">
-              {currentFrame.caption}
-            </p>
-          )}
+          >
+            <span
+              data-testid="zoom-frame-counter"
+              className="font-mono text-xs text-white/85"
+            >
+              {totalFrames > 1 ? t.frameCounter(safeFrameIndex + 1, totalFrames) : article.headline}
+            </span>
+
+            <div className="flex items-center gap-2">
+              {totalFrames > 1 && (
+                <button
+                  type="button"
+                  onClick={handleCopyFrameLink}
+                  className="inline-flex items-center gap-1.5 border border-white/30 bg-black/70 px-3 py-2 font-mono text-xs text-white hover:bg-white hover:text-black transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">
+                    {frameLinkCopied ? t.frameLinkCopiedLabel : t.copyFrameLinkLabel}
+                  </span>
+                </button>
+              )}
+
+              <button
+                ref={zoomExitBtnRef}
+                type="button"
+                data-testid="article-zoom-close"
+                onClick={exitZoom}
+                aria-label={t.exitZoomLabel}
+                className="inline-flex items-center gap-1.5 border border-white/30 bg-black/70 px-3 py-2 font-mono text-xs text-white hover:bg-white hover:text-black transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <Minimize2 className="h-4 w-4" aria-hidden="true" />
+                <span>{t.exitZoomLabel}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Zoom Main Stage with Prev/Next Controls */}
+          <div
+            className="relative flex flex-1 w-full items-center justify-center my-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {totalFrames > 1 && (
+              <button
+                type="button"
+                data-testid="zoom-prev-frame"
+                onClick={() => selectFrame(safeFrameIndex - 1)}
+                aria-label={t.prevFrameAria}
+                className="absolute left-1 sm:left-4 z-10 inline-flex h-11 w-11 items-center justify-center border border-white/25 bg-black/70 text-white hover:bg-white hover:text-black transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
+
+            <img
+              src={currentFrame.imageUrl}
+              alt={currentFrameAlt}
+              data-testid="zoom-active-image"
+              className="max-h-[78vh] max-w-[88vw] object-contain select-none"
+            />
+
+            {totalFrames > 1 && (
+              <button
+                type="button"
+                data-testid="zoom-next-frame"
+                onClick={() => selectFrame(safeFrameIndex + 1)}
+                aria-label={t.nextFrameAria}
+                className="absolute right-1 sm:right-4 z-10 inline-flex h-11 w-11 items-center justify-center border border-white/25 bg-black/70 text-white hover:bg-white hover:text-black transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {/* Zoom Caption & Credit Footer */}
+          <div
+            className="w-full max-w-3xl text-center space-y-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {currentFrame.caption && (
+              <p className="text-xs sm:text-[13px] leading-relaxed text-white/90">
+                {currentFrame.caption}
+              </p>
+            )}
+            {currentFrameCredit && (
+              <p className="font-mono text-[11px] text-white/65">
+                {currentFrameCredit}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>

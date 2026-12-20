@@ -8,6 +8,7 @@ import type {
   PosterEdition,
   SportsSubSection,
 } from '../types/editorial';
+import { isValidContactTopic, type ContactTopicId } from '../config/siteConfig';
 
 export type RouteKind =
   | 'home'
@@ -37,7 +38,11 @@ export interface ParsedRoute {
   searchType?: 'all' | 'articles' | 'posters';
   topic?: string;
   langParam?: Locale;
+  isChinesePath?: boolean;
   isLegacyArticleParam?: boolean;
+  contactTopic?: ContactTopicId;
+  contactRefUrl?: string;
+  contactFrame?: number;
 }
 
 export interface AuthorProfile {
@@ -48,6 +53,35 @@ export interface AuthorProfile {
   posterCount: number;
   articles: Article[];
   posters: PosterEdition[];
+}
+
+export function stripLocalePrefix(pathname: string): { path: string; isChinesePath: boolean } {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  if (normalized === '/zh') {
+    return { path: '/', isChinesePath: true };
+  }
+  if (normalized.startsWith('/zh/')) {
+    return { path: normalized.slice(3) || '/', isChinesePath: true };
+  }
+  return { path: normalized, isChinesePath: false };
+}
+
+export function getLocalizedPath(rawUrl: string, locale: Locale = 'en'): string {
+  const parsed = rawUrl.startsWith('http')
+    ? new URL(rawUrl)
+    : new URL(rawUrl, 'https://pgpa.local');
+
+  const { path } = stripLocalePrefix(parsed.pathname);
+  const localizedPathname =
+    locale === 'zh' ? (path === '/' ? '/zh' : `/zh${path}`) : path;
+
+  // Remove redundant ?lang= query when switching path locale cleanly
+  const params = new URLSearchParams(parsed.search);
+  params.delete('lang');
+  const qs = params.toString();
+  const hash = parsed.hash || '';
+
+  return `${localizedPathname}${qs ? `?${qs}` : ''}${hash}`;
 }
 
 export function getChannelPathSegment(channel: ChannelId): string {
@@ -76,33 +110,50 @@ export function getSectionForChannel(channel: ChannelId): NavSectionId {
   }
 }
 
-export function getSectionHref(section: NavSectionId): string {
+export function getSectionHref(section: NavSectionId, locale: Locale = 'en'): string {
+  let base: string;
   switch (section) {
     case 'latest':
-      return '/latest';
+      base = '/latest';
+      break;
     case 'sports':
-      return '/sports';
+      base = '/sports';
+      break;
     case 'campus-life':
-      return '/campus';
+      base = '/campus';
+      break;
     case 'cityscapes':
-      return '/photo-essays';
+      base = '/photo-essays';
+      break;
     case 'posters':
-      return '/posters';
+      base = '/posters';
+      break;
     case 'about':
-      return '/about';
+      base = '/about';
+      break;
     case 'contact':
-      return '/contact';
+      base = '/contact';
+      break;
   }
+  return locale === 'zh' ? `/zh${base}` : base;
 }
 
-export function getArticleCanonicalPath(article: Pick<Article, 'channel' | 'slug' | 'id'>): string {
+export function getArticleCanonicalPath(
+  article: Pick<Article, 'channel' | 'slug' | 'id'>,
+  locale: Locale = 'en',
+): string {
   const segment = getChannelPathSegment(article.channel);
   const slug = article.slug || article.id;
-  return `/${segment}/${slug}`;
+  const base = `/${segment}/${slug}`;
+  return locale === 'zh' ? `/zh${base}` : base;
 }
 
-export function getPosterCanonicalPath(poster: Pick<PosterEdition, 'editionCode'>): string {
-  return `/posters/${poster.editionCode}`;
+export function getPosterCanonicalPath(
+  poster: Pick<PosterEdition, 'editionCode'>,
+  locale: Locale = 'en',
+): string {
+  const base = `/posters/${poster.editionCode}`;
+  return locale === 'zh' ? `/zh${base}` : base;
 }
 
 export function getAuthorSlug(name: string): string {
@@ -113,21 +164,28 @@ export function getAuthorSlug(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export function getAuthorHref(name: string): string {
-  return `/authors/${getAuthorSlug(name)}`;
+export function getAuthorHref(name: string, locale: Locale = 'en'): string {
+  const base = `/authors/${getAuthorSlug(name)}`;
+  return locale === 'zh' ? `/zh${base}` : base;
 }
 
-export function buildSearchHref(options: {
-  q?: string;
-  topic?: string;
-  type?: 'all' | 'articles' | 'posters';
-}): string {
+export function buildSearchHref(
+  options: {
+    q?: string;
+    topic?: string;
+    type?: 'all' | 'articles' | 'posters';
+    locale?: Locale;
+  },
+  localeArg?: Locale,
+): string {
   const params = new URLSearchParams();
   if (options.q?.trim()) params.set('q', options.q.trim());
   if (options.topic?.trim()) params.set('topic', options.topic.trim());
   if (options.type && options.type !== 'all') params.set('type', options.type);
   const qs = params.toString();
-  return qs ? `/search?${qs}` : '/search';
+  const effectiveLocale = localeArg ?? options.locale ?? 'en';
+  const base = effectiveLocale === 'zh' ? '/zh/search' : '/search';
+  return qs ? `${base}?${qs}` : base;
 }
 
 export function getAllAuthors(articles: Article[], posters: PosterEdition[]): AuthorProfile[] {
@@ -197,57 +255,74 @@ export function parseRoute(
     ? new URL(urlInput)
     : new URL(urlInput, 'https://pgpa.local');
 
-  const rawPath = url.pathname.replace(/\/+$/, '') || '/';
+  const originalPath = url.pathname.replace(/\/+$/, '') || '/';
+  const { path: rawPath, isChinesePath } = stripLocalePrefix(originalPath);
   const params = url.searchParams;
   const langRaw = params.get('lang');
-  const langParam: Locale | undefined = langRaw === 'zh' || langRaw === 'en' ? langRaw : undefined;
+  const explicitLang: Locale | undefined = langRaw === 'zh' || langRaw === 'en' ? langRaw : undefined;
+  const langParam: Locale | undefined = explicitLang ?? (isChinesePath ? 'zh' : undefined);
 
   const frameRaw = params.get('frame');
   const parsedFrame = frameRaw ? Number.parseInt(frameRaw, 10) : NaN;
   const frameIndex = Number.isFinite(parsedFrame) && parsedFrame >= 1 ? parsedFrame - 1 : undefined;
 
-  // Backward compatibility: support all 37 legacy /?article=<id> URLs anywhere
+  // Backward compatibility: support all legacy /?article=<id> URLs anywhere
   const legacyArticleId = params.get('article')?.trim();
   if (legacyArticleId) {
     const matched = articles.find((a) => a.id === legacyArticleId || a.slug === legacyArticleId);
     if (matched) {
       return {
         kind: 'article',
-        pathname: rawPath,
+        pathname: originalPath,
         articleId: matched.id,
         section: getSectionForChannel(matched.channel),
         frameIndex,
         langParam,
+        isChinesePath,
         isLegacyArticleParam: true,
       };
     }
     return {
       kind: 'not-found',
-      pathname: rawPath,
+      pathname: originalPath,
       langParam,
+      isChinesePath,
     };
   }
 
   // Root front page
   if (rawPath === '/') {
-    return { kind: 'home', pathname: '/', langParam };
+    return { kind: 'home', pathname: originalPath, langParam, isChinesePath };
   }
 
   // Static pages
   if (rawPath === '/latest') {
-    return { kind: 'section', pathname: '/latest', section: 'latest', langParam };
+    return { kind: 'section', pathname: originalPath, section: 'latest', langParam, isChinesePath };
   }
   if (rawPath === '/about') {
-    return { kind: 'about', pathname: '/about', section: 'about', langParam };
+    return { kind: 'about', pathname: originalPath, section: 'about', langParam, isChinesePath };
   }
   if (rawPath === '/contact') {
-    return { kind: 'contact', pathname: '/contact', section: 'contact', langParam };
+    const topicRaw = params.get('topic');
+    const contactTopic = isValidContactTopic(topicRaw) ? topicRaw : undefined;
+    const contactRefUrl = params.get('url')?.trim() || undefined;
+    const contactFrame = Number.isFinite(parsedFrame) && parsedFrame >= 1 ? parsedFrame : undefined;
+    return {
+      kind: 'contact',
+      pathname: originalPath,
+      section: 'contact',
+      langParam,
+      isChinesePath,
+      contactTopic,
+      contactRefUrl,
+      contactFrame,
+    };
   }
   if (rawPath === '/selected-coverage') {
-    return { kind: 'selected-coverage', pathname: '/selected-coverage', langParam };
+    return { kind: 'selected-coverage', pathname: originalPath, langParam, isChinesePath };
   }
   if (rawPath === '/saved') {
-    return { kind: 'saved', pathname: '/saved', langParam };
+    return { kind: 'saved', pathname: originalPath, langParam, isChinesePath };
   }
   if (rawPath === '/search') {
     const typeRaw = params.get('type');
@@ -255,11 +330,12 @@ export function parseRoute(
       typeRaw === 'articles' || typeRaw === 'posters' ? typeRaw : 'all';
     return {
       kind: 'search',
-      pathname: '/search',
+      pathname: originalPath,
       searchQuery: params.get('q') ?? '',
       topic: params.get('topic') ?? '',
       searchType,
       langParam,
+      isChinesePath,
     };
   }
 
@@ -274,10 +350,11 @@ export function parseRoute(
     }
     return {
       kind: 'section',
-      pathname: rawPath,
+      pathname: originalPath,
       section: 'sports',
       sportsDivision,
       langParam,
+      isChinesePath,
     };
   }
 
@@ -288,10 +365,11 @@ export function parseRoute(
       divParam === 'campus-sports' || divParam === 'campus-events' ? divParam : 'all';
     return {
       kind: 'section',
-      pathname: rawPath,
+      pathname: originalPath,
       section: 'campus-life',
       campusDivision,
       langParam,
+      isChinesePath,
     };
   }
 
@@ -302,16 +380,17 @@ export function parseRoute(
       catParam === 'urban' || catParam === 'nature' ? catParam : 'all';
     return {
       kind: 'section',
-      pathname: rawPath,
+      pathname: originalPath,
       section: 'cityscapes',
       essayCategory,
       langParam,
+      isChinesePath,
     };
   }
 
   // Posters section & individual poster editions (/posters/SF-01)
   if (rawPath === '/posters') {
-    return { kind: 'section', pathname: '/posters', section: 'posters', langParam };
+    return { kind: 'section', pathname: originalPath, section: 'posters', langParam, isChinesePath };
   }
   if (rawPath.startsWith('/posters/')) {
     const code = decodeURIComponent(rawPath.slice('/posters/'.length)).trim();
@@ -321,13 +400,14 @@ export function parseRoute(
     if (matchedPoster) {
       return {
         kind: 'poster',
-        pathname: rawPath,
+        pathname: originalPath,
         section: 'posters',
         posterId: matchedPoster.id,
         langParam,
+        isChinesePath,
       };
     }
-    return { kind: 'not-found', pathname: rawPath, langParam };
+    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
   }
 
   // Author pages (/authors/aaron-peng)
@@ -337,12 +417,13 @@ export function parseRoute(
     if (authors.some((a) => a.slug === slug)) {
       return {
         kind: 'author',
-        pathname: rawPath,
+        pathname: originalPath,
         authorSlug: slug,
         langParam,
+        isChinesePath,
       };
     }
-    return { kind: 'not-found', pathname: rawPath, langParam };
+    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
   }
 
   // Canonical article routes: /<segment>/<slug>
@@ -355,15 +436,16 @@ export function parseRoute(
       if (matched) {
         return {
           kind: 'article',
-          pathname: rawPath,
+          pathname: originalPath,
           articleId: matched.id,
           section: getSectionForChannel(matched.channel),
           frameIndex,
           langParam,
+          isChinesePath,
         };
       }
     }
   }
 
-  return { kind: 'not-found', pathname: rawPath, langParam };
+  return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
 }

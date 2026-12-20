@@ -7,6 +7,7 @@ import {
   buildSearchHref,
   getArticleCanonicalPath,
   getAuthorHref,
+  getLocalizedPath,
   getPosterCanonicalPath,
 } from '../utils/router';
 import { EditorialImage } from './EditorialImage';
@@ -81,7 +82,7 @@ export function FilteredFeedView({
         </div>
 
         <a
-          href="/"
+          href={getLocalizedPath('/', locale)}
           onClick={(e) => {
             e.preventDefault();
             onClearFilter();
@@ -169,7 +170,7 @@ export function FilteredFeedView({
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               {QUICK_SEARCH_TEAMS.map((item) => {
-                const href = buildSearchHref({ q: item.query });
+                const href = buildSearchHref({ q: item.query }, locale);
                 return (
                   <a
                     key={item.query}
@@ -210,8 +211,8 @@ export function FilteredFeedView({
               )}
               <div className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
                 {articles.map((article) => {
-                  const href = getArticleCanonicalPath(article);
-                  const authorHref = getAuthorHref(article.author);
+                  const href = getArticleCanonicalPath(article, locale);
+                  const authorHref = getAuthorHref(article.author, locale);
                   const dateLabel = formatVancouverDate(
                     article.eventDate ?? article.publishedAt,
                     locale,
@@ -283,7 +284,7 @@ export function FilteredFeedView({
               </h2>
               <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                 {posters.map((poster) => {
-                  const href = getPosterCanonicalPath(poster);
+                  const href = getPosterCanonicalPath(poster, locale);
                   return (
                     <article
                       key={poster.id}

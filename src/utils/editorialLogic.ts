@@ -576,6 +576,7 @@ export function buildArticleShareUrl(
   baseUrl: string,
   articleOrId: string | Pick<Article, 'id' | 'slug' | 'channel'>,
   frameNumber?: number,
+  locale: Locale = 'en',
 ): string {
   try {
     const parsed = new URL(baseUrl);
@@ -587,8 +588,11 @@ export function buildArticleShareUrl(
       if (safeId) {
         parsed.searchParams.set('article', safeId);
       }
+      if (locale === 'zh') {
+        parsed.searchParams.set('lang', 'zh');
+      }
     } else {
-      parsed.pathname = getArticleCanonicalPath(articleOrId);
+      parsed.pathname = getArticleCanonicalPath(articleOrId, locale);
     }
 
     if (frameNumber && frameNumber >= 1) {
@@ -599,7 +603,7 @@ export function buildArticleShareUrl(
     if (typeof articleOrId === 'string') {
       return articleOrId ? `?article=${encodeURIComponent(articleOrId)}` : baseUrl;
     }
-    const base = getArticleCanonicalPath(articleOrId);
+    const base = getArticleCanonicalPath(articleOrId, locale);
     return frameNumber && frameNumber >= 1 ? `${base}?frame=${frameNumber}` : base;
   }
 }
@@ -618,10 +622,12 @@ export function buildArticleSharePayload(
   article: Pick<Article, 'id' | 'slug' | 'channel' | 'headline' | 'deck'>,
   baseUrl: string,
   frameNumber?: number,
+  locale: Locale = 'en',
 ): ArticleSharePayload {
+  const siteSuffix = locale === 'zh' ? 'PGPA 视觉新闻社' : 'PGPA Visual Newsroom';
   return {
-    title: `${article.headline} — PGPA Visual Newsroom`,
+    title: `${article.headline} — ${siteSuffix}`,
     text: article.deck,
-    url: buildArticleShareUrl(baseUrl, article, frameNumber),
+    url: buildArticleShareUrl(baseUrl, article, frameNumber, locale),
   };
 }

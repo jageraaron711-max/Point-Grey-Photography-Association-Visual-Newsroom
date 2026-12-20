@@ -16,8 +16,12 @@ export interface ArticleEditorialMeta {
   contentType: ArticleContentType;
   essaySubCategory?: 'urban' | 'nature';
   isSelectedCoverage?: boolean;
+  selectedCoverageGroup?: 'matchday' | 'supporter-culture';
+  selectedCoverageOrder?: number;
   coverageScopeEn?: string;
   coverageScopeZh?: string;
+  editorialNoteEn?: string;
+  editorialNoteZh?: string;
   sources?: ArticleSource[];
   correctionEn?: ArticleCorrection;
   correctionZh?: ArticleCorrection;
@@ -34,6 +38,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '本拿比斯旺加德体育场',
     contentType: 'match-report',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 1,
     sources: [
       {
         label: 'Northern Super League — Nov 1 Semifinal Match Page',
@@ -51,6 +57,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: 'UBC 雷鸟体育场',
     contentType: 'match-report',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 9,
     sources: [
       {
         label: 'UBC Thunderbirds Men’s Soccer',
@@ -110,6 +118,10 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueEn: 'Point Grey Secondary Gym, Vancouver',
     venueZh: '温哥华 Point Grey 中学体育馆',
     contentType: 'photo-gallery',
+    editorialNoteEn:
+      'Editorial verification pending: PGPA published two October 29 Point Grey vs. University Hill (2–1) volleyball galleries with differing team division tags (Senior Boys vs. Girls Volleyball). Both photographer sets remain intact while editors verify the official school schedule and match records.',
+    editorialNoteZh:
+      '编辑核实中：10 月 29 日 Point Grey 2–1 战胜 University Hill 的两组排球图集目前在队别标注上存在不一致（男排 / 女排）。在核对学校原始赛程与摄影师记录前，保留两位摄影师各自独立图集与署名。',
     relatedArticleIds: ['campus-pg-uhill-volleyball', 'campus-pg-sr-vb-kitsilano'],
   },
 
@@ -188,6 +200,10 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueEn: 'Point Grey Secondary Gym, Vancouver',
     venueZh: '温哥华 Point Grey 中学体育馆',
     contentType: 'photo-gallery',
+    editorialNoteEn:
+      'Editorial verification pending: PGPA published two October 29 Point Grey vs. University Hill (2–1) volleyball galleries with differing team division tags (Senior Boys vs. Girls Volleyball). Both photographer sets remain intact while editors verify the official school schedule and match records.',
+    editorialNoteZh:
+      '编辑核实中：10 月 29 日 Point Grey 2–1 战胜 University Hill 的两组排球图集目前在队别标注上存在不一致（男排 / 女排）。在核对学校原始赛程与摄影师记录前，保留两位摄影师各自独立图集与署名。',
     relatedArticleIds: ['campus-pg-sr-vb-senior-night'],
   },
 
@@ -211,6 +227,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '温哥华纳特·贝利体育场（Nat Bailey Stadium）',
     contentType: 'match-report',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 7,
     sources: [
       {
         label: 'MiLB — Vancouver Canadians Official Schedule & Results',
@@ -228,6 +246,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '温哥华 BC Place 球场',
     contentType: 'photo-gallery',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 2,
     sources: [
       {
         label: 'BC Lions 2026 Media Guide & Record Book',
@@ -246,12 +266,26 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '兰里威洛比社区公园球场',
     contentType: 'photo-tribute',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 4,
     sources: [
+      {
+        label: 'Canadian Premier League — Callum Irving Retirement Announcement',
+        url: 'https://www.cplsoccer.com/vancouverfc/news/vancouver-fc-captain-callum-irving-announces-retirement-from-professional-soccer',
+      },
       {
         label: 'Vancouver FC — Official Club News',
         url: 'https://vancouverfc.canpl.ca/',
       },
     ],
+    correctionEn: {
+      date: '2026-12-19',
+      note: 'Editorial update: Clarified that Callum Irving’s 120 appearances span four seasons with Vancouver FC rather than exclusively at Willoughby Community Park (the venue of the photographs), and replaced relative timing language with the November 12, 2026 announcement date.',
+    },
+    correctionZh: {
+      date: '2026-12-19',
+      note: '修订说明：明确 Callum Irving 的 120 次出场为效力温哥华 FC 四个赛季的俱乐部总出场数，威洛比社区公园球场为本组照片的拍摄地点；并将文中“前几周”改为确切公告日期 2026 年 11 月 12 日。',
+    },
     relatedArticleIds: ['pro-vfc-inter-toronto-3-3', 'pro-vancouver-fc-finale'],
   },
 
@@ -265,6 +299,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '兰里威洛比社区公园球场',
     contentType: 'match-report',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 3,
     sources: [
       {
         label: 'Canadian Premier League — Official Match Report & Highlights',
@@ -290,6 +326,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '兰里威洛比社区公园球场',
     contentType: 'match-report',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 6,
     relatedArticleIds: ['pro-vfc-inter-toronto-3-3', 'pro-vfc-callum-irving-retirement'],
   },
 
@@ -301,6 +339,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '温哥华 Granville 街至 BC Place 球场外',
     contentType: 'supporter-culture',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'supporter-culture',
+    selectedCoverageOrder: 1,
     coverageScopeEn: 'Pre-match supporter culture · Street photography outside BC Place',
     coverageScopeZh: '赛前球迷文化纪实 · 场外街道拍摄（非球场内持证拍摄）',
     sources: [
@@ -320,6 +360,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '温哥华市中心 Granville 街与 Homer 街',
     contentType: 'supporter-culture',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'supporter-culture',
+    selectedCoverageOrder: 2,
     coverageScopeEn: 'Pre-match supporter culture · Street photography outside BC Place',
     coverageScopeZh: '赛前球迷文化纪实 · 场外街道拍摄（非球场内持证拍摄）',
     relatedArticleIds: ['pro-whitecaps-playoff-march'],
@@ -356,6 +398,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '兰里威洛比社区公园球场',
     contentType: 'match-report',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 5,
     relatedArticleIds: ['pro-vfc-inter-toronto-3-3', 'pro-vancouver-fc-pacific'],
   },
 
@@ -367,6 +411,8 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '温哥华纳特·贝利体育场（Nat Bailey Stadium）',
     contentType: 'match-report',
     isSelectedCoverage: true,
+    selectedCoverageGroup: 'matchday',
+    selectedCoverageOrder: 8,
     sources: [
       {
         label: 'MiLB — Vancouver Canadians Official Schedule & Results',
