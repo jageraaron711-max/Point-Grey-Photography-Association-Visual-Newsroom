@@ -9,6 +9,12 @@ import type {
   SportsSubSection,
 } from '../types/editorial';
 import { isValidContactTopic, type ContactTopicId } from '../config/siteConfig';
+import {
+  getProTeamById,
+  getSupporterFeatureBySlug,
+  SUPPORTER_TOPICS_CONFIG,
+  UBC_SPORTS_CONFIG,
+} from '../config/sections';
 
 export type RouteKind =
   | 'home'
@@ -28,6 +34,10 @@ export interface ParsedRoute {
   pathname: string;
   section?: NavSectionId;
   sportsDivision?: SportsSubSection | 'all';
+  proTeamId?: string;
+  ubcSportId?: string;
+  supporterFeatureSlug?: string;
+  supporterTopicId?: string;
   campusDivision?: CampusSubSection | 'all';
   essayCategory?: PhotoEssayFilter;
   articleId?: string;
@@ -100,33 +110,49 @@ export function getChannelPathSegment(channel: ChannelId): string {
 export function getSectionForChannel(channel: ChannelId): NavSectionId {
   switch (channel) {
     case 'pro-sports':
+      return 'pro-sports';
     case 'ubc-thunderbirds':
-      return 'sports';
+      return 'ubc';
     case 'campus-sports':
     case 'campus-events':
-      return 'campus-life';
+      return 'campus';
     case 'cityscapes':
       return 'cityscapes';
   }
 }
 
+export function getSectionForArticle(
+  article: Pick<Article, 'primarySection' | 'channel'>,
+): NavSectionId {
+  if (article.primarySection === 'photo-essays') {
+    return 'cityscapes';
+  }
+  return article.primarySection ?? getSectionForChannel(article.channel);
+}
+
 export function getSectionHref(section: NavSectionId, locale: Locale = 'en'): string {
   let base: string;
   switch (section) {
-    case 'latest':
-      base = '/latest';
+    case 'campus':
+      base = '/campus';
       break;
-    case 'sports':
+    case 'pro-sports':
       base = '/sports';
       break;
-    case 'campus-life':
-      base = '/campus';
+    case 'ubc':
+      base = '/ubc';
+      break;
+    case 'supporter-culture':
+      base = '/supporters';
       break;
     case 'cityscapes':
       base = '/photo-essays';
       break;
     case 'posters':
       base = '/posters';
+      break;
+    case 'latest':
+      base = '/latest';
       break;
     case 'about':
       base = '/about';
@@ -136,6 +162,35 @@ export function getSectionHref(section: NavSectionId, locale: Locale = 'en'): st
       break;
   }
   return locale === 'zh' ? `/zh${base}` : base;
+}
+
+export function getProTeamHref(teamId: string | 'all', locale: Locale = 'en'): string {
+  const base = getSectionHref('pro-sports', locale);
+  if (!teamId || teamId === 'all') return base;
+  return `${base}?team=${encodeURIComponent(teamId)}`;
+}
+
+export function getUbcSportHref(sportId: string | 'all', locale: Locale = 'en'): string {
+  const base = getSectionHref('ubc', locale);
+  if (!sportId || sportId === 'all') return base;
+  return `${base}?sport=${encodeURIComponent(sportId)}`;
+}
+
+export function getSupporterFeatureHref(slug: string, locale: Locale = 'en'): string {
+  const base = `/supporters/${encodeURIComponent(slug)}`;
+  return locale === 'zh' ? `/zh${base}` : base;
+}
+
+export function getSupporterTopicHref(
+  topicId: string | 'all',
+  featureSlug?: string,
+  locale: Locale = 'en',
+): string {
+  const base = featureSlug
+    ? getSupporterFeatureHref(featureSlug, locale)
+    : getSectionHref('supporter-culture', locale);
+  if (!topicId || topicId === 'all') return base;
+  return `${base}?topic=${encodeURIComponent(topicId)}`;
 }
 
 export function getArticleCanonicalPath(
@@ -242,7 +297,9 @@ export function getAllAuthors(articles: Article[], posters: PosterEdition[]): Au
   }
 
   return Array.from(map.values()).sort(
-    (a, b) => b.articleCount + b.posterCount - (a.articleCount + a.posterCount) || a.name.localeCompare(b.name),
+    (a, b) =>
+      b.articleCount + b.posterCount - (a.articleCount + a.posterCount) ||
+      a.name.localeCompare(b.name),
   );
 }
 
@@ -259,7 +316,8 @@ export function parseRoute(
   const { path: rawPath, isChinesePath } = stripLocalePrefix(originalPath);
   const params = url.searchParams;
   const langRaw = params.get('lang');
-  const explicitLang: Locale | undefined = langRaw === 'zh' || langRaw === 'en' ? langRaw : undefined;
+  const explicitLang: Locale | undefined =
+    langRaw === 'zh' || langRaw === 'en' ? langRaw : undefined;
   const langParam: Locale | undefined = explicitLang ?? (isChinesePath ? 'zh' : undefined);
 
   const frameRaw = params.get('frame');
@@ -275,7 +333,7 @@ export function parseRoute(
         kind: 'article',
         pathname: originalPath,
         articleId: matched.id,
-        section: getSectionForChannel(matched.channel),
+        section: getSectionForArticle(matched),
         frameIndex,
         langParam,
         isChinesePath,
@@ -326,8 +384,7 @@ export function parseRoute(
   }
   if (rawPath === '/search') {
     const typeRaw = params.get('type');
-    const searchType =
-      typeRaw === 'articles' || typeRaw === 'posters' ? typeRaw : 'all';
+    const searchType = typeRaw === 'articles' || typeRaw === 'posters' ? typeRaw : 'all';
     return {
       kind: 'search',
       pathname: originalPath,
@@ -339,26 +396,89 @@ export function parseRoute(
     };
   }
 
-  // Sports section & divisions
-  if (rawPath === '/sports' || rawPath === '/sports/pro' || rawPath === '/sports/ubc') {
-    const divParam = params.get('division');
-    let sportsDivision: SportsSubSection | 'all' = 'all';
-    if (rawPath === '/sports/pro' || divParam === 'pro-sports') {
-      sportsDivision = 'pro-sports';
-    } else if (rawPath === '/sports/ubc' || divParam === 'ubc-thunderbirds') {
-      sportsDivision = 'ubc-thunderbirds';
-    }
+  // UBC primary section (/ubc) + legacy /sports/ubc and /sports?division=ubc-thunderbirds
+  if (
+    rawPath === '/ubc' ||
+    rawPath === '/sports/ubc' ||
+    (rawPath === '/sports' && params.get('division') === 'ubc-thunderbirds')
+  ) {
+    const sportRaw = params.get('sport')?.trim().toLowerCase();
+    const validSport =
+      sportRaw && UBC_SPORTS_CONFIG.some((s) => s.id === sportRaw) ? sportRaw : undefined;
     return {
       kind: 'section',
       pathname: originalPath,
-      section: 'sports',
-      sportsDivision,
+      section: 'ubc',
+      ubcSportId: validSport,
       langParam,
       isChinesePath,
     };
   }
 
-  // Campus section & legacy /campus-life alias
+  // Pro Sports primary section (/sports, /sports/pro, /sports?team=...)
+  if (rawPath === '/sports' || rawPath === '/sports/pro') {
+    const teamRaw = params.get('team')?.trim().toLowerCase();
+    const matchedTeam = getProTeamById(teamRaw);
+    return {
+      kind: 'section',
+      pathname: originalPath,
+      section: 'pro-sports',
+      sportsDivision: 'pro-sports',
+      proTeamId: matchedTeam?.id,
+      langParam,
+      isChinesePath,
+    };
+  }
+
+  // Supporter Culture primary section (/supporters & /supporters/<feature-slug>)
+  if (rawPath === '/supporters') {
+    const topicRaw = params.get('topic')?.trim().toLowerCase();
+    const validTopic =
+      topicRaw && SUPPORTER_TOPICS_CONFIG.some((t) => t.id === topicRaw) ? topicRaw : undefined;
+    return {
+      kind: 'section',
+      pathname: originalPath,
+      section: 'supporter-culture',
+      supporterTopicId: validTopic,
+      langParam,
+      isChinesePath,
+    };
+  }
+  if (rawPath.startsWith('/supporters/')) {
+    const featureSlugRaw = decodeURIComponent(rawPath.slice('/supporters/'.length)).trim();
+    const matchedFeature = getSupporterFeatureBySlug(featureSlugRaw);
+    if (matchedFeature) {
+      const topicRaw = params.get('topic')?.trim().toLowerCase();
+      const validTopic =
+        topicRaw && SUPPORTER_TOPICS_CONFIG.some((t) => t.id === topicRaw) ? topicRaw : undefined;
+      return {
+        kind: 'section',
+        pathname: originalPath,
+        section: 'supporter-culture',
+        supporterFeatureSlug: matchedFeature.slug,
+        supporterTopicId: validTopic,
+        langParam,
+        isChinesePath,
+      };
+    }
+    const matchedArticle = articles.find(
+      (a) => a.slug === featureSlugRaw || a.id === featureSlugRaw,
+    );
+    if (matchedArticle) {
+      return {
+        kind: 'article',
+        pathname: originalPath,
+        articleId: matchedArticle.id,
+        section: getSectionForArticle(matchedArticle),
+        frameIndex,
+        langParam,
+        isChinesePath,
+      };
+    }
+    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
+  }
+
+  // Campus primary section (/campus & legacy /campus-life)
   if (rawPath === '/campus' || rawPath === '/campus-life') {
     const divParam = params.get('division');
     const campusDivision: CampusSubSection | 'all' =
@@ -366,7 +486,7 @@ export function parseRoute(
     return {
       kind: 'section',
       pathname: originalPath,
-      section: 'campus-life',
+      section: 'campus',
       campusDivision,
       langParam,
       isChinesePath,
@@ -390,12 +510,20 @@ export function parseRoute(
 
   // Posters section & individual poster editions (/posters/SF-01)
   if (rawPath === '/posters') {
-    return { kind: 'section', pathname: originalPath, section: 'posters', langParam, isChinesePath };
+    return {
+      kind: 'section',
+      pathname: originalPath,
+      section: 'posters',
+      langParam,
+      isChinesePath,
+    };
   }
   if (rawPath.startsWith('/posters/')) {
     const code = decodeURIComponent(rawPath.slice('/posters/'.length)).trim();
     const matchedPoster = posters.find(
-      (p) => p.editionCode.toLowerCase() === code.toLowerCase() || p.id.toLowerCase() === code.toLowerCase(),
+      (p) =>
+        p.editionCode.toLowerCase() === code.toLowerCase() ||
+        p.id.toLowerCase() === code.toLowerCase(),
     );
     if (matchedPoster) {
       return {
@@ -431,14 +559,18 @@ export function parseRoute(
   if (parts.length === 2) {
     const [segment, rawSlug] = parts;
     const slug = decodeURIComponent(rawSlug);
-    if (['sports', 'campus', 'campus-life', 'photo-essays', 'cityscapes', 'article'].includes(segment)) {
+    if (
+      ['sports', 'campus', 'campus-life', 'photo-essays', 'cityscapes', 'article', 'ubc'].includes(
+        segment,
+      )
+    ) {
       const matched = articles.find((a) => a.slug === slug || a.id === slug);
       if (matched) {
         return {
           kind: 'article',
           pathname: originalPath,
           articleId: matched.id,
-          section: getSectionForChannel(matched.channel),
+          section: getSectionForArticle(matched),
           frameIndex,
           langParam,
           isChinesePath,

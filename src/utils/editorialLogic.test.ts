@@ -52,7 +52,7 @@ test('formatRelativeTime formats minutes, hours, and days cleanly in both styles
 test('unified Sports and Campus Life bars expose two selectable sub-partitions; focused channels keep 1 story and other channels yield expected layouts', () => {
   assert.deepEqual(
     NAV_SECTIONS.map((s) => s.id),
-    ['latest', 'sports', 'campus-life', 'cityscapes', 'posters', 'about', 'contact'],
+    ['campus', 'pro-sports', 'ubc', 'supporter-culture', 'cityscapes', 'posters', 'about', 'contact'],
   );
   assert.deepEqual(
     SPORTS_SUB_SECTIONS.map((s) => s.id),
@@ -940,6 +940,19 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   assert.equal(whitecapsEn.articles.length, 2);
   assert.equal(whitecapsZhQueryInEn.articles.length, 2);
   assert.equal(whitecapsEnQueryInZh.articles.length, 2);
+
+  const southsidersEn = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
+    query: 'Southsiders',
+  });
+  const southsidersZh = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'zh', {
+    query: 'Vancouver Southsiders',
+  });
+  assert.equal(southsidersEn.articles.length, 2);
+  assert.equal(southsidersZh.articles.length, 2);
+  assert.deepEqual(
+    southsidersEn.articles.map((a) => a.id).sort(),
+    ['pro-whitecaps-march-amber-hao', 'pro-whitecaps-playoff-march'],
+  );
 
   const stormframe = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'STORMFRAME',

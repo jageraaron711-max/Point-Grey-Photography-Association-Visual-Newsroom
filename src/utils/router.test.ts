@@ -168,14 +168,65 @@ test('section, institutional, search, saved, and invalid routes resolve accurate
   assert.equal(parseRoute('/selected-coverage', ARTICLES, POSTER_EDITIONS).kind, 'selected-coverage');
   assert.equal(parseRoute('/saved', ARTICLES, POSTER_EDITIONS).kind, 'saved');
 
-  const ubc = parseRoute('/sports?division=ubc-thunderbirds', ARTICLES, POSTER_EDITIONS);
-  assert.equal(ubc.kind, 'section');
-  assert.equal(ubc.section, 'sports');
-  assert.equal(ubc.sportsDivision, 'ubc-thunderbirds');
+  // Legacy UBC division query and /sports/ubc redirect cleanly to standalone UBC section
+  const ubcLegacyQuery = parseRoute('/sports?division=ubc-thunderbirds', ARTICLES, POSTER_EDITIONS);
+  assert.equal(ubcLegacyQuery.kind, 'section');
+  assert.equal(ubcLegacyQuery.section, 'ubc');
+
+  const ubcDirect = parseRoute('/ubc', ARTICLES, POSTER_EDITIONS);
+  assert.equal(ubcDirect.kind, 'section');
+  assert.equal(ubcDirect.section, 'ubc');
+
+  const ubcZh = parseRoute('/zh/ubc', ARTICLES, POSTER_EDITIONS);
+  assert.equal(ubcZh.kind, 'section');
+  assert.equal(ubcZh.section, 'ubc');
+  assert.equal(ubcZh.langParam, 'zh');
+
+  const ubcLegacyPath = parseRoute('/sports/ubc', ARTICLES, POSTER_EDITIONS);
+  assert.equal(ubcLegacyPath.kind, 'section');
+  assert.equal(ubcLegacyPath.section, 'ubc');
+
+  // Pro Sports team filter routes
+  const proCanadians = parseRoute('/sports?team=vancouver-canadians', ARTICLES, POSTER_EDITIONS);
+  assert.equal(proCanadians.kind, 'section');
+  assert.equal(proCanadians.section, 'pro-sports');
+  assert.equal(proCanadians.proTeamId, 'vancouver-canadians');
+
+  const proRise = parseRoute('/sports?team=vancouver-rise-fc', ARTICLES, POSTER_EDITIONS);
+  assert.equal(proRise.kind, 'section');
+  assert.equal(proRise.section, 'pro-sports');
+  assert.equal(proRise.proTeamId, 'vancouver-rise-fc');
+
+  const proVfc = parseRoute('/zh/sports?team=vancouver-fc', ARTICLES, POSTER_EDITIONS);
+  assert.equal(proVfc.kind, 'section');
+  assert.equal(proVfc.section, 'pro-sports');
+  assert.equal(proVfc.proTeamId, 'vancouver-fc');
+  assert.equal(proVfc.langParam, 'zh');
+
+  // Supporter Culture & Vancouver Southsiders feature routes
+  const supporters = parseRoute('/supporters', ARTICLES, POSTER_EDITIONS);
+  assert.equal(supporters.kind, 'section');
+  assert.equal(supporters.section, 'supporter-culture');
+
+  const southsidersEn = parseRoute('/supporters/vancouver-southsiders', ARTICLES, POSTER_EDITIONS);
+  assert.equal(southsidersEn.kind, 'section');
+  assert.equal(southsidersEn.section, 'supporter-culture');
+  assert.equal(southsidersEn.supporterFeatureSlug, 'vancouver-southsiders');
+
+  const southsidersZh = parseRoute(
+    '/zh/supporters/vancouver-southsiders?topic=march-to-the-match',
+    ARTICLES,
+    POSTER_EDITIONS,
+  );
+  assert.equal(southsidersZh.kind, 'section');
+  assert.equal(southsidersZh.section, 'supporter-culture');
+  assert.equal(southsidersZh.supporterFeatureSlug, 'vancouver-southsiders');
+  assert.equal(southsidersZh.supporterTopicId, 'march-to-the-match');
+  assert.equal(southsidersZh.langParam, 'zh');
 
   const campus = parseRoute('/campus?division=campus-events', ARTICLES, POSTER_EDITIONS);
   assert.equal(campus.kind, 'section');
-  assert.equal(campus.section, 'campus-life');
+  assert.equal(campus.section, 'campus');
   assert.equal(campus.campusDivision, 'campus-events');
 
   const essaysNature = parseRoute('/photo-essays?category=nature', ARTICLES, POSTER_EDITIONS);
@@ -269,6 +320,12 @@ test('SEO metadata omits unverified datePublished, emits bilingual hreflang & og
   assert.match(injectedZh, /application\/ld\+json/);
 
   const sitemap = generateSitemapXml(ARTICLES, POSTER_EDITIONS, DEFAULT_SITE_ORIGIN);
+  assert.match(sitemap, /\/ubc/);
+  assert.match(sitemap, /\/zh\/ubc/);
+  assert.match(sitemap, /\/supporters/);
+  assert.match(sitemap, /\/zh\/supporters/);
+  assert.match(sitemap, /\/supporters\/vancouver-southsiders/);
+  assert.match(sitemap, /\/zh\/supporters\/vancouver-southsiders/);
   assert.match(sitemap, /\/selected-coverage/);
   assert.match(sitemap, /\/zh\/selected-coverage/);
   assert.match(sitemap, /\/about/);

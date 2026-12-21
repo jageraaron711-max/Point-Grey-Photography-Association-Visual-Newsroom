@@ -201,8 +201,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               </h2>
               <p className="text-[14px] text-[var(--text-secondary)]">
                 {isZh
-                  ? '为避免展示未核实的地址或无效表单，本站不预设虚构邮箱，也不会在未发送时提示“已提交”。待 PGPA 确认并启用真实公共邮箱（VITE_PUBLIC_EDITORIAL_EMAIL）后，此处将直接显示可点击的邮箱地址。正在审核采访申请的俱乐部媒体部门，可直接通过随申请材料附上的授权联系人回复；您也可使用下方模板一键复制规范的请求正文。'
-                  : 'To avoid publishing an unverified placeholder address or simulating a form submission, no email is fabricated here. Once PGPA configures its verified public inbox (VITE_PUBLIC_EDITORIAL_EMAIL), the clickable address will appear directly in this panel. Club media departments reviewing an active credential request may reply through the assignment contact submitted with the application, and anyone can prepare and copy a structured request below.'}
+                  ? '为避免展示未核实的地址或无效表单，本站不预设虚构邮箱，也不会在未发送时提示“已提交”。待 PGPA 确认并启用公开编辑部邮箱后，此处将直接显示可点击的地址。正在审核采访申请的俱乐部媒体部门，可通过随申请材料附上的授权联系人回复；您也可使用下方模板一键复制规范的请求正文。'
+                  : 'To avoid publishing an unverified placeholder address or simulating a form submission, no email address is fabricated here. Once PGPA confirms and publishes its public editorial inbox, the clickable address will appear directly in this panel. Club media departments reviewing an active credential request may reply through the assignment contact submitted with the application, and anyone can prepare and copy a structured request below.'}
               </p>
             </div>
           )}

@@ -127,8 +127,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           <div className="md:col-span-8 space-y-4">
             <p>
               {isZh
-                ? '体育板块记录大温哥华职业赛事（BC Lions、Vancouver FC、Vancouver Canadians、Vancouver Rise FC）、赛前场外球迷文化（Vancouver Whitecaps FC 街头游行）以及 UBC Thunderbirds Canada West 高校比赛。校园板块聚焦 Point Grey 中学校队赛事与学生活动；专题摄影收录城市、航拍与自然风光作品。'
-                : 'Sports coverage documents Metro Vancouver professional matches (BC Lions, Vancouver FC, Vancouver Canadians, Vancouver Rise FC), pre-match street supporter culture outside stadium gates (Vancouver Whitecaps FC marches), and UBC Thunderbirds Canada West fixtures. Campus covers Point Grey Secondary athletics and student life, while Photo Essays presents urban, aerial and landscape photography.'}
+                ? '体育板块记录大温哥华职业赛事（BC Lions、Vancouver FC、Vancouver Canadians、Vancouver Rise FC）、赛前场外球迷文化（Vancouver Whitecaps FC 街头游行）以及 UBC Thunderbirds Canada West 高校比赛。校园板块聚焦 Point Grey 中学校队赛事与学生活动；城市景观收录城市、航拍与自然风光作品。'
+                : 'Sports coverage documents Metro Vancouver professional matches (BC Lions, Vancouver FC, Vancouver Canadians, Vancouver Rise FC), pre-match street supporter culture outside stadium gates (Vancouver Whitecaps FC marches), and UBC Thunderbirds Canada West fixtures. Campus covers Point Grey Secondary athletics and student life, while Cityscapes presents urban, aerial and landscape photography.'}
             </p>
             <p>
               {isZh

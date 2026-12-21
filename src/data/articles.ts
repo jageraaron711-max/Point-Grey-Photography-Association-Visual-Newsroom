@@ -128,45 +128,59 @@ const IMG = {
 
 export const NAV_SECTIONS: NavSectionMeta[] = [
   {
-    id: 'latest',
-    label: 'Recent Events',
-    href: '/latest',
-    deskNote: 'Dispatches ordered by verified event date across Metro Vancouver, followed by undated archive entries.',
-  },
-  {
-    id: 'sports',
-    label: 'Sports',
-    href: '/sports',
-    deskNote: 'Metro Vancouver professional sidelines, supporter culture and UBC Thunderbirds Canada West dispatches.',
-  },
-  {
-    id: 'campus-life',
+    id: 'campus',
     label: 'Campus',
     href: '/campus',
+    tier: 'primary',
     deskNote: 'Point Grey Secondary athletics, student clubs, assemblies and school community photography.',
   },
   {
+    id: 'pro-sports',
+    label: 'Pro Sports',
+    href: '/sports',
+    tier: 'primary',
+    deskNote: 'Metro Vancouver professional sports coverage across Vancouver Canadians, Vancouver Rise FC, Vancouver FC and regional matchday archives.',
+  },
+  {
+    id: 'ubc',
+    label: 'UBC',
+    href: '/ubc',
+    tier: 'primary',
+    deskNote: 'UBC Thunderbirds university athletics and varsity sideline photography.',
+  },
+  {
+    id: 'supporter-culture',
+    label: 'Vancouver Southsiders',
+    href: '/supporters',
+    tier: 'primary',
+    deskNote: 'Independent PGPA documentary photography of Vancouver Southsiders, matchday marches and supporter life.',
+  },
+  {
     id: 'cityscapes',
-    label: 'Photo Essays',
+    label: 'Cityscapes',
     href: '/photo-essays',
+    tier: 'secondary',
     deskNote: 'Urban skylines, coastal aerials and Pacific Northwest landscapes by PGPA photographers.',
   },
   {
     id: 'posters',
     label: 'Posters',
     href: '/posters',
+    tier: 'secondary',
     deskNote: 'STORMFRAME graphic poster editions pairing PGPA photography with editorial typography.',
   },
   {
     id: 'about',
     label: 'About',
     href: '/about',
+    tier: 'secondary',
     deskNote: 'Who publishes PGPA Visual Newsroom, editorial standards, contributors and corrections policy.',
   },
   {
     id: 'contact',
     label: 'Contact',
     href: '/contact',
+    tier: 'secondary',
     deskNote: 'Editorial inquiries, media accreditation links, factual corrections and campus photo requests.',
   },
 ];
@@ -220,7 +234,7 @@ export const CHANNELS: ChannelMeta[] = [
   },
   {
     id: 'cityscapes',
-    label: 'Photo Essays',
+    label: 'Cityscapes',
     deskNote: 'Urban skylines, coastal aerials and Pacific Northwest landscapes by PGPA photographers.',
   },
 ];
@@ -228,13 +242,13 @@ export const CHANNELS: ChannelMeta[] = [
 export const TRENDING_TOPICS: TrendingTopic[] = [
   { id: 't1', label: 'Vancouver FC', slug: 'Vancouver FC' },
   { id: 't2', label: 'PG Greyhounds', slug: 'PG Greyhounds' },
-  { id: 't4', label: 'Photo Essays', slug: 'Vancouver Dusk' },
+  { id: 't4', label: 'Cityscapes', slug: 'Vancouver Dusk' },
   { id: 't5', label: 'Vancouver Canadians', slug: 'Vancouver Canadians' },
   { id: 't6', label: 'Vancouver Whitecaps FC', slug: 'Vancouver Whitecaps FC' },
   { id: 't7', label: 'Senior Volleyball', slug: 'Senior Volleyball' },
 ];
 
-type RawArticle = Omit<Article, 'slug' | 'contentType'>;
+type RawArticle = Omit<Article, 'slug' | 'contentType' | 'primarySection'>;
 
 const RAW_ARTICLES: RawArticle[] = [
   // ================= HERO LEAD VISUAL STORY (65% LEFT) =================
@@ -2299,8 +2313,24 @@ const RAW_ARTICLES: RawArticle[] = [
 
 export const ARTICLES: Article[] = RAW_ARTICLES.map((article) => {
   const meta = ARTICLE_EDITORIAL_META[article.id];
+  const primarySection =
+    meta?.primarySection ??
+    (article.channel === 'ubc-thunderbirds'
+      ? 'ubc'
+      : article.channel === 'pro-sports'
+        ? 'pro-sports'
+        : article.channel === 'cityscapes'
+          ? 'photo-essays'
+          : 'campus');
+
   const categoryLabel =
-    article.channel === 'cityscapes' ? 'Photo Essays' : article.categoryLabel;
+    primarySection === 'photo-essays'
+      ? 'Cityscapes'
+      : primarySection === 'supporter-culture'
+        ? 'Vancouver Southsiders'
+        : primarySection === 'ubc'
+          ? 'UBC Thunderbirds'
+          : article.categoryLabel;
 
   const framePhotographers = Array.from(
     new Set(
@@ -2312,6 +2342,13 @@ export const ARTICLES: Article[] = RAW_ARTICLES.map((article) => {
 
   return {
     ...article,
+    primarySection,
+    teamId: meta?.teamId,
+    ubcSportId: meta?.ubcSportId,
+    supporterGroups: meta?.supporterGroups,
+    supporterFeatureIds: meta?.supporterFeatureIds,
+    supporterTopicIds: meta?.supporterTopicIds,
+    eventGroupId: meta?.eventGroupId,
     categoryLabel,
     slug: meta?.slug ?? article.id,
     headline: meta?.headlineEn ?? article.headline,

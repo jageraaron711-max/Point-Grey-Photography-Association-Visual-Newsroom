@@ -79,9 +79,12 @@ async function main() {
 
   const basePaths: string[] = [
     '/',
-    '/latest',
-    '/sports',
     '/campus',
+    '/sports',
+    '/ubc',
+    '/supporters',
+    '/supporters/vancouver-southsiders',
+    '/latest',
     '/photo-essays',
     '/posters',
     '/about',

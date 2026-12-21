@@ -5,9 +5,9 @@
 /saved          /saved/index.html          200
 /zh/saved       /zh/saved/index.html       200
 /sports/pro     /sports/index.html         200
-/sports/ubc     /sports/index.html         200
+/sports/ubc     /ubc/index.html            200
 /zh/sports/pro  /zh/sports/index.html      200
-/zh/sports/ubc  /zh/sports/index.html      200
+/zh/sports/ubc  /zh/ubc/index.html         200
 /campus-life    /campus/index.html         200
 /zh/campus-life /zh/campus/index.html      200
 /cityscapes     /photo-essays/index.html   200

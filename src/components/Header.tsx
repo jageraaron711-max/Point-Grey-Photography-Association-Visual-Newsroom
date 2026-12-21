@@ -1,15 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Bookmark,
   ChevronDown,
-  ChevronUp,
+  ExternalLink,
   Globe,
   Menu,
-  MessageSquare,
   Monitor,
   Moon,
-  Pause,
-  Play,
   Search,
   Sun,
   X,
@@ -18,17 +16,22 @@ import type {
   CampusSubSection,
   NavSectionId,
   NavSectionMeta,
-  SportsSubSection,
   ThemeMode,
-  WeeklyReportItem,
+  UbcSportConfig,
 } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
-import { ARTICLES } from '../data/articles';
+import {
+  PRO_TEAMS_CONFIG,
+  SUPPORTER_FEATURES_CONFIG,
+  VANCOUVER_SOUTHSIDERS_WEBSITE,
+} from '../config/sections';
 import {
   buildSearchHref,
-  getArticleCanonicalPath,
   getLocalizedPath,
+  getProTeamHref,
   getSectionHref,
+  getSupporterFeatureHref,
+  getUbcSportHref,
 } from '../utils/router';
 
 const CLUB_LOGO_PATH = '/assets/aistudio/a0a0e36ec5be61919b44205f78b6c9c8_a31b2e26.png';
@@ -37,75 +40,123 @@ const CLUB_LOGO_PATH = '/assets/aistudio/a0a0e36ec5be61919b44205f78b6c9c8_a31b2e
 export const ENABLE_ASK_DESK = false;
 export const ENABLE_EMAIL_ALERTS = false;
 
+export type HeaderActiveSection =
+  | NavSectionId
+  | 'front-page'
+  | 'selected-coverage'
+  | 'search'
+  | 'saved'
+  | 'author'
+  | 'not-found';
+
 interface HeaderProps {
   sections: NavSectionMeta[];
-  weeklyReports: WeeklyReportItem[];
-  activeSection:
-    | NavSectionId
-    | 'front-page'
-    | 'selected-coverage'
-    | 'search'
-    | 'saved'
-    | 'author'
-    | 'not-found';
-  activeSportsSub: SportsSubSection;
-  activeCampusSub: CampusSubSection;
+  activeSection: HeaderActiveSection;
+  activeProTeamId?: string;
+  activeCampusSub: CampusSubSection | 'all';
+  activeUbcSportId?: string;
+  availableUbcSports: UbcSportConfig[];
+  activeSupporterFeatureSlug?: string;
   searchQuery: string;
   savedCount: number;
   themeMode: ThemeMode;
   onCycleThemeMode: () => void;
   onToggleLocale?: () => void;
   onNavigate: (href: string, event?: React.MouseEvent) => void;
-  onSelectWeeklyReport: (report: WeeklyReportItem, event?: React.MouseEvent) => void;
   onSearchSubmit: (query: string) => void;
-  onOpenAssistant: () => void;
-  onOpenSubscribe: () => void;
 }
 
 export function Header({
   sections,
-  weeklyReports,
   activeSection,
-  activeSportsSub,
+  activeProTeamId,
   activeCampusSub,
+  activeUbcSportId,
+  availableUbcSports,
+  activeSupporterFeatureSlug,
   searchQuery,
   savedCount,
   themeMode,
   onCycleThemeMode,
   onToggleLocale,
   onNavigate,
-  onSelectWeeklyReport,
   onSearchSubmit,
-  onOpenAssistant,
-  onOpenSubscribe,
 }: HeaderProps) {
   const { locale, toggleLocale, t } = useLocale();
+  const isZh = locale === 'zh';
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [searchBarOpen, setSearchBarOpen] = useState(false);
   const [draftQuery, setDraftQuery] = useState(searchQuery);
-  const [briefsPaused, setBriefsPaused] = useState(false);
-  const [briefsHidden, setBriefsHidden] = useState(false);
-  const mobileSearchRef = useRef<HTMLInputElement>(null);
+  const [openDropdown, setOpenDropdown] = useState<'pro-sports' | 'supporter-culture' | null>(null);
+  const [mobileProExpanded, setMobileProExpanded] = useState(false);
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const desktopNavRef = useRef<HTMLDivElement>(null);
+  const proTriggerRef = useRef<HTMLButtonElement>(null);
+  const supporterTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setDraftQuery(searchQuery);
   }, [searchQuery]);
 
   useEffect(() => {
-    if (mobileSearchOpen) {
-      mobileSearchRef.current?.focus();
+    if (searchBarOpen) {
+      window.requestAnimationFrame(() => searchInputRef.current?.focus());
     }
-  }, [mobileSearchOpen]);
+  }, [searchBarOpen]);
+
+  // Expand mobile team selector automatically when visiting Pro Sports section
+  useEffect(() => {
+    if (activeSection === 'pro-sports') {
+      setMobileProExpanded(true);
+    } else {
+      setMobileProExpanded(false);
+    }
+  }, [activeSection]);
+
+  // Close desktop dropdown on outside click or Escape key
+  useEffect(() => {
+    if (!openDropdown) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        const prev = openDropdown;
+        setOpenDropdown(null);
+        window.requestAnimationFrame(() => {
+          if (prev === 'pro-sports') {
+            proTriggerRef.current?.focus();
+          } else {
+            supporterTriggerRef.current?.focus();
+          }
+        });
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openDropdown]);
 
   const handleLinkClick = (href: string, event: React.MouseEvent) => {
     setMobileMenuOpen(false);
-    setMobileSearchOpen(false);
+    setSearchBarOpen(false);
+    setOpenDropdown(null);
     onNavigate(href, event);
   };
 
   const handleSearchFormSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    setMobileSearchOpen(false);
+    setSearchBarOpen(false);
     setMobileMenuOpen(false);
     onSearchSubmit(draftQuery);
   };
@@ -120,8 +171,14 @@ export function Header({
 
   const homeHref = getLocalizedPath('/', locale);
   const selectedCoverageHref = getLocalizedPath('/selected-coverage', locale);
+  const contactHref = getSectionHref('contact', locale);
   const savedHref = getLocalizedPath('/saved', locale);
   const searchBaseHref = buildSearchHref({}, locale);
+
+  const primarySections = sections.filter((s) => s.tier === 'primary');
+  const secondarySections = sections.filter(
+    (s) => s.tier === 'secondary' && s.id !== 'contact',
+  );
 
   const themeLabel =
     themeMode === 'system'
@@ -132,6 +189,21 @@ export function Header({
 
   const themeShortText =
     themeMode === 'system' ? t.themeAuto : themeMode === 'light' ? t.themeLight : t.themeDark;
+
+  const showDesktopSubBar =
+    activeSection === 'front-page' ||
+    activeSection === 'pro-sports' ||
+    activeSection === 'campus' ||
+    activeSection === 'ubc' ||
+    activeSection === 'supporter-culture';
+
+  const campusAllHref = getSectionHref('campus', locale);
+  const campusSportsHref = getLocalizedPath('/campus?division=campus-sports', locale);
+  const campusEventsHref = getLocalizedPath('/campus?division=campus-events', locale);
+  const proAllHref = getSectionHref('pro-sports', locale);
+  const ubcAllHref = getSectionHref('ubc', locale);
+  const supporterOverviewHref = getSectionHref('supporter-culture', locale);
+  const southsidersHref = getSupporterFeatureHref('vancouver-southsiders', locale);
 
   return (
     <div className="bg-[var(--bg-canvas)]">
@@ -145,14 +217,14 @@ export function Header({
 
       <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
         {/* Top Row: Clean, Zero-Overlap Masthead Bar (320px through 1440px+, including 768px tablet) */}
-        <div className="mx-auto flex h-14 sm:h-16 max-w-[1360px] items-center justify-between gap-2 px-2.5 sm:px-6 lg:px-8">
-          {/* Left: Mobile/Tablet Menu Button + Brand Mark */}
+        <div className="mx-auto flex h-14 sm:h-16 max-w-[1360px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+          {/* Left: Mobile/Tablet Menu Toggle + Brand Mark */}
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen((prev) => !prev);
-                setMobileSearchOpen(false);
+                setSearchBarOpen(false);
               }}
               aria-label={mobileMenuOpen ? t.closeMenuAria : t.openMenuAria}
               aria-expanded={mobileMenuOpen}
@@ -170,16 +242,16 @@ export function Header({
               onClick={(e) => handleLinkClick(homeHref, e)}
               aria-label={t.frontPageAria}
               data-testid="site-brand-link"
-              className="group inline-flex min-w-0 items-center gap-2 sm:gap-3 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
+              className="group inline-flex min-w-0 items-center gap-2 sm:gap-2.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
             >
               <img
                 src={CLUB_LOGO_PATH}
                 alt={t.emblemAlt}
-                width={40}
-                height={40}
-                className="h-8 w-8 sm:h-10 sm:w-10 rounded-full object-contain shrink-0"
+                width={38}
+                height={38}
+                className="h-8 w-8 sm:h-9 sm:w-9 rounded-full object-contain shrink-0"
               />
-              <span className="font-masthead flex items-baseline gap-1.5 text-[18px] sm:text-[21px] lg:text-[23px] font-extrabold tracking-[0.03em] leading-none">
+              <span className="font-masthead flex items-baseline gap-1.5 text-[17px] sm:text-[20px] lg:text-[22px] font-extrabold tracking-[0.03em] leading-none">
                 <span className="text-[var(--accent-blue)]">PGPA</span>
                 <span className="hidden sm:inline text-[var(--text-primary)]">
                   VISUAL NEWSROOM
@@ -188,92 +260,76 @@ export function Header({
             </a>
           </div>
 
-          {/* Right Utilities: Search + Language + Theme (Zero overlap at 768px; expandable search on < lg) */}
+          {/* Right Utilities: Broadsheet Masthead Utilities (Selected Coverage, Contact, Locale, Search, Theme) */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Desktop Inline Search in Primary Header (>= 1024px) */}
-            <form
-              onSubmit={handleSearchFormSubmit}
-              role="search"
-              aria-label={t.searchDispatchesAria}
-              className="hidden lg:flex items-center border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 h-9 focus-within:border-[var(--accent-blue)]"
-            >
-              <Search className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0 mr-2" aria-hidden="true" />
-              <label htmlFor="header-desktop-search" className="sr-only">
-                {t.searchDispatchesAria}
-              </label>
-              <input
-                id="header-desktop-search"
-                data-testid="header-search-input"
-                type="search"
-                value={draftQuery}
-                onChange={(e) => setDraftQuery(e.target.value)}
-                placeholder={t.searchPlaceholder}
-                className="w-44 xl:w-56 bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-              />
-              {draftQuery && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraftQuery('');
-                    if (activeSection === 'search') {
-                      onSearchSubmit('');
-                    }
-                  }}
-                  aria-label={t.clearSearchAria}
-                  className="p-0.5 text-[var(--text-muted)] hover:text-[var(--accent-blue)] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </form>
-
-            {/* Mobile & Tablet Search Button (320px through 1023px, >= 44x44 touch target) */}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileSearchOpen((prev) => !prev);
-                setMobileMenuOpen(false);
-              }}
-              aria-label={t.searchDispatchesAria}
-              aria-expanded={mobileSearchOpen}
-              data-testid="mobile-search-toggle"
-              className="inline-flex h-11 w-11 lg:hidden items-center justify-center rounded-[2px] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
-            >
-              <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            </button>
-
-            {ENABLE_ASK_DESK && (
-              <button
-                type="button"
-                onClick={onOpenAssistant}
-                aria-label={t.askDeskAria}
-                title={t.askDeskTitle}
-                className="hidden sm:inline-flex h-9 items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--accent-blue)] transition-colors hover:border-[var(--accent-blue)] hover:bg-[var(--bg-subtle)] whitespace-nowrap shrink-0 cursor-pointer"
+            <div className="hidden lg:flex items-center gap-4 pr-2 text-[12.5px] font-medium text-[var(--text-secondary)]">
+              <a
+                href={selectedCoverageHref}
+                onClick={(e) => handleLinkClick(selectedCoverageHref, e)}
+                aria-current={activeSection === 'selected-coverage' ? 'page' : undefined}
+                className={`transition-colors whitespace-nowrap hover:text-[var(--accent-blue)] ${
+                  activeSection === 'selected-coverage'
+                    ? 'text-[var(--accent-blue)] font-semibold'
+                    : ''
+                }`}
               >
-                <MessageSquare className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                <span>{t.askDesk}</span>
-              </button>
-            )}
+                {t.selectedCoverage}
+              </a>
+              <a
+                href={contactHref}
+                onClick={(e) => handleLinkClick(contactHref, e)}
+                aria-current={activeSection === 'contact' ? 'page' : undefined}
+                className={`transition-colors whitespace-nowrap hover:text-[var(--accent-blue)] ${
+                  activeSection === 'contact' ? 'text-[var(--accent-blue)] font-semibold' : ''
+                }`}
+              >
+                {isZh ? '联系与更正' : 'Contact'}
+              </a>
+              <span className="h-4 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
+            </div>
 
-            {/* Language Switch (44x44 touch target on mobile) */}
+            {/* Language Switch */}
             <button
               type="button"
               data-testid="locale-toggle"
               onClick={handleLocaleClick}
               aria-label={t.languageSwitchAria}
               title={t.languageSwitchTitle}
-              className="inline-flex h-11 min-w-[44px] sm:h-9 sm:min-w-0 items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
+              className="inline-flex h-10 min-w-[44px] sm:h-9 sm:min-w-0 items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)]"
             >
               <Globe
                 className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-[var(--accent-blue)]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span className="sm:hidden">{locale === 'en' ? '中文' : 'EN'}</span>
-              <span className="hidden sm:inline">{t.languageSwitchLabel}</span>
+              <span>{t.languageSwitchLabel}</span>
             </button>
 
-            {/* Theme Mode Toggle (hidden on < 640px; lives in mobile drawer) */}
+            {/* Expandable Search Toggle (Unified across 320px–1440px, zero overlap at 768px) */}
+            <button
+              type="button"
+              onClick={() => {
+                setSearchBarOpen((prev) => !prev);
+                setMobileMenuOpen(false);
+                setOpenDropdown(null);
+              }}
+              aria-label={t.searchDispatchesAria}
+              aria-expanded={searchBarOpen}
+              data-testid="header-search-toggle"
+              className={`inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-[2px] border transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)] ${
+                searchBarOpen || activeSection === 'search'
+                  ? 'border-[var(--accent-blue)] bg-[var(--bg-subtle)] text-[var(--accent-blue)]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)]'
+              }`}
+            >
+              {searchBarOpen ? (
+                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+
+            {/* Theme Mode Toggle (Visible sm+; also inside mobile drawer for <640px) */}
             <button
               type="button"
               onClick={onCycleThemeMode}
@@ -291,27 +347,185 @@ export function Header({
               )}
               <span className="hidden lg:inline">{themeShortText}</span>
             </button>
-
-            {ENABLE_EMAIL_ALERTS && (
-              <button
-                type="button"
-                onClick={onOpenSubscribe}
-                className="hidden sm:inline-flex h-9 items-center rounded-[2px] bg-[var(--accent-button-bg)] px-3.5 text-xs font-semibold tracking-[0.03em] text-[var(--accent-button-text)] transition-colors hover:bg-[var(--accent-button-hover)] whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {t.subscribe}
-              </button>
-            )}
           </div>
         </div>
 
-        {/* Desktop Broadsheet Navigation Bar (7 Primary Sections + Selected Coverage & Saved) */}
-        <div className="hidden lg:block border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
-          <div className="mx-auto flex max-w-[1360px] items-center justify-between px-6 lg:px-8">
+        {/* Desktop Broadsheet Navigation Row (4 Primary Sections + Hairline + Secondary + Saved) */}
+        <div
+          ref={desktopNavRef}
+          className="hidden lg:block border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
+        >
+          <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-6 lg:px-8">
             <nav
               aria-label={t.primarySectionsAria}
-              className="flex items-center gap-6 xl:gap-8"
+              className="flex items-center gap-5 xl:gap-6"
             >
-              {sections.map((section) => {
+              {/* 4 Primary News Sections in exact order: Campus, Pro Sports, UBC, Supporter Culture */}
+              {primarySections.map((section) => {
+                const href = getSectionHref(section.id, locale);
+                const isActive = activeSection === section.id;
+                const hasDropdown =
+                  section.id === 'pro-sports' || section.id === 'supporter-culture';
+                const isDropdownOpen = openDropdown === section.id;
+
+                if (!hasDropdown) {
+                  return (
+                    <a
+                      key={section.id}
+                      href={href}
+                      onClick={(e) => handleLinkClick(href, e)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative py-3 text-[13.5px] font-semibold tracking-[0.01em] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)] ${
+                        isActive
+                          ? 'text-[var(--accent-blue)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--accent-rule)]'
+                          : 'text-[var(--text-primary)] hover:text-[var(--accent-blue)]'
+                      }`}
+                    >
+                      {section.label}
+                    </a>
+                  );
+                }
+
+                const dropdownKey = section.id as 'pro-sports' | 'supporter-culture';
+                const triggerRef =
+                  dropdownKey === 'pro-sports' ? proTriggerRef : supporterTriggerRef;
+
+                return (
+                  <div key={section.id} className="relative flex items-center">
+                    <a
+                      href={href}
+                      onClick={(e) => handleLinkClick(href, e)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`relative py-3 pr-0.5 text-[13.5px] font-semibold tracking-[0.01em] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)] ${
+                        isActive
+                          ? 'text-[var(--accent-blue)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--accent-rule)]'
+                          : 'text-[var(--text-primary)] hover:text-[var(--accent-blue)]'
+                      }`}
+                    >
+                      {section.label}
+                    </a>
+                    <button
+                      ref={triggerRef}
+                      type="button"
+                      data-testid={`nav-dropdown-trigger-${section.id}`}
+                      aria-label={
+                        dropdownKey === 'pro-sports'
+                          ? isZh
+                            ? '展开职业体育球队菜单'
+                            : 'Toggle Pro Sports teams menu'
+                          : isZh
+                            ? '展开 Vancouver Southsiders 菜单'
+                            : 'Toggle Vancouver Southsiders menu'
+                      }
+                      aria-haspopup="menu"
+                      aria-expanded={isDropdownOpen}
+                      onClick={() =>
+                        setOpenDropdown((prev) => (prev === dropdownKey ? null : dropdownKey))
+                      }
+                      className={`inline-flex h-7 w-6 items-center justify-center rounded-[2px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent-blue)] ${
+                        isDropdownOpen || isActive
+                          ? 'text-[var(--accent-blue)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
+                      }`}
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                          isDropdownOpen ? 'rotate-180' : ''
+                        }`}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    {isDropdownOpen && (
+                      <div
+                        role="menu"
+                        data-testid={`nav-dropdown-menu-${section.id}`}
+                        className="absolute left-0 top-full z-50 mt-0 min-w-[232px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1.5 shadow-lg"
+                      >
+                        {dropdownKey === 'pro-sports' ? (
+                          <>
+                            {PRO_TEAMS_CONFIG.map((team) => {
+                              const teamHref = getProTeamHref(team.id, locale);
+                              const teamSelected =
+                                activeSection === 'pro-sports' && activeProTeamId === team.id;
+                              return (
+                                <a
+                                  key={team.id}
+                                  role="menuitem"
+                                  href={teamHref}
+                                  onClick={(e) => handleLinkClick(teamHref, e)}
+                                  className={`flex items-baseline justify-between gap-3 px-4 py-2 text-[13px] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none ${
+                                    teamSelected
+                                      ? 'font-semibold text-[var(--accent-blue)] bg-[var(--bg-subtle)]'
+                                      : 'text-[var(--text-primary)]'
+                                  }`}
+                                >
+                                  <span>{isZh ? team.nameZh : team.nameEn}</span>
+                                  <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                                    {isZh ? team.sportZh : team.sportEn}
+                                  </span>
+                                </a>
+                              );
+                            })}
+                            <div className="my-1.5 border-t border-[var(--border-hairline)]" />
+                            <a
+                              role="menuitem"
+                              href={proAllHref}
+                              onClick={(e) => handleLinkClick(proAllHref, e)}
+                              className="flex items-center justify-between px-4 py-2 font-mono text-[11.5px] font-semibold text-[var(--accent-blue)] hover:bg-[var(--bg-subtle)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none"
+                            >
+                              <span>{t.allProSports}</span>
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          </>
+                        ) : (
+                          <>
+                            {SUPPORTER_FEATURES_CONFIG.map((feature) => {
+                              const featureHref = getSupporterFeatureHref(feature.slug, locale);
+                              const featureSelected =
+                                activeSection === 'supporter-culture' &&
+                                activeSupporterFeatureSlug === feature.slug;
+                              return (
+                                <a
+                                  key={feature.id}
+                                  role="menuitem"
+                                  href={featureHref}
+                                  onClick={(e) => handleLinkClick(featureHref, e)}
+                                  className={`block px-4 py-2 text-[13px] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none ${
+                                    featureSelected
+                                      ? 'font-semibold text-[var(--accent-blue)] bg-[var(--bg-subtle)]'
+                                      : 'text-[var(--text-primary)]'
+                                  }`}
+                                >
+                                  {isZh ? feature.nameZh : feature.nameEn}
+                                </a>
+                              );
+                            })}
+                            <div className="my-1.5 border-t border-[var(--border-hairline)]" />
+                            <a
+                              role="menuitem"
+                              href={VANCOUVER_SOUTHSIDERS_WEBSITE}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between px-4 py-2 font-mono text-[11.5px] font-semibold text-[var(--accent-blue)] hover:bg-[var(--bg-subtle)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none"
+                            >
+                              <span>vancouversouthsiders.ca</span>
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Visual separator between Primary 4 and Secondary sections */}
+              <span className="h-4 w-px bg-[var(--border-strong)] shrink-0" aria-hidden="true" />
+
+              {/* Secondary sections: Photo Essays, Posters, Recent Events, About */}
+              {secondarySections.map((section) => {
                 const href = getSectionHref(section.id, locale);
                 const isActive = activeSection === section.id;
                 return (
@@ -320,10 +534,10 @@ export function Header({
                     href={href}
                     onClick={(e) => handleLinkClick(href, e)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative py-3 text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)] ${
+                    className={`relative py-3 text-[12.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)] ${
                       isActive
                         ? 'text-[var(--accent-blue)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--accent-rule)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--accent-blue)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
                     }`}
                   >
                     {section.label}
@@ -332,60 +546,64 @@ export function Header({
               })}
             </nav>
 
-            <div className="flex items-center gap-5 text-[12px] font-mono">
-              <a
-                href={selectedCoverageHref}
-                onClick={(e) => handleLinkClick(selectedCoverageHref, e)}
-                aria-current={activeSection === 'selected-coverage' ? 'page' : undefined}
-                className={`py-3 transition-colors whitespace-nowrap ${
-                  activeSection === 'selected-coverage'
-                    ? 'text-[var(--accent-blue)] font-semibold'
-                    : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
-                }`}
-              >
-                {t.selectedCoverage}
-              </a>
-              <a
-                href={savedHref}
-                onClick={(e) => handleLinkClick(savedHref, e)}
-                aria-current={activeSection === 'saved' ? 'page' : undefined}
-                className={`inline-flex items-center gap-1 py-3 transition-colors whitespace-nowrap ${
-                  activeSection === 'saved'
-                    ? 'text-[var(--accent-blue)] font-semibold'
-                    : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
-                }`}
-              >
-                <Bookmark className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>{t.footerSaved(savedCount)}</span>
-              </a>
-            </div>
+            {/* Right: Saved reading list */}
+            <a
+              href={savedHref}
+              onClick={(e) => handleLinkClick(savedHref, e)}
+              aria-current={activeSection === 'saved' ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 py-3 font-mono text-[12px] transition-colors whitespace-nowrap shrink-0 ${
+                activeSection === 'saved'
+                  ? 'text-[var(--accent-blue)] font-semibold'
+                  : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
+              }`}
+            >
+              <Bookmark className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              <span>{t.footerSaved(savedCount)}</span>
+            </a>
           </div>
         </div>
 
-        {/* Mobile & Tablet Expandable Search Panel (< 1024px) */}
-        {mobileSearchOpen && (
-          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-6 py-3 lg:hidden">
+        {/* Expandable Search Panel (Desktop, Tablet & Mobile) */}
+        {searchBarOpen && (
+          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-6 lg:px-8 py-3">
             <form
               onSubmit={handleSearchFormSubmit}
               role="search"
               aria-label={t.searchDispatchesAria}
               className="mx-auto flex max-w-2xl items-center gap-2"
             >
-              <label htmlFor="header-mobile-search" className="sr-only">
+              <label htmlFor="header-expandable-search" className="sr-only">
                 {t.searchDispatchesAria}
               </label>
-              <input
-                id="header-mobile-search"
-                ref={mobileSearchRef}
-                type="search"
-                value={draftQuery}
-                onChange={(e) => setDraftQuery(e.target.value)}
-                placeholder={t.searchPlaceholder}
-                className="h-11 min-w-0 flex-1 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-blue)] focus:outline-none"
-              />
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]"
+                  aria-hidden="true"
+                />
+                <input
+                  id="header-expandable-search"
+                  data-testid="header-search-input"
+                  ref={searchInputRef}
+                  type="search"
+                  value={draftQuery}
+                  onChange={(e) => setDraftQuery(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                  className="h-10 w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] pl-9 pr-8 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-blue)] focus:outline-none"
+                />
+                {draftQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setDraftQuery('')}
+                    aria-label={t.clearSearchAria}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] hover:text-[var(--accent-blue)] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
               <button
                 type="submit"
-                className="h-11 px-4 bg-[var(--accent-button-bg)] text-xs font-semibold text-white whitespace-nowrap cursor-pointer"
+                className="h-10 px-4 bg-[var(--accent-button-bg)] text-xs font-semibold text-white whitespace-nowrap hover:bg-[var(--accent-button-hover)] transition-colors cursor-pointer"
               >
                 {t.searchLabel}
               </button>
@@ -397,13 +615,13 @@ export function Header({
         {mobileMenuOpen && (
           <nav
             aria-label={t.mobileSectionsAria}
-            className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 sm:px-6 py-3 lg:hidden max-h-[80vh] overflow-y-auto"
+            className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 sm:px-6 py-3 lg:hidden max-h-[78vh] overflow-y-auto"
           >
             <div className="flex flex-col divide-y divide-[var(--border-hairline)]">
               <a
                 href={homeHref}
                 onClick={(e) => handleLinkClick(homeHref, e)}
-                className={`py-3 text-sm font-medium ${
+                className={`py-3 text-sm font-semibold ${
                   activeSection === 'front-page'
                     ? 'text-[var(--accent-blue)]'
                     : 'text-[var(--text-primary)]'
@@ -412,78 +630,137 @@ export function Header({
                 {t.frontPage}
               </a>
 
-              {sections.map((section) => {
+              {/* Primary 4 sections with direct sub-links */}
+              <div className="py-2.5">
+                <a
+                  href={campusAllHref}
+                  onClick={(e) => handleLinkClick(campusAllHref, e)}
+                  className={`block py-1 text-sm font-semibold ${
+                    activeSection === 'campus'
+                      ? 'text-[var(--accent-blue)]'
+                      : 'text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t.campus}
+                </a>
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 pl-3 text-xs">
+                  <a
+                    href={campusSportsHref}
+                    onClick={(e) => handleLinkClick(campusSportsHref, e)}
+                    className="text-[var(--text-muted)] hover:text-[var(--accent-blue)]"
+                  >
+                    {t.campusSports}
+                  </a>
+                  <a
+                    href={campusEventsHref}
+                    onClick={(e) => handleLinkClick(campusEventsHref, e)}
+                    className="text-[var(--text-muted)] hover:text-[var(--accent-blue)]"
+                  >
+                    {t.campusEvents}
+                  </a>
+                </div>
+              </div>
+
+              <div className="py-2.5">
+                <a
+                  href={proAllHref}
+                  onClick={(e) => handleLinkClick(proAllHref, e)}
+                  className={`block py-1 text-sm font-semibold ${
+                    activeSection === 'pro-sports'
+                      ? 'text-[var(--accent-blue)]'
+                      : 'text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t.proSports}
+                </a>
+                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5 pl-3 text-xs">
+                  {PRO_TEAMS_CONFIG.map((team) => {
+                    const teamHref = getProTeamHref(team.id, locale);
+                    return (
+                      <a
+                        key={team.id}
+                        href={teamHref}
+                        onClick={(e) => handleLinkClick(teamHref, e)}
+                        className={
+                          activeSection === 'pro-sports' && activeProTeamId === team.id
+                            ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
+                            : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
+                        }
+                      >
+                        {isZh ? team.nameZh : team.nameEn}
+                      </a>
+                    );
+                  })}
+                  <a
+                    href={proAllHref}
+                    onClick={(e) => handleLinkClick(proAllHref, e)}
+                    className="font-mono text-[var(--accent-blue)]"
+                  >
+                    {t.allProSports} →
+                  </a>
+                </div>
+              </div>
+
+              <a
+                href={ubcAllHref}
+                onClick={(e) => handleLinkClick(ubcAllHref, e)}
+                className={`py-3 text-sm font-semibold ${
+                  activeSection === 'ubc'
+                    ? 'text-[var(--accent-blue)]'
+                    : 'text-[var(--text-primary)]'
+                }`}
+              >
+                {t.ubcThunderbirds}
+              </a>
+
+              <div className="py-2.5">
+                <a
+                  href={supporterOverviewHref}
+                  onClick={(e) => handleLinkClick(supporterOverviewHref, e)}
+                  className={`block py-1 text-sm font-semibold ${
+                    activeSection === 'supporter-culture'
+                      ? 'text-[var(--accent-blue)]'
+                      : 'text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t.supporterCulture}
+                </a>
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1.5 pl-3 text-xs">
+                  <a
+                    href={southsidersHref}
+                    onClick={(e) => handleLinkClick(southsidersHref, e)}
+                    className="font-medium text-[var(--accent-blue)] hover:underline underline-offset-4"
+                  >
+                    {isZh ? '专题直达页 →' : 'Feature Page →'}
+                  </a>
+                  <a
+                    href={VANCOUVER_SOUTHSIDERS_WEBSITE}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[var(--text-secondary)] hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+                  >
+                    <span>vancouversouthsiders.ca</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Secondary sections */}
+              {secondarySections.map((section) => {
                 const href = getSectionHref(section.id, locale);
-                const proSportsHref = getLocalizedPath('/sports?division=pro-sports', locale);
-                const ubcHref = getLocalizedPath('/sports?division=ubc-thunderbirds', locale);
-                const campusSportsHref = getLocalizedPath('/campus?division=campus-sports', locale);
-                const campusEventsHref = getLocalizedPath('/campus?division=campus-events', locale);
                 return (
-                  <div key={section.id} className="py-2.5">
-                    <a
-                      href={href}
-                      onClick={(e) => handleLinkClick(href, e)}
-                      className={`block py-1 text-sm font-medium ${
-                        activeSection === section.id
-                          ? 'text-[var(--accent-blue)]'
-                          : 'text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {section.label}
-                    </a>
-                    {section.id === 'sports' && (
-                      <div className="mt-1.5 flex items-center gap-4 pl-3 text-xs">
-                        <a
-                          href={proSportsHref}
-                          onClick={(e) => handleLinkClick(proSportsHref, e)}
-                          className={
-                            activeSportsSub === 'pro-sports' && activeSection === 'sports'
-                              ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
-                              : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
-                          }
-                        >
-                          {t.proSports}
-                        </a>
-                        <a
-                          href={ubcHref}
-                          onClick={(e) => handleLinkClick(ubcHref, e)}
-                          className={
-                            activeSportsSub === 'ubc-thunderbirds' && activeSection === 'sports'
-                              ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
-                              : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
-                          }
-                        >
-                          {t.ubcThunderbirds}
-                        </a>
-                      </div>
-                    )}
-                    {section.id === 'campus-life' && (
-                      <div className="mt-1.5 flex items-center gap-4 pl-3 text-xs">
-                        <a
-                          href={campusSportsHref}
-                          onClick={(e) => handleLinkClick(campusSportsHref, e)}
-                          className={
-                            activeCampusSub === 'campus-sports' && activeSection === 'campus-life'
-                              ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
-                              : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
-                          }
-                        >
-                          {t.campusSports}
-                        </a>
-                        <a
-                          href={campusEventsHref}
-                          onClick={(e) => handleLinkClick(campusEventsHref, e)}
-                          className={
-                            activeCampusSub === 'campus-events' && activeSection === 'campus-life'
-                              ? 'font-semibold text-[var(--accent-blue)] underline underline-offset-4'
-                              : 'text-[var(--text-muted)] hover:text-[var(--accent-blue)]'
-                          }
-                        >
-                          {t.campusEvents}
-                        </a>
-                      </div>
-                    )}
-                  </div>
+                  <a
+                    key={section.id}
+                    href={href}
+                    onClick={(e) => handleLinkClick(href, e)}
+                    className={`py-3 text-sm font-medium ${
+                      activeSection === section.id
+                        ? 'text-[var(--accent-blue)]'
+                        : 'text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {section.label}
+                  </a>
                 );
               })}
 
@@ -497,6 +774,18 @@ export function Header({
                 }`}
               >
                 {t.selectedCoverage}
+              </a>
+
+              <a
+                href={contactHref}
+                onClick={(e) => handleLinkClick(contactHref, e)}
+                className={`py-3 text-sm font-medium ${
+                  activeSection === 'contact'
+                    ? 'text-[var(--accent-blue)]'
+                    : 'text-[var(--text-primary)]'
+                }`}
+              >
+                {isZh ? '联系与更正' : 'Contact'}
               </a>
 
               <a
@@ -544,108 +833,374 @@ export function Header({
         )}
       </header>
 
-      {/* Compact, Pausable & Collapsible Recent Briefs Strip (Hidden on Mobile < 640px) */}
-      <div
-        role="region"
-        aria-label={t.weeklyReportsAria}
-        className="hidden sm:block overflow-x-clip border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-      >
-        <div className="mx-auto flex min-h-9 max-w-[1360px] items-center justify-between gap-3 px-6 lg:px-8">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--accent-blue)] whitespace-nowrap shrink-0">
-              {t.weeklyReportsLabel}
-            </span>
-            <span className="h-3.5 w-px bg-[var(--border-strong)] shrink-0" aria-hidden="true" />
-
-            {!briefsHidden ? (
-              <div className="pg-ticker-viewport relative min-w-0 flex-1 overflow-hidden">
-                <div
-                  className="pg-ticker-track items-center"
-                  style={briefsPaused ? { animationPlayState: 'paused' } : undefined}
-                >
-                  {[0, 1].map((loopIdx) => (
-                    <div
-                      key={loopIdx}
-                      aria-hidden={loopIdx === 1 ? 'true' : undefined}
-                      className="flex shrink-0 items-center"
-                    >
-                      {weeklyReports.map((report) => {
-                        const matchedArticle = report.articleId
-                          ? ARTICLES.find((a) => a.id === report.articleId)
-                          : undefined;
-                        const href = report.scrollToFolio
-                          ? getLocalizedPath('/posters', locale)
-                          : matchedArticle
-                            ? getArticleCanonicalPath(matchedArticle, locale)
-                            : getLocalizedPath('/latest', locale);
-                        return (
-                          <a
-                            key={`${loopIdx}-${report.id}`}
-                            href={href}
-                            tabIndex={loopIdx === 1 ? -1 : 0}
-                            onClick={(e) => onSelectWeeklyReport(report, e)}
-                            className="group inline-flex shrink-0 items-center gap-5 pr-5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-blue)]"
-                          >
-                            <span className="whitespace-nowrap group-hover:underline underline-offset-4">
-                              {report.summary}
+      {/* Desktop Static Deep-Navy Contextual Section Bar (Replaces scrolling ticker) */}
+      {showDesktopSubBar && (
+        <div
+          role="region"
+          data-testid="desktop-context-bar"
+          aria-label={
+            activeSection === 'campus'
+              ? t.campus
+              : activeSection === 'ubc'
+                ? t.ubcThunderbirds
+                : activeSection === 'supporter-culture'
+                  ? t.supporterCulture
+                  : t.proSports
+          }
+          className="hidden lg:block bg-[#0B2341] dark:bg-[#0D1D36] text-white border-b border-white/10"
+        >
+          <div className="mx-auto flex min-h-10 max-w-[1360px] items-center justify-between gap-4 px-6 lg:px-8 text-[12.5px]">
+            {(activeSection === 'front-page' || activeSection === 'pro-sports') && (
+              <>
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#93B8E8] whitespace-nowrap shrink-0">
+                    {isZh ? '职业体育' : 'PRO SPORTS'}
+                  </span>
+                  <span className="h-3.5 w-px bg-white/20 shrink-0" aria-hidden="true" />
+                  <div className="flex items-center gap-5 flex-wrap">
+                    {PRO_TEAMS_CONFIG.map((team, idx) => {
+                      const teamHref = getProTeamHref(team.id, locale);
+                      const selected =
+                        activeSection === 'pro-sports' && activeProTeamId === team.id;
+                      return (
+                        <React.Fragment key={team.id}>
+                          {idx > 0 && (
+                            <span className="text-white/30" aria-hidden="true">
+                              ·
                             </span>
-                            <span
-                              className="h-1 w-1 rounded-full bg-[var(--border-strong)] shrink-0"
-                              aria-hidden="true"
-                            />
+                          )}
+                          <a
+                            href={teamHref}
+                            onClick={(e) => handleLinkClick(teamHref, e)}
+                            aria-current={selected ? 'page' : undefined}
+                            className={`py-2.5 transition-colors whitespace-nowrap ${
+                              selected
+                                ? 'font-semibold text-white underline decoration-2 underline-offset-8'
+                                : 'text-white/85 hover:text-white'
+                            }`}
+                          >
+                            {isZh ? team.nameZh : team.nameEn}
                           </a>
-                        );
-                      })}
-                    </div>
-                  ))}
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[var(--bg-subtle)] to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--bg-subtle)] via-[var(--bg-subtle)]/85 to-transparent"
-                />
-              </div>
-            ) : (
-              <p className="text-xs text-[var(--text-muted)] truncate">
-                {t.brandTagline}
-              </p>
+                <a
+                  href={proAllHref}
+                  onClick={(e) => handleLinkClick(proAllHref, e)}
+                  className={`inline-flex items-center gap-1 font-mono text-[11.5px] whitespace-nowrap shrink-0 transition-colors ${
+                    activeSection === 'pro-sports' && !activeProTeamId
+                      ? 'text-white font-semibold underline underline-offset-4'
+                      : 'text-[#B4D0F4] hover:text-white'
+                  }`}
+                >
+                  <span>{t.allProSports}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </>
             )}
-          </div>
 
-          <div className="flex items-center gap-2 shrink-0 border-l border-[var(--border-strong)] pl-3 font-mono text-[10.5px]">
-            {!briefsHidden && (
-              <button
-                type="button"
-                onClick={() => setBriefsPaused((p) => !p)}
-                aria-pressed={briefsPaused}
-                className="inline-flex items-center gap-1 py-1 text-[var(--text-muted)] hover:text-[var(--accent-blue)] cursor-pointer"
-              >
-                {briefsPaused ? (
-                  <Play className="h-3 w-3" aria-hidden="true" />
-                ) : (
-                  <Pause className="h-3 w-3" aria-hidden="true" />
-                )}
-                <span>{briefsPaused ? t.resumeBriefs : t.pauseBriefs}</span>
-              </button>
+            {activeSection === 'campus' && (
+              <div className="flex items-center gap-5">
+                <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#93B8E8] whitespace-nowrap shrink-0">
+                  {isZh ? '校园' : 'CAMPUS'}
+                </span>
+                <span className="h-3.5 w-px bg-white/20 shrink-0" aria-hidden="true" />
+                <a
+                  href={campusAllHref}
+                  onClick={(e) => handleLinkClick(campusAllHref, e)}
+                  aria-current={activeCampusSub === 'all' ? 'page' : undefined}
+                  className={`py-2.5 whitespace-nowrap transition-colors ${
+                    activeCampusSub === 'all'
+                      ? 'font-semibold text-white underline decoration-2 underline-offset-8'
+                      : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  {isZh ? '全部校园' : 'All Campus'}
+                </a>
+                <span className="text-white/30" aria-hidden="true">
+                  ·
+                </span>
+                <a
+                  href={campusSportsHref}
+                  onClick={(e) => handleLinkClick(campusSportsHref, e)}
+                  aria-current={activeCampusSub === 'campus-sports' ? 'page' : undefined}
+                  className={`py-2.5 whitespace-nowrap transition-colors ${
+                    activeCampusSub === 'campus-sports'
+                      ? 'font-semibold text-white underline decoration-2 underline-offset-8'
+                      : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  {t.campusSports}
+                </a>
+                <span className="text-white/30" aria-hidden="true">
+                  ·
+                </span>
+                <a
+                  href={campusEventsHref}
+                  onClick={(e) => handleLinkClick(campusEventsHref, e)}
+                  aria-current={activeCampusSub === 'campus-events' ? 'page' : undefined}
+                  className={`py-2.5 whitespace-nowrap transition-colors ${
+                    activeCampusSub === 'campus-events'
+                      ? 'font-semibold text-white underline decoration-2 underline-offset-8'
+                      : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  {t.campusEvents}
+                </a>
+              </div>
             )}
-            <button
-              type="button"
-              onClick={() => setBriefsHidden((h) => !h)}
-              aria-expanded={!briefsHidden}
-              className="inline-flex items-center gap-1 py-1 text-[var(--text-muted)] hover:text-[var(--accent-blue)] cursor-pointer"
-            >
-              {briefsHidden ? (
-                <ChevronDown className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <ChevronUp className="h-3 w-3" aria-hidden="true" />
-              )}
-              <span>{briefsHidden ? t.showBriefs : t.hideBriefs}</span>
-            </button>
+
+            {activeSection === 'ubc' && (
+              <div className="flex items-center gap-5">
+                <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#93B8E8] whitespace-nowrap shrink-0">
+                  {isZh ? 'UBC 雷鸟队' : 'UBC THUNDERBIRDS'}
+                </span>
+                <span className="h-3.5 w-px bg-white/20 shrink-0" aria-hidden="true" />
+                <a
+                  href={ubcAllHref}
+                  onClick={(e) => handleLinkClick(ubcAllHref, e)}
+                  aria-current={!activeUbcSportId ? 'page' : undefined}
+                  className={`py-2.5 whitespace-nowrap transition-colors ${
+                    !activeUbcSportId
+                      ? 'font-semibold text-white underline decoration-2 underline-offset-8'
+                      : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  {t.allSportsLabel}
+                </a>
+                {availableUbcSports.map((sport) => {
+                  const sportHref = getUbcSportHref(sport.id, locale);
+                  const selected = activeUbcSportId === sport.id;
+                  return (
+                    <React.Fragment key={sport.id}>
+                      <span className="text-white/30" aria-hidden="true">
+                        ·
+                      </span>
+                      <a
+                        href={sportHref}
+                        onClick={(e) => handleLinkClick(sportHref, e)}
+                        aria-current={selected ? 'page' : undefined}
+                        className={`py-2.5 whitespace-nowrap transition-colors ${
+                          selected
+                            ? 'font-semibold text-white underline decoration-2 underline-offset-8'
+                            : 'text-white/80 hover:text-white'
+                        }`}
+                      >
+                        {isZh ? sport.labelZh : sport.labelEn}
+                      </a>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            )}
+
+            {activeSection === 'supporter-culture' && (
+              <>
+                <div className="flex items-center gap-5">
+                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#93B8E8] whitespace-nowrap shrink-0">
+                    VANCOUVER SOUTHSIDERS
+                  </span>
+                  <span className="h-3.5 w-px bg-white/20 shrink-0" aria-hidden="true" />
+                  <a
+                    href={supporterOverviewHref}
+                    onClick={(e) => handleLinkClick(supporterOverviewHref, e)}
+                    aria-current={!activeSupporterFeatureSlug ? 'page' : undefined}
+                    className={`py-2.5 whitespace-nowrap transition-colors ${
+                      !activeSupporterFeatureSlug
+                        ? 'font-semibold text-white underline decoration-2 underline-offset-8'
+                        : 'text-white/80 hover:text-white'
+                    }`}
+                  >
+                    {t.supporterOverview}
+                  </a>
+                  {SUPPORTER_FEATURES_CONFIG.map((feature) => {
+                    const featureHref = getSupporterFeatureHref(feature.slug, locale);
+                    const selected = activeSupporterFeatureSlug === feature.slug;
+                    return (
+                      <React.Fragment key={feature.id}>
+                        <span className="text-white/30" aria-hidden="true">
+                          ·
+                        </span>
+                        <a
+                          href={featureHref}
+                          onClick={(e) => handleLinkClick(featureHref, e)}
+                          aria-current={selected ? 'page' : undefined}
+                          className={`py-2.5 whitespace-nowrap transition-colors ${
+                            selected
+                              ? 'font-semibold text-white underline decoration-2 underline-offset-8'
+                              : 'text-white/80 hover:text-white'
+                          }`}
+                        >
+                          {isZh ? feature.nameZh : feature.nameEn}
+                        </a>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+                <a
+                  href={VANCOUVER_SOUTHSIDERS_WEBSITE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono text-[11.5px] text-[#B4D0F4] hover:text-white whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <span>vancouversouthsiders.ca</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </>
+            )}
           </div>
         </div>
+      )}
+
+      {/* Mobile & Tablet Utility Sub-Strip + Deep-Navy 4-Section Bar (< 1024px) */}
+      <div className="lg:hidden">
+        {/* Compact Utility Sub-Strip: Selected Coverage · Contact · Saved */}
+        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 sm:px-6 py-2">
+          <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2 text-[11.5px] text-[var(--text-secondary)]">
+            <div className="flex items-center gap-3 min-w-0">
+              <a
+                href={selectedCoverageHref}
+                onClick={(e) => handleLinkClick(selectedCoverageHref, e)}
+                className={`whitespace-nowrap hover:text-[var(--accent-blue)] ${
+                  activeSection === 'selected-coverage'
+                    ? 'font-semibold text-[var(--accent-blue)]'
+                    : ''
+                }`}
+              >
+                {t.selectedCoverage}
+              </a>
+              <span className="text-[var(--border-strong)]" aria-hidden="true">
+                ·
+              </span>
+              <a
+                href={contactHref}
+                onClick={(e) => handleLinkClick(contactHref, e)}
+                className={`whitespace-nowrap hover:text-[var(--accent-blue)] ${
+                  activeSection === 'contact' ? 'font-semibold text-[var(--accent-blue)]' : ''
+                }`}
+              >
+                {isZh ? '联系与更正' : 'Contact'}
+              </a>
+            </div>
+            <a
+              href={savedHref}
+              onClick={(e) => handleLinkClick(savedHref, e)}
+              className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-blue)] whitespace-nowrap shrink-0"
+            >
+              <Bookmark className="h-3 w-3" aria-hidden="true" />
+              <span>{t.footerSaved(savedCount)}</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Deep-Navy Mobile 4-Primary-Section Bar: Single row at 390px, clean 2-row wrap at 320px, zero truncation */}
+        <nav
+          aria-label={t.primarySectionsAria}
+          data-testid="mobile-primary-sections-bar"
+          className="bg-[#0B2341] dark:bg-[#0D1D36] text-white"
+        >
+          <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 sm:px-6 py-2 text-[12.5px] font-medium">
+            <a
+              href={campusAllHref}
+              onClick={(e) => handleLinkClick(campusAllHref, e)}
+              aria-current={activeSection === 'campus' ? 'page' : undefined}
+              className={`py-1 whitespace-nowrap transition-colors ${
+                activeSection === 'campus'
+                  ? 'font-bold text-white underline decoration-2 underline-offset-4'
+                  : 'text-white/85 hover:text-white'
+              }`}
+            >
+              {t.campus}
+            </a>
+
+            <button
+              type="button"
+              data-testid="mobile-pro-sports-toggle"
+              aria-expanded={mobileProExpanded}
+              onClick={() => setMobileProExpanded((prev) => !prev)}
+              className={`inline-flex items-center gap-1 py-1 whitespace-nowrap transition-colors cursor-pointer ${
+                activeSection === 'pro-sports' || mobileProExpanded
+                  ? 'font-bold text-white underline decoration-2 underline-offset-4'
+                  : 'text-white/85 hover:text-white'
+              }`}
+            >
+              <span>{t.proSports}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                  mobileProExpanded ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            <a
+              href={ubcAllHref}
+              onClick={(e) => handleLinkClick(ubcAllHref, e)}
+              aria-current={activeSection === 'ubc' ? 'page' : undefined}
+              className={`py-1 whitespace-nowrap transition-colors ${
+                activeSection === 'ubc'
+                  ? 'font-bold text-white underline decoration-2 underline-offset-4'
+                  : 'text-white/85 hover:text-white'
+              }`}
+            >
+              {t.ubcLabel}
+            </a>
+
+            <a
+              href={supporterOverviewHref}
+              onClick={(e) => handleLinkClick(supporterOverviewHref, e)}
+              aria-current={activeSection === 'supporter-culture' ? 'page' : undefined}
+              className={`py-1 whitespace-nowrap transition-colors ${
+                activeSection === 'supporter-culture'
+                  ? 'font-bold text-white underline decoration-2 underline-offset-4'
+                  : 'text-white/85 hover:text-white'
+              }`}
+            >
+              {t.supporterCulture}
+            </a>
+          </div>
+
+          {/* Mobile Pro Sports Team Selector (Revealed directly on tapping Pro Sports) */}
+          {mobileProExpanded && (
+            <div
+              data-testid="mobile-pro-teams-panel"
+              className="border-t border-white/15 bg-[#081A32] dark:bg-[#091529] px-3 sm:px-6 py-2.5"
+            >
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px]">
+                {PRO_TEAMS_CONFIG.map((team) => {
+                  const teamHref = getProTeamHref(team.id, locale);
+                  const selected =
+                    activeSection === 'pro-sports' && activeProTeamId === team.id;
+                  return (
+                    <a
+                      key={team.id}
+                      href={teamHref}
+                      onClick={(e) => handleLinkClick(teamHref, e)}
+                      aria-current={selected ? 'page' : undefined}
+                      className={`py-0.5 whitespace-nowrap ${
+                        selected
+                          ? 'font-bold text-white underline underline-offset-4'
+                          : 'text-white/85 hover:text-white'
+                      }`}
+                    >
+                      {isZh ? team.nameZh : team.nameEn}
+                    </a>
+                  );
+                })}
+                <a
+                  href={proAllHref}
+                  onClick={(e) => handleLinkClick(proAllHref, e)}
+                  className="inline-flex items-center gap-1 py-0.5 font-mono text-[11px] text-[#93B8E8] hover:text-white whitespace-nowrap"
+                >
+                  <span>{t.allProSports}</span>
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          )}
+        </nav>
       </div>
     </div>
   );

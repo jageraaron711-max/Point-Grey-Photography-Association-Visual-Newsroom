@@ -26,10 +26,13 @@ export function Footer({
   const selectedCoverageHref = getLocalizedPath('/selected-coverage', locale);
   const savedHref = getLocalizedPath('/saved', locale);
 
+  const primarySections = sections.filter((s) => s.tier === 'primary');
+  const secondarySections = sections.filter((s) => s.tier === 'secondary');
+
   return (
     <footer className="mt-12 border-t-2 border-[var(--accent-rule)] bg-[var(--bg-canvas)]">
       <div className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 border-b border-[var(--border-hairline)] pb-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-8 border-b border-[var(--border-hairline)] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-md">
             <a
               href={homeHref}
@@ -53,50 +56,73 @@ export function Footer({
             </p>
           </div>
 
-          <nav
-            aria-label={t.primarySectionsAria}
-            className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[12px] font-medium text-[var(--text-secondary)] lg:justify-end"
-          >
-            {sections.map((section) => {
-              const href = getSectionHref(section.id, locale);
-              return (
-                <a
-                  key={section.id}
-                  href={href}
-                  onClick={(e) => onNavigate(href, e)}
-                  className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
-                >
-                  {section.label}
-                </a>
-              );
-            })}
-            <a
-              href={selectedCoverageHref}
-              onClick={(e) => onNavigate(selectedCoverageHref, e)}
-              className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+          <div className="space-y-3 lg:text-right">
+            {/* Primary 4 News Sections + Featured Supporter Column */}
+            <nav
+              aria-label={t.primarySectionsAria}
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] font-semibold text-[var(--text-primary)] lg:justify-end"
             >
-              {t.selectedCoverage}
-            </a>
-            <span className="text-[var(--border-strong)]" aria-hidden="true">
-              |
-            </span>
-            <a
-              href={savedHref}
-              onClick={(e) => onNavigate(savedHref, e)}
-              className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+              {primarySections.map((section) => {
+                const href = getSectionHref(section.id, locale);
+                return (
+                  <a
+                    key={section.id}
+                    href={href}
+                    onClick={(e) => onNavigate(href, e)}
+                    className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+                  >
+                    {section.label}
+                  </a>
+                );
+              })}
+            </nav>
+
+            {/* Secondary & Newsroom Utility Links */}
+            <nav
+              aria-label={locale === 'zh' ? '新闻站其他栏目' : 'Additional sections'}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-medium text-[var(--text-secondary)] lg:justify-end"
             >
-              {t.footerSaved(savedCount)}
-            </a>
-            {ENABLE_EMAIL_ALERTS && (
-              <button
-                type="button"
-                onClick={onOpenSubscribe}
-                className="font-semibold text-[var(--accent-blue)] underline underline-offset-4 hover:text-[var(--accent-blue-hover)] cursor-pointer"
+              {secondarySections.map((section) => {
+                const href = getSectionHref(section.id, locale);
+                return (
+                  <a
+                    key={section.id}
+                    href={href}
+                    onClick={(e) => onNavigate(href, e)}
+                    className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+                  >
+                    {section.label}
+                  </a>
+                );
+              })}
+              <a
+                href={selectedCoverageHref}
+                onClick={(e) => onNavigate(selectedCoverageHref, e)}
+                className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
               >
-                {activeSubscriber ? t.footerManageAlerts : t.footerEmailAlerts}
-              </button>
-            )}
-          </nav>
+                {t.selectedCoverage}
+              </a>
+              <span className="text-[var(--border-strong)]" aria-hidden="true">
+                |
+              </span>
+              <a
+                href={savedHref}
+                onClick={(e) => onNavigate(savedHref, e)}
+                className="transition-colors hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+              >
+                {t.footerSaved(savedCount)}
+              </a>
+              {ENABLE_EMAIL_ALERTS && (
+                <button
+                  type="button"
+                  onClick={onOpenSubscribe}
+                  className="font-semibold text-[var(--accent-blue)] underline underline-offset-4 hover:text-[var(--accent-blue-hover)] cursor-pointer"
+                >
+                  {activeSubscriber ? t.footerManageAlerts : t.footerEmailAlerts}
+                </button>
+              )}
+            </nav>
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-2 text-[11px] text-[var(--text-muted)] sm:flex-row sm:items-center sm:justify-between">

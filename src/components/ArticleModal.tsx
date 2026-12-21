@@ -21,7 +21,7 @@ import {
   buildSearchHref,
   getArticleCanonicalPath,
   getAuthorHref,
-  getSectionForChannel,
+  getSectionForArticle,
   getSectionHref,
 } from '../utils/router';
 import {
@@ -270,7 +270,7 @@ export function ArticleModal({
 
   if (!article || !currentFrame) return null;
 
-  const sectionId = getSectionForChannel(article.channel);
+  const sectionId = getSectionForArticle(article);
   const sectionHref = getSectionHref(sectionId, locale);
   const authorHref = getAuthorHref(article.author, locale);
   const formattedEventDate = formatVancouverDate(article.eventDate, locale);

@@ -32,11 +32,12 @@ interface FilteredFeedViewProps {
 }
 
 const QUICK_SEARCH_TEAMS = [
-  { labelEn: 'Vancouver FC', labelZh: '温哥华 FC', query: 'Vancouver FC' },
+  { labelEn: 'Vancouver Canadians', labelZh: 'Vancouver Canadians', query: 'Canadians' },
+  { labelEn: 'Vancouver Rise FC', labelZh: 'Vancouver Rise FC', query: 'Rise' },
+  { labelEn: 'Vancouver FC', labelZh: 'Vancouver FC', query: 'Vancouver FC' },
+  { labelEn: 'Vancouver Southsiders', labelZh: 'Vancouver Southsiders', query: 'Southsiders' },
   { labelEn: 'Whitecaps', labelZh: '白浪队', query: 'Whitecaps' },
-  { labelEn: 'Vancouver Canadians', labelZh: '加拿大人队', query: 'Canadians' },
   { labelEn: 'BC Lions', labelZh: 'BC Lions', query: 'BC Lions' },
-  { labelEn: 'Vancouver Rise', labelZh: '温哥华 Rise', query: 'Rise' },
   { labelEn: 'UBC Thunderbirds', labelZh: 'UBC 雷鸟队', query: 'UBC' },
   { labelEn: 'STORMFRAME Posters', labelZh: 'STORMFRAME 海报', query: 'STORMFRAME' },
 ];

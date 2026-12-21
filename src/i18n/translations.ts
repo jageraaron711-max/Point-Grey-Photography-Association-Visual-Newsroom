@@ -32,11 +32,21 @@ export interface UIStrings {
   primarySectionsAria: string;
   mobileSectionsAria: string;
   frontPage: string;
+  campus: string;
   proSports: string;
+  allProSports: string;
+  allTeams: string;
+  ubcLabel: string;
   ubcThunderbirds: string;
+  supporterCulture: string;
+  supporterOverview: string;
   campusSports: string;
   campusEvents: string;
   selectedCoverage: string;
+  copyLinkLabel: string;
+  linkCopiedLabel: string;
+  allTopicsLabel: string;
+  allSportsLabel: string;
   askDesk: string;
   askDeskAria: string;
   askDeskTitle: string;
@@ -233,11 +243,21 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     primarySectionsAria: 'Primary sections',
     mobileSectionsAria: 'Mobile sections',
     frontPage: 'Front Page',
+    campus: 'Campus',
     proSports: 'Pro Sports',
+    allProSports: 'All pro sports',
+    allTeams: 'All teams',
+    ubcLabel: 'UBC',
     ubcThunderbirds: 'UBC Thunderbirds',
+    supporterCulture: 'Vancouver Southsiders',
+    supporterOverview: 'Overview',
     campusSports: 'Campus Sports',
     campusEvents: 'Campus Events',
     selectedCoverage: 'Selected Coverage',
+    copyLinkLabel: 'Copy link',
+    linkCopiedLabel: 'Link copied',
+    allTopicsLabel: 'All Topics',
+    allSportsLabel: 'All Sports',
     askDesk: 'Ask Desk',
     askDeskAria: 'Open Newsroom Desk assistant',
     askDeskTitle: 'Open Newsroom Desk (Web Search & Quick Desk)',
@@ -270,8 +290,8 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     readTributeLabel: 'Read Photo Tribute',
     sportsDivisionsAria: 'Sports divisions',
     campusDivisionsAria: 'Campus divisions',
-    photoEssayFiltersAria: 'Photo essay categories',
-    filterAllEssays: 'All Essays',
+    photoEssayFiltersAria: 'Cityscapes categories',
+    filterAllEssays: 'All Works',
     filterUrbanEssays: 'Urban & Aerial',
     filterNatureEssays: 'Nature & Landscape',
     allSectionPrefix: 'All',
@@ -326,7 +346,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     instantAlertsTitle: 'Instant Upload Alerts',
     instantAlertsDesc: 'Notify when new matchday galleries go live',
     morningBriefingTitle: 'Morning Briefing',
-    morningBriefingOptionDesc: 'Single roundup of sports, campus, photo essays & poster releases',
+    morningBriefingOptionDesc: 'Single roundup of sports, campus, cityscapes & poster releases',
     emailAddressLabel: 'Email Address',
     subscribeCta: 'Save Alert Preference',
     alertListCount: (count) =>
@@ -390,7 +410,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     footerManageAlerts: 'Manage alerts',
     footerEmailAlerts: 'Email Alerts',
     footerCopyright: '© 2026 PGPA Visual Newsroom. Metro Vancouver, British Columbia.',
-    footerMetaLine: 'Sports · Campus · Photo Essays · STORMFRAME',
+    footerMetaLine: 'Campus · Pro Sports · UBC · Vancouver Southsiders',
 
     assistantTitle: 'Newsroom Desk',
     assistantSubtitle: 'PGPA Visual Newsroom · Web Search & Quick Desk',
@@ -441,11 +461,21 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     primarySectionsAria: '主栏目导航',
     mobileSectionsAria: '移动端栏目导航',
     frontPage: '首页',
+    campus: '校园',
     proSports: '职业体育',
+    allProSports: '全部职业体育',
+    allTeams: '全部球队',
+    ubcLabel: 'UBC',
     ubcThunderbirds: 'UBC 雷鸟队',
+    supporterCulture: 'Vancouver Southsiders',
+    supporterOverview: '专题总览',
     campusSports: '校园体育',
     campusEvents: '校园活动',
     selectedCoverage: '代表作精选',
+    copyLinkLabel: '复制链接',
+    linkCopiedLabel: '已复制链接',
+    allTopicsLabel: '全部主题',
+    allSportsLabel: '全部项目',
     askDesk: '问编辑部',
     askDeskAria: '打开新闻编辑部助手',
     askDeskTitle: '打开新闻编辑部（网络搜索与快速问答）',
@@ -478,7 +508,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     readTributeLabel: '阅读影像致敬',
     sportsDivisionsAria: '体育频道分区',
     campusDivisionsAria: '校园频道分区',
-    photoEssayFiltersAria: '专题摄影分类',
+    photoEssayFiltersAria: '城市景观分类',
     filterAllEssays: '全部作品',
     filterUrbanEssays: '城市与航拍',
     filterNatureEssays: '自然风光',
@@ -531,7 +561,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     instantAlertsTitle: '新稿上线提醒',
     instantAlertsDesc: '赛日图集发布后发送提醒',
     morningBriefingTitle: '精选简报汇总',
-    morningBriefingOptionDesc: '定期汇总体育、校园、专题摄影与海报更新',
+    morningBriefingOptionDesc: '定期汇总体育、校园、城市景观与海报更新',
     emailAddressLabel: '电子邮箱',
     subscribeCta: '保存提醒偏好',
     alertListCount: (count) => `本机已记录 ${count} 条偏好设置`,
@@ -593,7 +623,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     footerManageAlerts: '管理提醒',
     footerEmailAlerts: '邮件提醒',
     footerCopyright: '© 2026 PGPA 视觉新闻社 · 大温哥华，不列颠哥伦比亚省。',
-    footerMetaLine: '体育 · 校园 · 专题摄影 · STORMFRAME',
+    footerMetaLine: '校园 · 职业体育 · UBC · Vancouver Southsiders',
 
     assistantTitle: '新闻编辑部助手',
     assistantSubtitle: 'PGPA 视觉新闻社 · 实时搜索与快速问答',
@@ -631,25 +661,33 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
 };
 
 const NAV_SECTIONS_ZH: Record<NavSectionId, { label: string; deskNote: string }> = {
-  latest: {
-    label: '近期活动',
-    deskNote: '按已核实比赛与活动日期排序的大温哥华视觉报道，未注明日期的归档报道排在后方。',
-  },
-  sports: {
-    label: '体育',
-    deskNote: '大温哥华职业赛场、球迷文化与 UBC 雷鸟队 Canada West 边线报道。',
-  },
-  'campus-life': {
+  campus: {
     label: '校园',
     deskNote: 'Point Grey 中学校园体育、学生社团、集会与校园活动纪实。',
   },
+  'pro-sports': {
+    label: '职业体育',
+    deskNote: '大温哥华职业赛场边线摄影，涵盖 Vancouver Canadians、Vancouver Rise FC、Vancouver FC 与 BC Lions。',
+  },
+  ubc: {
+    label: 'UBC',
+    deskNote: 'UBC 雷鸟队（Thunderbirds）Canada West 大学体育主场赛事与边线纪实。',
+  },
+  'supporter-culture': {
+    label: 'Vancouver Southsiders',
+    deskNote: 'PGPA 独立记录 Vancouver Southsiders 及大温哥华赛前游行、看台文化与球迷故事。',
+  },
   cityscapes: {
-    label: '专题摄影',
+    label: '城市景观',
     deskNote: '由 PGPA 摄影师拍摄的城市天际线、海岸航拍与自然风光单幅及组图作品。',
   },
   posters: {
     label: '海报',
     deskNote: 'STORMFRAME 视觉海报系列，结合赛场摄影与平面排版创作。',
+  },
+  latest: {
+    label: '近期活动',
+    deskNote: '按已核实比赛与活动日期排序的大温哥华视觉报道，未注明日期的归档报道排在后方。',
   },
   about: {
     label: '关于我们',
@@ -959,9 +997,13 @@ export function localizeArticle(article: Article, locale: Locale): Article {
   if (!tr && !meta) return article;
 
   const localizedCategory =
-    article.channel === 'cityscapes'
-      ? '专题摄影'
-      : tr?.categoryLabel ?? article.categoryLabel;
+    article.primarySection === 'supporter-culture'
+      ? 'Vancouver Southsiders'
+      : article.primarySection === 'ubc'
+        ? 'UBC 雷鸟队'
+        : article.channel === 'cityscapes'
+          ? '城市景观'
+          : tr?.categoryLabel ?? article.categoryLabel;
 
   return {
     ...article,

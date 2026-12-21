@@ -126,18 +126,26 @@ export function filterArticles(articles: Article[], options: ArticleFilterOption
 }
 
 const BILINGUAL_SEARCH_SYNONYMS: Record<string, string[]> = {
-  whitecaps: ['白浪', '白浪队', 'whitecaps'],
-  白浪: ['whitecaps', '白浪', '白浪队'],
-  白浪队: ['whitecaps', '白浪'],
-  canadians: ['加拿大人', '加拿大人队', 'nat bailey'],
-  加拿大人: ['canadians', '加拿大人队'],
+  whitecaps: ['白浪', '白浪队', 'whitecaps', 'southsiders', 'vancouver southsiders'],
+  白浪: ['whitecaps', '白浪', '白浪队', 'southsiders'],
+  白浪队: ['whitecaps', '白浪', 'southsiders'],
+  southsiders: ['vancouver southsiders', 'southsiders', 'whitecaps', '白浪', '球迷文化'],
+  'vancouver southsiders': ['vancouver southsiders', 'southsiders', 'whitecaps', '白浪'],
+  'rain city brigade': ['rain city brigade', 'southsiders', 'whitecaps'],
+  'the sisters': ['the sisters', 'southsiders', 'whitecaps'],
+  supporters: ['supporter culture', 'southsiders', '球迷文化', '游行'],
+  'supporter culture': ['supporter culture', 'southsiders', '球迷文化'],
+  球迷文化: ['supporter culture', 'southsiders', '球迷文化', '白浪'],
+  游行: ['march', 'southsiders', '游行'],
+  canadians: ['加拿大人', '加拿大人队', 'nat bailey', 'vancouver canadians'],
+  加拿大人: ['canadians', '加拿大人队', 'vancouver canadians'],
   thunderbirds: ['雷鸟', '雷鸟队', 'ubc'],
   雷鸟: ['thunderbirds', 'ubc'],
   vancouverfc: ['温哥华 fc', 'vancouver fc'],
   'vancouver fc': ['温哥华 fc', '温哥华fc', 'vfc'],
   '温哥华 fc': ['vancouver fc', 'vfc'],
   温哥华fc: ['vancouver fc', 'vfc'],
-  rise: ['rise', '温哥华 rise'],
+  rise: ['rise', '温哥华 rise', 'vancouver rise fc'],
   lions: ['bc lions', '雄狮'],
   volleyball: ['排球', 'volleyball'],
   排球: ['volleyball', '排球'],
@@ -207,6 +215,7 @@ export function searchNewsroom(
       if (rawTopic) {
         const allTopics = [
           ...enArticle.topics,
+          ...(enArticle.supporterGroups ?? []),
           ...(zhArticle?.topics ?? []),
         ].map((t) => t.toLowerCase());
         if (!allTopics.some((t) => t === rawTopic || t.includes(rawTopic))) {
@@ -218,6 +227,8 @@ export function searchNewsroom(
         const combinedHaystack = [
           enArticle.id,
           enArticle.slug,
+          enArticle.primarySection,
+          enArticle.teamId ?? '',
           enArticle.headline,
           enArticle.deck,
           enArticle.author,
@@ -227,6 +238,8 @@ export function searchNewsroom(
           enArticle.seriesLabel ?? '',
           enArticle.coverageScope ?? '',
           ...enArticle.topics,
+          ...(enArticle.supporterGroups ?? []),
+          ...(enArticle.supporterFeatureIds ?? []),
           ...(enArticle.photographers ?? []),
           zhArticle?.headline ?? '',
           zhArticle?.deck ?? '',

@@ -47,7 +47,7 @@ export function PosterGallerySection({
       {/* 4-Column Poster Grid with Real Links */}
       <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {posters.map((poster) => {
-          const href = getPosterCanonicalPath(poster);
+          const href = getPosterCanonicalPath(poster, locale);
           return (
             <article key={poster.id} className="group flex flex-col">
               <a

@@ -5,16 +5,23 @@ export type ChannelId =
   | 'campus-events'
   | 'cityscapes';
 
+export type PrimarySectionId =
+  | 'campus'
+  | 'pro-sports'
+  | 'ubc'
+  | 'supporter-culture';
+
+export type ArticleSectionId = PrimarySectionId | 'photo-essays';
+
 export type ThemeMode = 'system' | 'light' | 'dark';
 
 export type Locale = 'en' | 'zh';
 
 export type NavSectionId =
-  | 'latest'
-  | 'sports'
-  | 'campus-life'
+  | PrimarySectionId
   | 'cityscapes'
   | 'posters'
+  | 'latest'
   | 'about'
   | 'contact';
 
@@ -29,6 +36,43 @@ export interface NavSectionMeta {
   label: string;
   deskNote: string;
   href: string;
+  tier: 'primary' | 'secondary';
+}
+
+export interface ProTeamConfig {
+  id: string;
+  nameEn: string;
+  nameZh: string;
+  sportEn: string;
+  sportZh: string;
+  leagueEn: string;
+  leagueZh: string;
+  featured: boolean;
+}
+
+export interface UbcSportConfig {
+  id: string;
+  labelEn: string;
+  labelZh: string;
+}
+
+export interface SupporterFeatureConfig {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameZh: string;
+  descriptionEn: string;
+  descriptionZh: string;
+  independenceNoteEn: string;
+  independenceNoteZh: string;
+  websiteUrl?: string;
+  websiteLabel?: string;
+}
+
+export interface SupporterTopicConfig {
+  id: string;
+  labelEn: string;
+  labelZh: string;
 }
 
 export interface WeeklyReportItem {
@@ -94,6 +138,13 @@ export interface Article {
   id: string;
   slug: string;
   channel: ChannelId;
+  primarySection: ArticleSectionId;
+  teamId?: string;
+  ubcSportId?: string;
+  supporterGroups?: string[];
+  supporterFeatureIds?: string[];
+  supporterTopicIds?: string[];
+  eventGroupId?: string;
   categoryLabel: string;
   seriesLabel: string;
   contentType: ArticleContentType;

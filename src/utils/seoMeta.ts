@@ -5,8 +5,14 @@ import {
   getLocalizedPath,
   getPosterCanonicalPath,
   getSectionHref,
+  getSupporterFeatureHref,
   type ParsedRoute,
 } from './router';
+import {
+  getProTeamById,
+  getSupporterFeatureBySlug,
+  SUPPORTER_FEATURES_CONFIG,
+} from '../config/sections';
 
 export const DEFAULT_SITE_ORIGIN = 'https://pgpavisualnewsroom.netlify.app';
 const DEFAULT_OG_IMAGE = '/assets/aistudio/b4df300e7e1f79812ec1845d957f863b_b3800a46.jpg';
@@ -270,29 +276,102 @@ export function computePageSeoMeta(params: {
   }
 
   if (route.kind === 'section' && route.section) {
+    // Dedicated Supporter Culture feature page (e.g. /supporters/vancouver-southsiders)
+    if (route.section === 'supporter-culture' && route.supporterFeatureSlug) {
+      const feature = getSupporterFeatureBySlug(route.supporterFeatureSlug);
+      if (feature) {
+        const enPath = getSupporterFeatureHref(feature.slug, 'en');
+        const zhPath = getSupporterFeatureHref(feature.slug, 'zh');
+        const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+        const title = isZh
+          ? `${feature.nameZh} — ${siteName}`
+          : `${feature.nameEn} — ${siteName}`;
+        const description = isZh ? feature.descriptionZh : feature.descriptionEn;
+        return {
+          title,
+          description,
+          canonicalUrl,
+          alternateEnUrl: toAbsoluteUrl(enPath, origin),
+          alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+          ogLocale,
+          ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+          ogType: 'website',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: isZh ? feature.nameZh : feature.nameEn,
+            description,
+            url: canonicalUrl,
+          },
+        };
+      }
+    }
+
+    // Pro Sports team filter metadata
+    if (route.section === 'pro-sports' && route.proTeamId) {
+      const team = getProTeamById(route.proTeamId);
+      if (team) {
+        const enPath = `/sports?team=${encodeURIComponent(team.id)}`;
+        const zhPath = `/zh/sports?team=${encodeURIComponent(team.id)}`;
+        const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+        return {
+          title: isZh
+            ? `${team.nameZh} · 职业体育 — ${siteName}`
+            : `${team.nameEn} · Pro Sports — ${siteName}`,
+          description: isZh
+            ? `PGPA 视觉新闻社关于 ${team.nameZh}（${team.leagueZh}）的原创赛场摄影与比赛报道。`
+            : `Original ${team.nameEn} (${team.leagueEn}) match photography and coverage from PGPA Visual Newsroom.`,
+          canonicalUrl,
+          alternateEnUrl: toAbsoluteUrl(enPath, origin),
+          alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+          ogLocale,
+          ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+          ogType: 'website',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: isZh ? team.nameZh : team.nameEn,
+            url: canonicalUrl,
+          },
+        };
+      }
+    }
+
     const sectionTitles: Record<string, { en: string; zh: string; descEn: string; descZh: string }> = {
+      campus: {
+        en: 'Campus',
+        zh: '校园',
+        descEn: 'Point Grey Secondary varsity sports, student clubs, assemblies and campus documentary photography.',
+        descZh: 'Point Grey 中学校队赛事、学生社团与校园文化活动纪实摄影报道。',
+      },
+      'pro-sports': {
+        en: 'Pro Sports',
+        zh: '职业体育',
+        descEn: 'Pro sports matchday photography across Metro Vancouver covering Vancouver Canadians, Vancouver Rise FC, Vancouver FC and BC Lions.',
+        descZh: '大温哥华职业体育原创赛场摄影，涵盖 Vancouver Canadians、Vancouver Rise FC、Vancouver FC 与 BC Lions。',
+      },
+      ubc: {
+        en: 'UBC Thunderbirds',
+        zh: 'UBC 雷鸟队',
+        descEn: 'UBC Thunderbirds varsity athletics and Canada West sideline photography from Thunderbird Stadium.',
+        descZh: 'UBC 雷鸟队 Canada West 大学体育原创赛场摄影与战报。',
+      },
+      'supporter-culture': {
+        en: 'Vancouver Southsiders',
+        zh: 'Vancouver Southsiders',
+        descEn: 'Independent PGPA reporting on Vancouver Southsiders, matchday marches and supporter life in Vancouver.',
+        descZh: 'PGPA 独立记录温哥华球迷的赛前游行、看台文化与志愿者故事。',
+      },
       latest: {
         en: 'Recent Events',
         zh: '近期活动',
         descEn: 'Event-date archive of visual dispatches from PGPA Visual Newsroom across Metro Vancouver.',
         descZh: '按比赛与拍摄日期排列的 PGPA 视觉新闻社近期活动报道索引。',
       },
-      sports: {
-        en: 'Sports Coverage',
-        zh: '体育报道',
-        descEn: 'Pro sports and UBC Thunderbirds photography and match reporting across Metro Vancouver.',
-        descZh: '大温哥华地区职业体育与 UBC 雷鸟队原创赛场摄影与战报。',
-      },
-      'campus-life': {
-        en: 'Campus Sports & Life',
-        zh: '校园体育与生活',
-        descEn: 'Vancouver high school athletics and Point Grey Secondary campus documentary coverage.',
-        descZh: '温哥华高中校队赛事与校园文化活动纪实摄影报道。',
-      },
       cityscapes: {
-        en: 'Photo Essays',
-        zh: '风光与城市影像',
-        descEn: 'Urban, aerial and landscape single-frame photo essays from Metro Vancouver and beyond.',
+        en: 'Cityscapes',
+        zh: '城市景观',
+        descEn: 'Urban, aerial and landscape single-frame photography from Metro Vancouver and beyond.',
         descZh: '大温哥华、西雅图、北京与上海的城市航拍与自然风光单幅纪实作品。',
       },
       posters: {
@@ -504,9 +583,16 @@ export function generateSitemapXml(
     priority: string;
   }> = [
     { enPath: '/', zhPath: '/zh', priority: '1.0' },
-    { enPath: '/latest', zhPath: '/zh/latest', priority: '0.9' },
+    { enPath: '/campus', zhPath: '/zh/campus', priority: '0.9' },
     { enPath: '/sports', zhPath: '/zh/sports', priority: '0.9' },
-    { enPath: '/campus', zhPath: '/zh/campus', priority: '0.8' },
+    { enPath: '/ubc', zhPath: '/zh/ubc', priority: '0.9' },
+    { enPath: '/supporters', zhPath: '/zh/supporters', priority: '0.9' },
+    ...SUPPORTER_FEATURES_CONFIG.map((feature) => ({
+      enPath: getSupporterFeatureHref(feature.slug, 'en'),
+      zhPath: getSupporterFeatureHref(feature.slug, 'zh'),
+      priority: '0.9',
+    })),
+    { enPath: '/latest', zhPath: '/zh/latest', priority: '0.8' },
     { enPath: '/photo-essays', zhPath: '/zh/photo-essays', priority: '0.8' },
     { enPath: '/posters', zhPath: '/zh/posters', priority: '0.8' },
     { enPath: '/selected-coverage', zhPath: '/zh/selected-coverage', priority: '0.9' },

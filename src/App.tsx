@@ -1,25 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ARTICLES, CAMPUS_SUB_SECTIONS, NAV_SECTIONS, SPORTS_SUB_SECTIONS } from './data/articles';
-import { POSTER_EDITIONS, WEEKLY_MATCH_REPORTS } from './data/curatedArchive';
+import { ARTICLES, CAMPUS_SUB_SECTIONS, NAV_SECTIONS } from './data/articles';
+import { POSTER_EDITIONS } from './data/curatedArchive';
 import type {
   AlertFrequency,
   Article,
   CampusSubSection,
-  NavSectionId,
   PhotoEssayFilter,
   PosterEdition,
-  SportsSubSection,
   SubscriberRecord,
   ThemeMode,
-  WeeklyReportItem,
 } from './types/editorial';
 import {
   getAdjacentPosterIndex,
   getAdditionalChannelArticles,
   getAllChronologicalArticles,
-  getBreakingArticle,
   getChannelLayout,
-  getLatestNewsStories,
   getNextThemeMode,
   registerSubscriber,
   removeSubscriber,
@@ -28,18 +23,29 @@ import {
   toggleSavedArticleId,
 } from './utils/editorialLogic';
 import {
+  getAvailableUbcSports,
+  getCampusArticles,
+} from './utils/frontPageLayout';
+import {
   buildSearchHref,
   getAllAuthors,
   getArticleCanonicalPath,
   getLocalizedPath,
   getPosterCanonicalPath,
-  getSectionForChannel,
+  getSectionForArticle,
   getSectionHref,
   parseRoute,
 } from './utils/router';
 import { computePageSeoMeta } from './utils/seoMeta';
-import { ENABLE_EMAIL_ALERTS, Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
+import {
+  ENABLE_EMAIL_ALERTS,
+  Header,
+  type HeaderActiveSection,
+} from './components/Header';
+import { FrontPageView } from './components/FrontPageView';
+import { ProSportsSectionView } from './components/ProSportsSectionView';
+import { UbcSectionView } from './components/UbcSectionView';
+import { SupporterCultureView } from './components/SupporterCultureView';
 import { ChannelSectionBlock, type SectionPartitionOption } from './components/ChannelSectionBlock';
 import { PosterGallerySection } from './components/PosterGallerySection';
 import { PosterLightboxModal } from './components/PosterLightboxModal';
@@ -59,8 +65,6 @@ import {
   localizeCampusSubSections,
   localizeNavSections,
   localizePosters,
-  localizeSportsSubSections,
-  localizeWeeklyReports,
 } from './i18n/translations';
 
 const SAVED_STORAGE_KEY = 'pg_visual_newsroom_saved_v1';
@@ -123,7 +127,9 @@ function upsertMetaTag(attr: 'name' | 'property', key: string, content: string) 
 }
 
 function upsertAlternateLink(hreflang: string, href: string) {
-  let el = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${hreflang}"]`);
+  let el = document.querySelector<HTMLLinkElement>(
+    `link[rel="alternate"][hreflang="${hreflang}"]`,
+  );
   if (!el) {
     el = document.createElement('link');
     el.setAttribute('rel', 'alternate');
@@ -140,16 +146,15 @@ function NewsroomApp() {
     const initial = getCurrentBrowserUrl();
     const parsed = parseRoute(initial, ARTICLES, POSTER_EDITIONS);
     if (parsed.kind === 'article' && parsed.section) {
-      return getSectionHref(parsed.section);
+      return getSectionHref(parsed.section, parsed.isChinesePath ? 'zh' : 'en');
     }
     if (parsed.kind === 'poster') {
-      return '/posters';
+      return parsed.isChinesePath ? '/zh/posters' : '/posters';
     }
     return initial;
   });
 
-  const [activeSportsSub, setActiveSportsSub] = useState<SportsSubSection>('pro-sports');
-  const [activeCampusSub, setActiveCampusSub] = useState<CampusSubSection>('campus-sports');
+  const [activeCampusSub, setActiveCampusSub] = useState<CampusSubSection | 'all'>('all');
   const [activeEssayFilter, setActiveEssayFilter] = useState<PhotoEssayFilter>('all');
 
   const [subscribeOpen, setSubscribeOpen] = useState(false);
@@ -191,13 +196,10 @@ function NewsroomApp() {
     return parsedBg;
   }, [route, backgroundUrl]);
 
-  // Keep division states synced when navigating directly via URL query params
+  // Keep division and locale states synced when navigating directly via URL
   useEffect(() => {
-    if (route.sportsDivision && route.sportsDivision !== 'all') {
-      setActiveSportsSub(route.sportsDivision);
-    }
-    if (route.campusDivision && route.campusDivision !== 'all') {
-      setActiveCampusSub(route.campusDivision);
+    if (route.section === 'campus') {
+      setActiveCampusSub(route.campusDivision ?? 'all');
     }
     if (route.essayCategory) {
       setActiveEssayFilter(route.essayCategory);
@@ -205,7 +207,7 @@ function NewsroomApp() {
     if (route.langParam && route.langParam !== locale) {
       setLocale(route.langParam);
     }
-  }, [route.sportsDivision, route.campusDivision, route.essayCategory, route.langParam, locale, setLocale]);
+  }, [route.section, route.campusDivision, route.essayCategory, route.langParam, locale, setLocale]);
 
   // Listen to browser Back / Forward navigation and restore scroll position
   useEffect(() => {
@@ -285,17 +287,24 @@ function NewsroomApp() {
   const localizedPosters = locale === 'zh' ? postersZh : postersEn;
 
   const localizedNavSections = useMemo(() => localizeNavSections(NAV_SECTIONS, locale), [locale]);
-  const localizedSportsSubs = useMemo(
-    () => localizeSportsSubSections(SPORTS_SUB_SECTIONS, locale),
-    [locale],
-  );
   const localizedCampusSubs = useMemo(
     () => localizeCampusSubSections(CAMPUS_SUB_SECTIONS, locale),
     [locale],
   );
-  const localizedWeeklyReports = useMemo(
-    () => localizeWeeklyReports(WEEKLY_MATCH_REPORTS, locale),
-    [locale],
+
+  const campusPartitions = useMemo<SectionPartitionOption<CampusSubSection | 'all'>[]>(
+    () => [
+      {
+        id: 'all',
+        label: locale === 'zh' ? '全部校园' : 'All Campus',
+        deskNote:
+          locale === 'zh'
+            ? 'Point Grey 中学灰狗校队赛事、学生社团与校园活动全部纪实报道。'
+            : 'Point Grey Secondary varsity athletics, student clubs, assemblies and campus life.',
+      },
+      ...localizedCampusSubs,
+    ],
+    [locale, localizedCampusSubs],
   );
 
   const photoEssayPartitions = useMemo<SectionPartitionOption<PhotoEssayFilter>[]>(
@@ -326,6 +335,11 @@ function NewsroomApp() {
       },
     ],
     [locale],
+  );
+
+  const availableUbcSports = useMemo(
+    () => getAvailableUbcSports(localizedArticles),
+    [localizedArticles],
   );
 
   const activeSubscriber = subscribers[0] ?? null;
@@ -509,7 +523,7 @@ function NewsroomApp() {
       return;
     }
     const fallbackHref = selectedArticle
-      ? getSectionHref(getSectionForChannel(selectedArticle.channel), locale)
+      ? getSectionHref(getSectionForArticle(selectedArticle), locale)
       : getLocalizedPath('/', locale);
     navigateTo(fallbackHref, undefined, { replace: false });
   }, [selectedArticle, locale, navigateTo]);
@@ -569,22 +583,6 @@ function NewsroomApp() {
     }
     navigateTo(getLocalizedPath('/posters', locale));
   }, [locale, navigateTo]);
-
-  const handleSelectWeeklyReport = useCallback(
-    (report: WeeklyReportItem, event?: React.MouseEvent) => {
-      if (report.scrollToFolio) {
-        navigateTo(getLocalizedPath('/posters', locale), event);
-        return;
-      }
-      if (report.articleId) {
-        const matched = localizedArticles.find((a) => a.id === report.articleId);
-        if (matched) {
-          navigateTo(getArticleCanonicalPath(matched, locale), event);
-        }
-      }
-    },
-    [localizedArticles, locale, navigateTo],
-  );
 
   const handleSearchSubmit = useCallback(
     (query: string) => {
@@ -654,24 +652,12 @@ function NewsroomApp() {
     setSubscribers((prev) => removeSubscriber(prev, email));
   };
 
-  const handleSelectSportsPartition = useCallback(
-    (sub: SportsSubSection) => {
-      setActiveSportsSub(sub);
-      if (backgroundRoute.kind === 'section' && backgroundRoute.section === 'sports') {
-        navigateTo(getLocalizedPath(`/sports?division=${sub}`, locale), undefined, {
-          replace: true,
-          preserveScroll: true,
-        });
-      }
-    },
-    [backgroundRoute.kind, backgroundRoute.section, locale, navigateTo],
-  );
-
   const handleSelectCampusPartition = useCallback(
-    (sub: CampusSubSection) => {
+    (sub: CampusSubSection | 'all') => {
       setActiveCampusSub(sub);
-      if (backgroundRoute.kind === 'section' && backgroundRoute.section === 'campus-life') {
-        navigateTo(getLocalizedPath(`/campus?division=${sub}`, locale), undefined, {
+      if (backgroundRoute.kind === 'section' && backgroundRoute.section === 'campus') {
+        const rawHref = sub === 'all' ? '/campus' : `/campus?division=${sub}`;
+        navigateTo(getLocalizedPath(rawHref, locale), undefined, {
           replace: true,
           preserveScroll: true,
         });
@@ -694,38 +680,37 @@ function NewsroomApp() {
     [backgroundRoute.kind, backgroundRoute.section, locale, navigateTo],
   );
 
-  // Derived front-page & section data
-  const heroStory = useMemo(
-    () =>
-      localizedArticles.find((article) => article.placement === 'hero') ?? localizedArticles[0],
-    [localizedArticles],
-  );
-
-  const breakingStory = useMemo(
-    () => getBreakingArticle(localizedArticles),
-    [localizedArticles],
-  );
-
+  // Derived section data
   const allChronologicalArticles = useMemo(
     () => getAllChronologicalArticles(localizedArticles),
     [localizedArticles],
   );
 
-  const sportsLayouts = useMemo(
-    () => ({
-      'ubc-thunderbirds': getChannelLayout(localizedArticles, 'ubc-thunderbirds'),
-      'pro-sports': getChannelLayout(localizedArticles, 'pro-sports'),
-    }),
-    [localizedArticles],
+  const campusFilteredArticles = useMemo(
+    () => getCampusArticles(localizedArticles, activeCampusSub),
+    [localizedArticles, activeCampusSub],
   );
 
-  const campusLayouts = useMemo(
-    () => ({
-      'campus-sports': getChannelLayout(localizedArticles, 'campus-sports'),
-      'campus-events': getChannelLayout(localizedArticles, 'campus-events'),
-    }),
-    [localizedArticles],
-  );
+  const campusLayout = useMemo(() => {
+    if (activeCampusSub === 'all') {
+      const lead = campusFilteredArticles[0] ?? null;
+      const secondaryLead = campusFilteredArticles[1] ?? null;
+      const compact = campusFilteredArticles.slice(2, 10);
+      return { lead, secondaryLead, compact };
+    }
+    return getChannelLayout(localizedArticles, activeCampusSub);
+  }, [activeCampusSub, campusFilteredArticles, localizedArticles]);
+
+  const campusAdditional = useMemo(() => {
+    const shownIds = new Set(
+      [
+        campusLayout.lead?.id,
+        campusLayout.secondaryLead?.id,
+        ...campusLayout.compact.map((item) => item.id),
+      ].filter((id): id is string => Boolean(id)),
+    );
+    return campusFilteredArticles.filter((a) => !shownIds.has(a.id));
+  }, [campusFilteredArticles, campusLayout]);
 
   const filteredCityscapeArticles = useMemo(() => {
     const cityArticles = localizedArticles.filter((a) => a.channel === 'cityscapes');
@@ -738,49 +723,15 @@ function NewsroomApp() {
     [filteredCityscapeArticles],
   );
 
-  const currentSportsSubMeta = useMemo(
-    () =>
-      localizedSportsSubs.find((item) => item.id === activeSportsSub) ?? localizedSportsSubs[0],
-    [localizedSportsSubs, activeSportsSub],
-  );
-
-  const currentCampusSubMeta = useMemo(
-    () =>
-      localizedCampusSubs.find((item) => item.id === activeCampusSub) ?? localizedCampusSubs[0],
-    [localizedCampusSubs, activeCampusSub],
+  const currentCampusMeta = useMemo(
+    () => campusPartitions.find((item) => item.id === activeCampusSub) ?? campusPartitions[0],
+    [campusPartitions, activeCampusSub],
   );
 
   const currentEssayMeta = useMemo(
     () =>
       photoEssayPartitions.find((item) => item.id === activeEssayFilter) ?? photoEssayPartitions[0],
     [photoEssayPartitions, activeEssayFilter],
-  );
-
-  const currentSportsLayout = sportsLayouts[activeSportsSub];
-  const currentCampusLayout = campusLayouts[activeCampusSub];
-
-  // Deduplicate the front-page Recent Events rail against Hero and primary channel leads below
-  const frontPageLeadIds = useMemo(
-    () =>
-      [
-        heroStory.id,
-        currentSportsLayout.lead?.id,
-        currentSportsLayout.secondaryLead?.id,
-        currentCampusLayout.lead?.id,
-        cityscapesLayout.lead?.id,
-      ].filter((id): id is string => Boolean(id)),
-    [
-      heroStory.id,
-      currentSportsLayout.lead?.id,
-      currentSportsLayout.secondaryLead?.id,
-      currentCampusLayout.lead?.id,
-      cityscapesLayout.lead?.id,
-    ],
-  );
-
-  const latestStories = useMemo(
-    () => getLatestNewsStories(localizedArticles, frontPageLeadIds, 4),
-    [localizedArticles, frontPageLeadIds],
   );
 
   const allAuthors = useMemo(
@@ -820,7 +771,10 @@ function NewsroomApp() {
     if (explicit.length > 0) return explicit.slice(0, 4);
 
     return localizedArticles
-      .filter((a) => a.id !== selectedArticle.id && a.channel === selectedArticle.channel)
+      .filter(
+        (a) =>
+          a.id !== selectedArticle.id && a.primarySection === selectedArticle.primarySection,
+      )
       .slice(0, 3);
   }, [selectedArticle, localizedArticles]);
 
@@ -829,14 +783,7 @@ function NewsroomApp() {
     [localizedNavSections],
   );
 
-  const headerActiveSection:
-    | NavSectionId
-    | 'front-page'
-    | 'selected-coverage'
-    | 'search'
-    | 'saved'
-    | 'author'
-    | 'not-found' = useMemo(() => {
+  const headerActiveSection: HeaderActiveSection = useMemo(() => {
     if (route.kind === 'article' && route.section) return route.section;
     if (route.kind === 'poster') return 'posters';
     switch (backgroundRoute.kind) {
@@ -954,10 +901,87 @@ function NewsroomApp() {
 
       case 'section': {
         const sec = backgroundRoute.section;
+
+        if (sec === 'pro-sports') {
+          return (
+            <ProSportsSectionView
+              articles={localizedArticles}
+              activeTeamId={backgroundRoute.proTeamId}
+              onSelectArticle={handleSelectArticle}
+              onNavigate={navigateTo}
+            />
+          );
+        }
+
+        if (sec === 'ubc') {
+          return (
+            <UbcSectionView
+              articles={localizedArticles}
+              activeSportId={backgroundRoute.ubcSportId}
+              onSelectArticle={handleSelectArticle}
+              onNavigate={navigateTo}
+            />
+          );
+        }
+
+        if (sec === 'supporter-culture') {
+          return (
+            <SupporterCultureView
+              articles={localizedArticles}
+              featureSlug={backgroundRoute.supporterFeatureSlug}
+              activeTopicId={backgroundRoute.supporterTopicId}
+              onSelectArticle={handleSelectArticle}
+              onNavigate={navigateTo}
+            />
+          );
+        }
+
+        if (sec === 'campus' && campusLayout.lead) {
+          const moreTitle =
+            locale === 'zh'
+              ? `${t.moreInPrefix}${currentCampusMeta.label}`
+              : `${t.moreInPrefix} ${currentCampusMeta.label}`;
+          return (
+            <div>
+              <ChannelSectionBlock
+                sectionId="campus"
+                title={navSectionById.get('campus')?.label ?? t.campus}
+                deskNote={currentCampusMeta.deskNote}
+                leadStory={campusLayout.lead}
+                secondaryLeadStory={campusLayout.secondaryLead}
+                compactStories={campusLayout.compact}
+                onSelectArticle={handleSelectArticle}
+                isStandaloneView
+                partitions={campusPartitions}
+                activePartition={activeCampusSub}
+                onSelectPartition={handleSelectCampusPartition}
+                partitionsAriaLabel={t.campusDivisionsAria}
+              />
+              {campusAdditional.length > 0 && (
+                <>
+                  <div role="separator" className="border-t border-[var(--border-hairline)]" />
+                  <FilteredFeedView
+                    title={moreTitle}
+                    subtitle={t.archiveSubtitle}
+                    articles={campusAdditional}
+                    isEmbedded
+                    onSelectArticle={handleSelectArticle}
+                    onNavigate={navigateTo}
+                    onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
+                  />
+                </>
+              )}
+            </div>
+          );
+        }
+
         if (sec === 'latest') {
           return (
             <FilteredFeedView
-              title={navSectionById.get('latest')?.label ?? (locale === 'zh' ? '最新报道' : 'Latest Dispatches')}
+              title={
+                navSectionById.get('latest')?.label ??
+                (locale === 'zh' ? '近期活动' : 'Recent Events')
+              }
               subtitle={
                 navSectionById.get('latest')?.deskNote ??
                 (locale === 'zh'
@@ -982,94 +1006,6 @@ function NewsroomApp() {
           );
         }
 
-        if (sec === 'sports' && currentSportsLayout.lead) {
-          const additional = getAdditionalChannelArticles(
-            localizedArticles,
-            activeSportsSub,
-            currentSportsLayout,
-          );
-          const moreTitle =
-            locale === 'zh'
-              ? `${t.moreInPrefix}${currentSportsSubMeta.label}`
-              : `${t.moreInPrefix} ${currentSportsSubMeta.label}`;
-          return (
-            <div>
-              <ChannelSectionBlock
-                sectionId="sports"
-                title={navSectionById.get('sports')?.label ?? 'Sports'}
-                deskNote={currentSportsSubMeta.deskNote}
-                leadStory={currentSportsLayout.lead}
-                secondaryLeadStory={currentSportsLayout.secondaryLead}
-                compactStories={currentSportsLayout.compact}
-                onSelectArticle={handleSelectArticle}
-                isStandaloneView
-                partitions={localizedSportsSubs}
-                activePartition={activeSportsSub}
-                onSelectPartition={handleSelectSportsPartition}
-                partitionsAriaLabel={t.sportsDivisionsAria}
-              />
-              {additional.length > 0 && (
-                <>
-                  <div role="separator" className="border-t border-[var(--border-hairline)]" />
-                  <FilteredFeedView
-                    title={moreTitle}
-                    subtitle={t.archiveSubtitle}
-                    articles={additional}
-                    isEmbedded
-                    onSelectArticle={handleSelectArticle}
-                    onNavigate={navigateTo}
-                    onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
-                  />
-                </>
-              )}
-            </div>
-          );
-        }
-
-        if (sec === 'campus-life' && currentCampusLayout.lead) {
-          const additional = getAdditionalChannelArticles(
-            localizedArticles,
-            activeCampusSub,
-            currentCampusLayout,
-          );
-          const moreTitle =
-            locale === 'zh'
-              ? `${t.moreInPrefix}${currentCampusSubMeta.label}`
-              : `${t.moreInPrefix} ${currentCampusSubMeta.label}`;
-          return (
-            <div>
-              <ChannelSectionBlock
-                sectionId="campus-life"
-                title={navSectionById.get('campus-life')?.label ?? 'Campus'}
-                deskNote={currentCampusSubMeta.deskNote}
-                leadStory={currentCampusLayout.lead}
-                secondaryLeadStory={currentCampusLayout.secondaryLead}
-                compactStories={currentCampusLayout.compact}
-                onSelectArticle={handleSelectArticle}
-                isStandaloneView
-                partitions={localizedCampusSubs}
-                activePartition={activeCampusSub}
-                onSelectPartition={handleSelectCampusPartition}
-                partitionsAriaLabel={t.campusDivisionsAria}
-              />
-              {additional.length > 0 && (
-                <>
-                  <div role="separator" className="border-t border-[var(--border-hairline)]" />
-                  <FilteredFeedView
-                    title={moreTitle}
-                    subtitle={t.archiveSubtitle}
-                    articles={additional}
-                    isEmbedded
-                    onSelectArticle={handleSelectArticle}
-                    onNavigate={navigateTo}
-                    onClearFilter={() => navigateTo(getLocalizedPath('/', locale))}
-                  />
-                </>
-              )}
-            </div>
-          );
-        }
-
         if (sec === 'cityscapes' && cityscapesLayout.lead) {
           const additional = getAdditionalChannelArticles(
             filteredCityscapeArticles,
@@ -1078,13 +1014,13 @@ function NewsroomApp() {
           );
           const moreTitle =
             locale === 'zh'
-              ? `${t.moreInPrefix}${navSectionById.get('cityscapes')?.label ?? '风光与城市影像'}`
-              : `${t.moreInPrefix} ${navSectionById.get('cityscapes')?.label ?? 'Photo Essays'}`;
+              ? `${t.moreInPrefix}${navSectionById.get('cityscapes')?.label ?? '城市景观'}`
+              : `${t.moreInPrefix} ${navSectionById.get('cityscapes')?.label ?? 'Cityscapes'}`;
           return (
             <div>
               <ChannelSectionBlock
                 sectionId="cityscapes"
-                title={navSectionById.get('cityscapes')?.label ?? 'Photo Essays'}
+                title={navSectionById.get('cityscapes')?.label ?? 'Cityscapes'}
                 deskNote={currentEssayMeta.deskNote}
                 leadStory={cityscapesLayout.lead}
                 secondaryLeadStory={cityscapesLayout.secondaryLead}
@@ -1120,78 +1056,13 @@ function NewsroomApp() {
       case 'home':
       default:
         return (
-          <>
-            <HeroSection
-              breakingStory={breakingStory}
-              leadStory={heroStory}
-              latestStories={latestStories}
-              onSelectArticle={handleSelectArticle}
-              onNavigate={navigateTo}
-            />
-
-            <div role="separator" className="border-t border-[var(--border-hairline)]" />
-
-            {currentSportsLayout.lead && (
-              <ChannelSectionBlock
-                sectionId="sports"
-                title={navSectionById.get('sports')?.label ?? 'Sports'}
-                deskNote={currentSportsSubMeta.deskNote}
-                leadStory={currentSportsLayout.lead}
-                secondaryLeadStory={currentSportsLayout.secondaryLead}
-                compactStories={currentSportsLayout.compact}
-                onSelectArticle={handleSelectArticle}
-                onViewSection={(sec, e) => navigateTo(getSectionHref(sec, locale), e)}
-                partitions={localizedSportsSubs}
-                activePartition={activeSportsSub}
-                onSelectPartition={handleSelectSportsPartition}
-                partitionsAriaLabel={t.sportsDivisionsAria}
-              />
-            )}
-
-            <div role="separator" className="border-t border-[var(--border-hairline)]" />
-
-            {currentCampusLayout.lead && (
-              <ChannelSectionBlock
-                sectionId="campus-life"
-                title={navSectionById.get('campus-life')?.label ?? 'Campus'}
-                deskNote={currentCampusSubMeta.deskNote}
-                leadStory={currentCampusLayout.lead}
-                secondaryLeadStory={currentCampusLayout.secondaryLead}
-                compactStories={currentCampusLayout.compact}
-                onSelectArticle={handleSelectArticle}
-                onViewSection={(sec, e) => navigateTo(getSectionHref(sec, locale), e)}
-                partitions={localizedCampusSubs}
-                activePartition={activeCampusSub}
-                onSelectPartition={handleSelectCampusPartition}
-                partitionsAriaLabel={t.campusDivisionsAria}
-              />
-            )}
-
-            <div role="separator" className="border-t border-[var(--border-hairline)]" />
-
-            {cityscapesLayout.lead && (
-              <ChannelSectionBlock
-                sectionId="cityscapes"
-                title={navSectionById.get('cityscapes')?.label ?? 'Photo Essays'}
-                deskNote={currentEssayMeta.deskNote}
-                leadStory={cityscapesLayout.lead}
-                compactStories={cityscapesLayout.compact}
-                onSelectArticle={handleSelectArticle}
-                onViewSection={(sec, e) => navigateTo(getSectionHref(sec, locale), e)}
-                partitions={photoEssayPartitions}
-                activePartition={activeEssayFilter}
-                onSelectPartition={handleSelectEssayPartition}
-                partitionsAriaLabel={t.photoEssayFiltersAria}
-              />
-            )}
-
-            <div role="separator" className="border-t border-[var(--border-hairline)]" />
-
-            <PosterGallerySection
-              posters={localizedPosters}
-              onSelectPoster={handleSelectPoster}
-            />
-          </>
+          <FrontPageView
+            articles={localizedArticles}
+            posters={localizedPosters}
+            onSelectArticle={handleSelectArticle}
+            onSelectPoster={handleSelectPoster}
+            onNavigate={navigateTo}
+          />
         );
     }
   };
@@ -1202,20 +1073,19 @@ function NewsroomApp() {
       <div ref={backgroundShellRef}>
         <Header
           sections={localizedNavSections}
-          weeklyReports={localizedWeeklyReports}
           activeSection={headerActiveSection}
-          activeSportsSub={activeSportsSub}
+          activeProTeamId={backgroundRoute.proTeamId}
           activeCampusSub={activeCampusSub}
+          activeUbcSportId={backgroundRoute.ubcSportId}
+          availableUbcSports={availableUbcSports}
+          activeSupporterFeatureSlug={backgroundRoute.supporterFeatureSlug}
           searchQuery={route.kind === 'search' ? route.searchQuery ?? '' : ''}
           savedCount={savedIds.length}
           themeMode={themeMode}
           onCycleThemeMode={handleCycleThemeMode}
           onToggleLocale={handleToggleLocale}
           onNavigate={navigateTo}
-          onSelectWeeklyReport={handleSelectWeeklyReport}
           onSearchSubmit={handleSearchSubmit}
-          onOpenAssistant={() => setAssistantOpen(true)}
-          onOpenSubscribe={() => setSubscribeOpen(true)}
         />
 
         <main
@@ -1271,7 +1141,7 @@ function NewsroomApp() {
         initialPrompt={null}
         onOpenSiteSearch={(query) => {
           setAssistantOpen(false);
-          navigateTo(buildSearchHref({ q: query }));
+          navigateTo(buildSearchHref({ q: query }, locale));
         }}
         onClose={() => setAssistantOpen(false)}
       />
