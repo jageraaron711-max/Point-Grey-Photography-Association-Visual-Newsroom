@@ -256,7 +256,7 @@ export function ProSportsSectionView({
 
           <div
             data-testid="pro-articles-grid"
-            className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+            className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3"
           >
             {remainingArticles.map((article) => {
               const articleHref = getArticleCanonicalPath(article, locale);

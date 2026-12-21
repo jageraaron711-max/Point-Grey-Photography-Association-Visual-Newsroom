@@ -1091,7 +1091,7 @@ function NewsroomApp() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="newsroom-shell px-4 sm:px-6 lg:px-8 xl:px-10 focus:outline-none"
+          className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 focus:outline-none"
         >
           {renderMainView()}
         </main>

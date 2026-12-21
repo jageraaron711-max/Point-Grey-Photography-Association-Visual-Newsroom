@@ -68,8 +68,8 @@ export function FrontPageView({
           data-testid="front-pro-hero"
           className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-0 border-b border-[var(--border-hairline)] pb-7 lg:pb-9"
         >
-          {/* Left Dominant Lead (~67%: 8 of 12 columns so height aligns cleanly with right 2-story rail) */}
-          <article className="lg:col-span-8 lg:pr-8 xl:pr-10 lg:border-r lg:border-[var(--border-hairline)]">
+          {/* Left Dominant Lead (~60%: 7 of 12 columns) */}
+          <article className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-[var(--border-hairline)]">
             <a
               href={getArticleCanonicalPath(heroSlot.article, locale)}
               onClick={(e) => onSelectArticle(heroSlot.article, e)}
@@ -81,7 +81,7 @@ export function FrontPageView({
                   src={heroSlot.article.imageUrl}
                   alt={heroSlot.article.imageAlt}
                   aspect="16/9"
-                  sizes="(max-width: 1024px) 100vw, 62vw"
+                  sizes="(max-width: 1024px) 100vw, 60vw"
                   priority
                   className="transition-transform duration-500 group-hover:scale-[1.015]"
                 />
@@ -92,8 +92,8 @@ export function FrontPageView({
                 </span>
               </div>
 
-              <div className="mt-4 xl:mt-5 space-y-2.5 xl:space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] xl:text-[11.5px] tracking-[0.06em]">
+              <div className="mt-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tracking-[0.06em]">
                   <span className="font-semibold uppercase text-[var(--accent-blue)]">
                     {isZh ? '职业体育' : 'PRO SPORTS'} ·{' '}
                     {isZh ? heroSlot.team.nameZh : heroSlot.team.nameEn}
@@ -104,15 +104,15 @@ export function FrontPageView({
                   </span>
                 </div>
 
-                <h2 className="font-serif text-[25px] sm:text-[31px] lg:text-[34px] xl:text-[38px] 2xl:text-[42px] font-bold leading-[1.14] tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[var(--accent-blue)] transition-colors">
+                <h2 className="font-serif text-[25px] sm:text-[31px] lg:text-[34px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[var(--accent-blue)] transition-colors">
                   {heroSlot.article.headline}
                 </h2>
 
-                <p className="text-[14.5px] sm:text-[15px] xl:text-[16px] 2xl:text-[17px] leading-[1.62] text-[var(--text-secondary)] max-w-[74ch] line-clamp-2 sm:line-clamp-3">
+                <p className="text-[14.5px] sm:text-[15px] leading-[1.6] text-[var(--text-secondary)] line-clamp-2 sm:line-clamp-3">
                   {heroSlot.article.deck}
                 </p>
 
-                <p className="pt-0.5 font-mono text-[11.5px] xl:text-[12px] text-[var(--text-muted)]">
+                <p className="pt-0.5 font-mono text-[11.5px] text-[var(--text-muted)]">
                   {isZh
                     ? `摄影：${heroSlot.article.author}`
                     : `Photography by ${heroSlot.article.author}`}
@@ -123,7 +123,7 @@ export function FrontPageView({
 
           {/* Right Column: Remaining Featured Pro Teams (1 each, never duplicated) */}
           {model.secondaryProSlots.length > 0 && (
-            <div className="lg:col-span-4 lg:pl-8 xl:pl-10 flex flex-col justify-between">
+            <div className="lg:col-span-5 lg:pl-8 flex flex-col">
               {/* Mobile Compact Sub-Heading */}
               <div className="mb-3 flex items-baseline justify-between border-t-2 border-[var(--accent-rule)] pt-2.5 lg:hidden">
                 <span className="font-serif text-[17px] font-bold text-[var(--text-primary)]">
@@ -188,7 +188,7 @@ export function FrontPageView({
                             )}
                           </div>
 
-                          <h3 className="font-serif text-[19px] xl:text-[21px] 2xl:text-[22px] font-bold leading-[1.24] tracking-[-0.015em] text-[var(--text-primary)]">
+                          <h3 className="font-serif text-[20px] font-bold leading-[1.24] tracking-[-0.015em] text-[var(--text-primary)]">
                             <a
                               href={articleHref}
                               onClick={(e) => onSelectArticle(slot.article, e)}
@@ -258,7 +258,7 @@ export function FrontPageView({
       >
         {/* Column 1: Campus */}
         {model.campusStory && (
-          <div className="flex flex-col lg:pr-7 xl:pr-9 lg:border-r lg:border-[var(--border-hairline)]">
+          <div className="flex flex-col lg:pr-7 lg:border-r lg:border-[var(--border-hairline)]">
             <div className="mb-3.5 flex items-baseline justify-between border-t-2 border-[var(--accent-rule)] pt-2.5">
               <h2 className="font-serif text-[20px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
                 <a
@@ -334,7 +334,7 @@ export function FrontPageView({
 
         {/* Column 2: UBC */}
         {model.ubcStory && (
-          <div className="flex flex-col lg:px-7 xl:px-9 lg:border-r lg:border-[var(--border-hairline)]">
+          <div className="flex flex-col lg:px-7 lg:border-r lg:border-[var(--border-hairline)]">
             <div className="mb-3.5 flex items-baseline justify-between border-t-2 border-[var(--accent-rule)] pt-2.5">
               <h2 className="font-serif text-[20px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
                 <a
@@ -409,7 +409,7 @@ export function FrontPageView({
 
         {/* Column 3: Vancouver Southsiders (Separate sibling links; NEVER nested <a>) */}
         {model.supporterStory && (
-          <div className="flex flex-col lg:pl-7 xl:pl-9">
+          <div className="flex flex-col lg:pl-7">
             <div className="mb-3.5 flex items-baseline justify-between border-t-2 border-[var(--accent-rule)] pt-2.5">
               <h2 className="font-serif text-[20px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
                 <a
@@ -566,12 +566,12 @@ export function FrontPageView({
                           {essay.venue ? ` · ${essay.venue}` : ''}
                         </p>
                       </div>
-                      <div className="w-20 xl:w-28 shrink-0 overflow-hidden bg-[var(--bg-image-placeholder)]">
+                      <div className="w-20 shrink-0 overflow-hidden bg-[var(--bg-image-placeholder)]">
                         <EditorialImage
                           src={essay.imageUrl}
                           alt={essay.imageAlt}
                           aspect="4/3"
-                          sizes="112px"
+                          sizes="80px"
                         />
                       </div>
                     </a>
@@ -584,7 +584,7 @@ export function FrontPageView({
 
         {/* Single STORMFRAME Poster Preview (5 cols) */}
         {model.featuredPoster && (
-          <div className="lg:col-span-5 lg:pl-8 xl:pl-10">
+          <div className="lg:col-span-5 lg:pl-8">
             <div className="mb-4 flex items-baseline justify-between border-t border-[var(--border-strong)] pt-3">
               <h2 className="font-serif text-[18px] font-bold text-[var(--text-primary)]">
                 STORMFRAME
@@ -605,9 +605,9 @@ export function FrontPageView({
               <a
                 href={getPosterCanonicalPath(model.featuredPoster, locale)}
                 onClick={(e) => onSelectPoster(model.featuredPoster!, e)}
-                className="group flex items-start gap-4 xl:gap-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
+                className="group flex items-start gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
               >
-                <div className="w-28 sm:w-32 xl:w-40 shrink-0 border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2 transition-colors group-hover:border-[var(--accent-blue)]">
+                <div className="w-28 sm:w-32 shrink-0 border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2 transition-colors group-hover:border-[var(--accent-blue)]">
                   <div className="aspect-[4/5] w-full overflow-hidden bg-white">
                     <EditorialImage
                       src={model.featuredPoster.imageUrl}

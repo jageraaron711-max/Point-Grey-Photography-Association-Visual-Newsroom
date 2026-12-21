@@ -31,7 +31,7 @@ export function Footer({
 
   return (
     <footer className="mt-12 border-t-2 border-[var(--accent-rule)] bg-[var(--bg-canvas)]">
-      <div className="newsroom-shell px-4 py-10 sm:px-6 lg:px-8 xl:px-10">
+      <div className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 border-b border-[var(--border-hairline)] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-md">
             <a

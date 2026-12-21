@@ -75,19 +75,6 @@ html.dark {
   font-family: var(--font-masthead);
 }
 
-.newsroom-shell {
-  width: 100%;
-  max-width: 1360px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-@media (min-width: 1440px) {
-  .newsroom-shell {
-    max-width: min(94vw, 2120px);
-  }
-}
-
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

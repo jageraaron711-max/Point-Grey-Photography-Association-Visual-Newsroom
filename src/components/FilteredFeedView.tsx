@@ -210,7 +210,7 @@ export function FilteredFeedView({
                   {t.matchingArticlesHeading} ({articles.length})
                 </h2>
               )}
-              <div className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
                 {articles.map((article) => {
                   const href = getArticleCanonicalPath(article, locale);
                   const authorHref = getAuthorHref(article.author, locale);
@@ -283,7 +283,7 @@ export function FilteredFeedView({
               <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--text-muted)] border-b border-[var(--border-hairline)] pb-2 mb-6">
                 {t.matchingPostersHeading} ({posters.length})
               </h2>
-              <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                 {posters.map((poster) => {
                   const href = getPosterCanonicalPath(poster, locale);
                   return (
