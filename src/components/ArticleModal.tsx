@@ -317,7 +317,7 @@ export function ArticleModal({
     >
       <div
         ref={dialogRef}
-        className="relative flex h-full w-full max-w-[920px] flex-col overflow-hidden border border-[var(--accent-rule)] bg-[var(--bg-elevated)] sm:h-auto sm:max-h-[92vh]"
+        className="relative flex h-full w-full max-w-[920px] xl:max-w-[1060px] 2xl:max-w-[1160px] flex-col overflow-hidden border border-[var(--accent-rule)] bg-[var(--bg-elevated)] sm:h-auto sm:max-h-[92vh]"
       >
         {/* Fixed Reader Bar */}
         <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-3 sm:px-8">

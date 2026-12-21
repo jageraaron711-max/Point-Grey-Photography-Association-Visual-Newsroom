@@ -217,7 +217,7 @@ export function Header({
 
       <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
         {/* Top Row: Clean, Zero-Overlap Masthead Bar (320px through 1440px+, including 768px tablet) */}
-        <div className="mx-auto flex h-14 sm:h-16 max-w-[1360px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+        <div className="newsroom-shell flex h-14 sm:h-16 items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 xl:px-10">
           {/* Left: Mobile/Tablet Menu Toggle + Brand Mark */}
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <button
@@ -355,7 +355,7 @@ export function Header({
           ref={desktopNavRef}
           className="hidden lg:block border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
         >
-          <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-6 lg:px-8">
+          <div className="newsroom-shell flex items-center justify-between gap-4 px-6 lg:px-8 xl:px-10">
             <nav
               aria-label={t.primarySectionsAria}
               className="flex items-center gap-5 xl:gap-6"
@@ -849,7 +849,7 @@ export function Header({
           }
           className="hidden lg:block bg-[#0B2341] dark:bg-[#0D1D36] text-white border-b border-white/10"
         >
-          <div className="mx-auto flex min-h-10 max-w-[1360px] items-center justify-between gap-4 px-6 lg:px-8 text-[12.5px]">
+          <div className="newsroom-shell flex min-h-10 items-center justify-between gap-4 px-6 lg:px-8 xl:px-10 text-[12.5px]">
             {(activeSection === 'front-page' || activeSection === 'pro-sports') && (
               <>
                 <div className="flex items-center gap-4 min-w-0">
@@ -1058,7 +1058,7 @@ export function Header({
       <div className="lg:hidden">
         {/* Compact Utility Sub-Strip: Selected Coverage · Contact · Saved */}
         <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 sm:px-6 py-2">
-          <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2 text-[11.5px] text-[var(--text-secondary)]">
+          <div className="newsroom-shell flex items-center justify-between gap-2 text-[11.5px] text-[var(--text-secondary)]">
             <div className="flex items-center gap-3 min-w-0">
               <a
                 href={selectedCoverageHref}
@@ -1101,7 +1101,7 @@ export function Header({
           data-testid="mobile-primary-sections-bar"
           className="bg-[#0B2341] dark:bg-[#0D1D36] text-white"
         >
-          <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 sm:px-6 py-2 text-[12.5px] font-medium">
+          <div className="newsroom-shell flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 sm:px-6 py-2 text-[12.5px] font-medium">
             <a
               href={campusAllHref}
               onClick={(e) => handleLinkClick(campusAllHref, e)}
