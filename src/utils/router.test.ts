@@ -16,8 +16,12 @@ import {
   DEFAULT_SITE_ORIGIN,
   generateRobotsTxt,
   generateSitemapXml,
+  HOME_META_DESCRIPTION_EN,
   injectSeoIntoHtml,
+  isAuthorProfileIndexable,
+  PREFERRED_SITE_NAME,
 } from './seoMeta';
+import { PRO_TEAMS_CONFIG } from '../config/sections';
 
 // Baseline 37 published legacy IDs that must always continue resolving
 const BASELINE_37_LEGACY_IDS = [
@@ -341,5 +345,148 @@ test('SEO metadata omits unverified datePublished, emits bilingual hreflang & og
   assert.equal(sitemap.includes('<lastmod>2026-12-19</lastmod>'), true);
 
   const robots = generateRobotsTxt(DEFAULT_SITE_ORIGIN);
+  assert.match(robots, /User-agent: Googlebot/);
+  assert.match(robots, /User-agent: Googlebot-Image/);
   assert.match(robots, /Sitemap: https:\/\/pgpavisualnewsroom\.netlify\.app\/sitemap\.xml/);
+});
+
+test('Google Search optimization: official identity, homepage meta, non-duplicate WebSite JSON-LD, noindex rules, and unique descriptions', () => {
+  const articlesZh = localizeArticles(ARTICLES, 'zh');
+  const postersZh = localizePosters(POSTER_EDITIONS, 'zh');
+
+  // 1. Homepage identity, exact title, exact description, and authoritative WebSite JSON-LD
+  const homeEn = computePageSeoMeta({
+    route: parseRoute('/', ARTICLES, POSTER_EDITIONS),
+    articlesEn: ARTICLES,
+    articlesZh,
+    postersEn: POSTER_EDITIONS,
+    postersZh,
+    locale: 'en',
+    origin: DEFAULT_SITE_ORIGIN,
+  });
+  assert.equal(homeEn.title, PREFERRED_SITE_NAME);
+  assert.equal(homeEn.description, HOME_META_DESCRIPTION_EN);
+  assert.equal(homeEn.ogSiteName, PREFERRED_SITE_NAME);
+  assert.equal(homeEn.robots, 'index, follow');
+  assert.equal(homeEn.canonicalUrl, `${DEFAULT_SITE_ORIGIN}/`);
+  assert.equal(homeEn.jsonLd['@type'], 'WebSite');
+  assert.equal(homeEn.jsonLd.name, PREFERRED_SITE_NAME);
+
+  // 2. Utility & 404 pages use noindex and NEVER duplicate WebSite JSON-LD
+  for (const utilityPath of ['/search?q=whitecaps', '/saved', '/latest', '/does-not-exist']) {
+    const seo = computePageSeoMeta({
+      route: parseRoute(utilityPath, ARTICLES, POSTER_EDITIONS),
+      articlesEn: ARTICLES,
+      articlesZh,
+      postersEn: POSTER_EDITIONS,
+      postersZh,
+      locale: 'en',
+      origin: DEFAULT_SITE_ORIGIN,
+    });
+    assert.ok(seo.robots.startsWith('noindex'), `${utilityPath} must be noindex`);
+    assert.notEqual(
+      seo.jsonLd['@type'],
+      'WebSite',
+      `${utilityPath} must not duplicate WebSite JSON-LD`,
+    );
+    assert.equal(seo.ogSiteName, PREFERRED_SITE_NAME);
+  }
+
+  // 3. Sitelink-aligned primary destination titles
+  const expectedTitles: Array<[string, string]> = [
+    ['/sports', 'Professional Sports — PGPA Visual Newsroom'],
+    ['/campus', 'Campus — PGPA Visual Newsroom'],
+    ['/ubc', 'UBC Thunderbirds — PGPA Visual Newsroom'],
+    ['/photo-essays', 'Photo Essays — PGPA Visual Newsroom'],
+    ['/about', 'About Us — PGPA Visual Newsroom'],
+    ['/contact', 'Contact — PGPA Visual Newsroom'],
+  ];
+  for (const [path, expectedTitle] of expectedTitles) {
+    const seo = computePageSeoMeta({
+      route: parseRoute(path, ARTICLES, POSTER_EDITIONS),
+      articlesEn: ARTICLES,
+      articlesZh,
+      postersEn: POSTER_EDITIONS,
+      postersZh,
+      locale: 'en',
+      origin: DEFAULT_SITE_ORIGIN,
+    });
+    assert.equal(seo.title, expectedTitle);
+    assert.equal(seo.robots, 'index, follow');
+    assert.equal(seo.ogSiteName, PREFERRED_SITE_NAME);
+  }
+
+  // 4. Unique descriptions for every article, pro team page, and author profile
+  const articleDescs = new Set<string>();
+  for (const article of ARTICLES) {
+    const seo = computePageSeoMeta({
+      route: parseRoute(getArticleCanonicalPath(article, 'en'), ARTICLES, POSTER_EDITIONS),
+      articlesEn: ARTICLES,
+      articlesZh,
+      postersEn: POSTER_EDITIONS,
+      postersZh,
+      locale: 'en',
+      origin: DEFAULT_SITE_ORIGIN,
+    });
+    assert.equal(seo.robots, 'index, follow');
+    assert.notEqual(seo.canonicalUrl, `${DEFAULT_SITE_ORIGIN}/`);
+    articleDescs.add(seo.description);
+  }
+  assert.equal(articleDescs.size, ARTICLES.length);
+
+  const teamDescs = new Set<string>();
+  for (const team of PRO_TEAMS_CONFIG) {
+    const seo = computePageSeoMeta({
+      route: parseRoute(`/sports?team=${team.id}`, ARTICLES, POSTER_EDITIONS),
+      articlesEn: ARTICLES,
+      articlesZh,
+      postersEn: POSTER_EDITIONS,
+      postersZh,
+      locale: 'en',
+      origin: DEFAULT_SITE_ORIGIN,
+    });
+    assert.equal(seo.robots, 'index, follow');
+    assert.ok(seo.description.includes(team.nameEn));
+    teamDescs.add(seo.description);
+  }
+  assert.equal(teamDescs.size, PRO_TEAMS_CONFIG.length);
+
+  const authors = getAllAuthors(ARTICLES, POSTER_EDITIONS);
+  const authorDescs = new Set<string>();
+  for (const author of authors) {
+    const seo = computePageSeoMeta({
+      route: parseRoute(`/authors/${author.slug}`, ARTICLES, POSTER_EDITIONS),
+      articlesEn: ARTICLES,
+      articlesZh,
+      postersEn: POSTER_EDITIONS,
+      postersZh,
+      locale: 'en',
+      origin: DEFAULT_SITE_ORIGIN,
+    });
+    authorDescs.add(seo.description);
+    assert.equal(
+      seo.robots,
+      isAuthorProfileIndexable(author) ? 'index, follow' : 'noindex, follow',
+    );
+  }
+  assert.equal(authorDescs.size, authors.length);
+
+  // 5. Sitemap excludes noindex pages (/search, /saved, /latest, thin single-item authors)
+  const sitemap = generateSitemapXml(ARTICLES, POSTER_EDITIONS, DEFAULT_SITE_ORIGIN);
+  assert.equal(sitemap.includes('/search'), false);
+  assert.equal(sitemap.includes('/saved'), false);
+  assert.equal(sitemap.includes('/latest'), false);
+  assert.equal(sitemap.includes('/authors/aaron-peng'), true);
+  assert.equal(sitemap.includes('/authors/amber-hao'), false);
+  assert.equal(sitemap.includes('/authors/tiger-zhao'), false);
+
+  // 6. injectSeoIntoHtml preserves google-site-verification, emits og:site_name + robots, and avoids duplicate JSON-LD
+  const templateWithVerification =
+    '<!doctype html><html lang="en"><head><meta name="google-site-verification" content="0cm6q28oKqbKP2sbA3Q9fcHFTWp0zd8pP3TCJm-gEa8" /><title>Old</title><script type="application/ld+json">{"@type":"Old"}</script></head><body></body></html>';
+  const renderedHome = injectSeoIntoHtml(templateWithVerification, homeEn, 'en');
+  assert.match(renderedHome, /content="0cm6q28oKqbKP2sbA3Q9fcHFTWp0zd8pP3TCJm-gEa8"/);
+  assert.match(renderedHome, /property="og:site_name" content="PGPA Visual Newsroom"/);
+  assert.match(renderedHome, /name="robots" content="index, follow"/);
+  const ldScripts = renderedHome.match(/type="application\/ld\+json"/g) ?? [];
+  assert.equal(ldScripts.length, 1);
 });

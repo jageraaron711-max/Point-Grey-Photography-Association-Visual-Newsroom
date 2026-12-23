@@ -6,6 +6,7 @@ import {
   getPosterCanonicalPath,
   getSectionHref,
   getSupporterFeatureHref,
+  type AuthorProfile,
   type ParsedRoute,
 } from './router';
 import {
@@ -13,9 +14,19 @@ import {
   getSupporterFeatureBySlug,
   SUPPORTER_FEATURES_CONFIG,
 } from '../config/sections';
+import { getProSportsArticles } from './frontPageLayout';
 
 export const DEFAULT_SITE_ORIGIN = 'https://pgpavisualnewsroom.netlify.app';
+export const PREFERRED_SITE_NAME = 'PGPA Visual Newsroom';
+export const HOME_META_DESCRIPTION_EN =
+  'Independent visual journalism covering professional sports, university athletics, campus events and community stories across Metro Vancouver.';
+export const HOME_META_DESCRIPTION_ZH =
+  '独立视觉新闻出版物，记录大温哥华地区的职业体育、大学体育、校园活动与社区故事。';
+
 const DEFAULT_OG_IMAGE = '/assets/aistudio/b4df300e7e1f79812ec1845d957f863b_b3800a46.jpg';
+const OFFICIAL_LOGO_PATH = '/favicon-192x192.png';
+
+export type RobotsDirective = 'index, follow' | 'noindex, follow' | 'noindex, nofollow';
 
 export interface PageSeoMeta {
   title: string;
@@ -23,10 +34,21 @@ export interface PageSeoMeta {
   canonicalUrl: string;
   alternateEnUrl: string;
   alternateZhUrl: string;
+  ogSiteName: string;
   ogLocale: 'en_CA' | 'zh_CN';
   ogImage: string;
   ogType: 'website' | 'article';
+  robots: RobotsDirective;
   jsonLd: Record<string, unknown>;
+}
+
+/**
+ * Author profiles with fewer than 2 total credited works (articles + posters)
+ * are treated as thin archive pages: kept accessible with rel="follow" so
+ * crawlers discover the full story, while marked noindex and excluded from the sitemap.
+ */
+export function isAuthorProfileIndexable(author: Pick<AuthorProfile, 'articles' | 'posters'>): boolean {
+  return author.articles.length + author.posters.length >= 2;
 }
 
 function toAbsoluteUrl(pathOrUrl: string, origin: string): string {
@@ -34,6 +56,73 @@ function toAbsoluteUrl(pathOrUrl: string, origin: string): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const cleanPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
   return `${cleanOrigin}${cleanPath}`;
+}
+
+function buildAuthorDescription(
+  author: AuthorProfile | undefined,
+  fallbackName: string,
+  locale: Locale,
+): string {
+  const isZh = locale === 'zh';
+  if (!author) {
+    return isZh
+      ? `${fallbackName} 在 PGPA 视觉新闻社的署名档案与原创作品索引。`
+      : `Contributor archive for ${fallbackName} at PGPA Visual Newsroom.`;
+  }
+
+  const articleCount = author.articles.length;
+  const posterCount = author.posters.length;
+  const uniqueBeats = Array.from(
+    new Set(author.articles.map((article) => article.categoryLabel).filter(Boolean)),
+  ).slice(0, 3);
+
+  if (isZh) {
+    if (articleCount > 0 && posterCount > 0) {
+      const beatText = uniqueBeats.length > 0 ? `，涵盖${uniqueBeats.join('、')}` : '';
+      return `${author.name} 在 PGPA 视觉新闻社发布 ${articleCount} 篇原创影像报道并参与 ${posterCount} 幅 STORMFRAME 海报创作${beatText}。`;
+    }
+    if (articleCount > 0) {
+      const beatText = uniqueBeats.length > 0 ? `，报道涵盖${uniqueBeats.join('、')}` : '';
+      return `${author.name} 在 PGPA 视觉新闻社发布 ${articleCount} 篇大温哥华原创摄影报道${beatText}。`;
+    }
+    if (posterCount > 0) {
+      return `${author.name} 在 PGPA 视觉新闻社 STORMFRAME 栏目中署名设计或拍摄 ${posterCount} 幅编辑海报作品。`;
+    }
+    return `${author.name} 在 PGPA 视觉新闻社的贡献者档案。`;
+  }
+
+  if (articleCount > 0 && posterCount > 0) {
+    const beatText = uniqueBeats.length > 0 ? ` covering ${uniqueBeats.join(', ')}` : '';
+    return `${author.name} — PGPA Visual Newsroom contributor with ${articleCount} published ${articleCount === 1 ? 'dispatch' : 'dispatches'} and ${posterCount} STORMFRAME poster ${posterCount === 1 ? 'credit' : 'credits'}${beatText}.`;
+  }
+  if (articleCount > 0) {
+    const beatText = uniqueBeats.length > 0 ? ` covering ${uniqueBeats.join(', ')}` : '';
+    return `${author.name} — PGPA Visual Newsroom photojournalist with ${articleCount} published ${articleCount === 1 ? 'dispatch' : 'dispatches'}${beatText} across Metro Vancouver.`;
+  }
+  if (posterCount > 0) {
+    return `${author.name} — PGPA Visual Newsroom graphic designer credited on ${posterCount} STORMFRAME editorial ${posterCount === 1 ? 'poster' : 'posters'}.`;
+  }
+  return `Contributor profile for ${author.name} at PGPA Visual Newsroom.`;
+}
+
+function buildTeamDescription(
+  team: NonNullable<ReturnType<typeof getProTeamById>>,
+  teamArticles: Article[],
+  locale: Locale,
+): string {
+  const isZh = locale === 'zh';
+  const count = teamArticles.length;
+  const venues = Array.from(
+    new Set(teamArticles.map((article) => article.venue).filter(Boolean)),
+  ).slice(0, 2);
+
+  if (isZh) {
+    const venuePart = venues.length > 0 ? `，拍摄地点包括${venues.join('、')}` : '';
+    return `PGPA 视觉新闻社收录 ${count} 篇 ${team.nameZh}（${team.leagueZh} · ${team.sportZh}）原创赛场摄影报道${venuePart}。`;
+  }
+
+  const venuePart = venues.length > 0 ? ` photographed at ${venues.join(' and ')}` : '';
+  return `${count} original ${team.nameEn} (${team.leagueEn} ${team.sportEn.toLowerCase()}) matchday photography ${count === 1 ? 'dispatch' : 'dispatches'}${venuePart} by PGPA Visual Newsroom.`;
 }
 
 export function computePageSeoMeta(params: {
@@ -56,22 +145,45 @@ export function computePageSeoMeta(params: {
   } = params;
 
   const isZh = locale === 'zh';
+  const cleanOrigin = origin.replace(/\/+$/, '');
   const ogLocale: 'en_CA' | 'zh_CN' = isZh ? 'zh_CN' : 'en_CA';
-  const siteName = isZh ? 'PGPA 视觉新闻社' : 'PGPA Visual Newsroom';
-  const defaultDesc = isZh
-    ? 'PGPA 视觉新闻社是由青年主导的视觉新闻出版物，记录大温哥华地区的体育赛事、校园生活与社区日常。'
-    : 'PGPA Visual Newsroom is a youth-led publication covering sports, schools and community life across Metro Vancouver.';
+  const siteTitleBrand = isZh ? 'PGPA 视觉新闻社' : PREFERRED_SITE_NAME;
+  const homeUrl = toAbsoluteUrl('/', origin);
+  const logoUrl = toAbsoluteUrl(OFFICIAL_LOGO_PATH, origin);
+  const defaultDesc = isZh ? HOME_META_DESCRIPTION_ZH : HOME_META_DESCRIPTION_EN;
   const localizedArticles = isZh ? articlesZh : articlesEn;
   const localizedPosters = isZh ? postersZh : postersEn;
 
-  const websiteJsonLd = {
+  const publisherOrg = {
+    '@type': 'Organization',
+    '@id': `${cleanOrigin}/#organization`,
+    name: PREFERRED_SITE_NAME,
+    url: homeUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: logoUrl,
+      width: 192,
+      height: 192,
+    },
+  };
+
+  const websiteReference = {
+    '@type': 'WebSite',
+    '@id': `${cleanOrigin}/#website`,
+    name: PREFERRED_SITE_NAME,
+    url: homeUrl,
+  };
+
+  const homeWebsiteJsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'PGPA Visual Newsroom',
-    alternateName: 'PGPA 视觉新闻社',
-    url: toAbsoluteUrl(getLocalizedPath('/', locale), origin),
+    '@id': `${cleanOrigin}/#website`,
+    name: PREFERRED_SITE_NAME,
+    alternateName: ['PGPA', 'PGPA 视觉新闻社'],
+    url: homeUrl,
     description: defaultDesc,
     inLanguage: isZh ? 'zh-CN' : 'en-CA',
+    publisher: publisherOrg,
   };
 
   if (route.kind === 'article' && route.articleId) {
@@ -95,15 +207,12 @@ export function computePageSeoMeta(params: {
           '@type': 'WebPage',
           '@id': canonicalUrl,
         },
+        isPartOf: websiteReference,
         author: {
           '@type': 'Person',
           name: article.author,
         },
-        publisher: {
-          '@type': 'Organization',
-          name: 'PGPA Visual Newsroom',
-          url: toAbsoluteUrl('/', origin),
-        },
+        publisher: publisherOrg,
         inLanguage: isZh ? 'zh-CN' : 'en-CA',
       };
 
@@ -122,14 +231,16 @@ export function computePageSeoMeta(params: {
       }
 
       return {
-        title: `${article.headline} — ${siteName}`,
+        title: `${article.headline} — ${siteTitleBrand}`,
         description: article.deck,
         canonicalUrl,
         alternateEnUrl,
         alternateZhUrl,
+        ogSiteName: PREFERRED_SITE_NAME,
         ogLocale,
         ogImage,
         ogType: 'article',
+        robots: 'index, follow',
         jsonLd,
       };
     }
@@ -144,14 +255,16 @@ export function computePageSeoMeta(params: {
       const ogImage = toAbsoluteUrl(poster.imageUrl, origin);
 
       return {
-        title: `${poster.editionCode} · ${poster.title} — STORMFRAME — ${siteName}`,
+        title: `${poster.editionCode} · ${poster.title} — STORMFRAME — ${siteTitleBrand}`,
         description: poster.subtitle,
         canonicalUrl,
         alternateEnUrl: toAbsoluteUrl(enPath, origin),
         alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+        ogSiteName: PREFERRED_SITE_NAME,
         ogLocale,
         ogImage,
         ogType: 'article',
+        robots: 'index, follow',
         jsonLd: {
           '@context': 'https://schema.org',
           '@type': 'VisualArtwork',
@@ -159,14 +272,12 @@ export function computePageSeoMeta(params: {
           description: poster.subtitle,
           image: ogImage,
           url: canonicalUrl,
+          isPartOf: websiteReference,
           creator: {
             '@type': 'Person',
             name: poster.photographer,
           },
-          publisher: {
-            '@type': 'Organization',
-            name: 'PGPA Visual Newsroom',
-          },
+          publisher: publisherOrg,
         },
       };
     }
@@ -176,22 +287,27 @@ export function computePageSeoMeta(params: {
     const enPath = '/about';
     const zhPath = '/zh/about';
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+    const description = isZh
+      ? '了解 Point Grey Photography Association（PGPA）的独立视觉新闻使命、编辑团队、更正规范、图片授权与隐私说明。'
+      : 'About Point Grey Photography Association (PGPA), our independent youth-led visual journalism mission, editorial standards, contributors and corrections policy.';
     return {
-      title: isZh ? `关于 PGPA 与编辑规范 — ${siteName}` : `About PGPA & Editorial Standards — ${siteName}`,
-      description: isZh
-        ? '了解 Point Grey Photography Association（PGPA）及其青年主导的视觉新闻使命、成员署名、更正规范、图片使用条款与隐私说明。'
-        : 'Point Grey Photography Association (PGPA) mission, contributor masthead, corrections policy, photo use rights and privacy notice.',
+      title: isZh ? `关于我们 — ${siteTitleBrand}` : `About Us — ${PREFERRED_SITE_NAME}`,
+      description,
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
+      robots: 'index, follow',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'AboutPage',
-        name: `About ${siteName}`,
+        name: isZh ? `关于我们 — ${siteTitleBrand}` : `About Us — ${PREFERRED_SITE_NAME}`,
+        description,
         url: canonicalUrl,
+        isPartOf: websiteReference,
       },
     };
   }
@@ -200,22 +316,27 @@ export function computePageSeoMeta(params: {
     const enPath = '/contact';
     const zhPath = '/zh/contact';
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+    const description = isZh
+      ? '联系 PGPA 视觉新闻社编辑部：媒体核验、事实更正、图片授权合作或校园照片下架请求。'
+      : 'Contact PGPA Visual Newsroom for media verification, factual corrections, photo licensing inquiries and image removal requests.';
     return {
-      title: isZh ? `联系编辑部与更正入口 — ${siteName}` : `Contact & Corrections — ${siteName}`,
-      description: isZh
-        ? '向 PGPA 视觉新闻社提交媒体核验、事实更正、图片授权或校园照片下架请求。'
-        : 'Reach PGPA Visual Newsroom for media verification, factual corrections, photo licensing or image removal requests.',
+      title: isZh ? `联系我们 — ${siteTitleBrand}` : `Contact — ${PREFERRED_SITE_NAME}`,
+      description,
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
+      robots: 'index, follow',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'ContactPage',
-        name: `Contact ${siteName}`,
+        name: isZh ? `联系我们 — ${siteTitleBrand}` : `Contact — ${PREFERRED_SITE_NAME}`,
+        description,
         url: canonicalUrl,
+        isPartOf: websiteReference,
       },
     };
   }
@@ -224,22 +345,27 @@ export function computePageSeoMeta(params: {
     const enPath = '/selected-coverage';
     const zhPath = '/zh/selected-coverage';
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+    const description = isZh
+      ? 'PGPA 视觉新闻社精选原创体育与现场报道合集，明确区分赛场摄影与赛前球迷文化纪实。'
+      : 'Selected original sports and supporter-culture coverage by PGPA Visual Newsroom photographers across Metro Vancouver.';
     return {
-      title: isZh ? `精选体育与现场作品 — ${siteName}` : `Selected Coverage — ${siteName}`,
-      description: isZh
-        ? 'PGPA 视觉新闻社精选原创体育与现场报道合集，明确区分赛场摄影与赛前球迷文化纪实。'
-        : 'Selected original sports and supporter-culture coverage by PGPA Visual Newsroom photographers across Metro Vancouver.',
+      title: isZh ? `精选报道 — ${siteTitleBrand}` : `Selected Coverage — ${PREFERRED_SITE_NAME}`,
+      description,
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
+      robots: 'index, follow',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: 'Selected Coverage — PGPA Visual Newsroom',
+        name: isZh ? `精选报道 — ${siteTitleBrand}` : `Selected Coverage — ${PREFERRED_SITE_NAME}`,
+        description,
         url: canonicalUrl,
+        isPartOf: websiteReference,
       },
     };
   }
@@ -251,22 +377,30 @@ export function computePageSeoMeta(params: {
     const zhPath = `/zh/authors/${route.authorSlug}`;
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     const authorName = author?.name ?? route.authorSlug;
+    const description = buildAuthorDescription(author, authorName, locale);
+    const indexable = author ? isAuthorProfileIndexable(author) : false;
+
     return {
-      title: `${authorName} — ${siteName}`,
-      description: isZh
-        ? `${authorName} 在 PGPA 视觉新闻社发布的全部原创报道与摄影作品索引。`
-        : `Original photojournalism, dispatches and poster credits by ${authorName} at PGPA Visual Newsroom.`,
+      title: `${authorName} — ${siteTitleBrand}`,
+      description,
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(author?.articles[0]?.imageUrl ?? DEFAULT_OG_IMAGE, origin),
+      ogImage: toAbsoluteUrl(
+        author?.articles[0]?.imageUrl ?? author?.posters[0]?.imageUrl ?? DEFAULT_OG_IMAGE,
+        origin,
+      ),
       ogType: 'website',
+      robots: indexable ? 'index, follow' : 'noindex, follow',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'ProfilePage',
         name: authorName,
+        description,
         url: canonicalUrl,
+        isPartOf: websiteReference,
         mainEntity: {
           '@type': 'Person',
           name: authorName,
@@ -284,8 +418,8 @@ export function computePageSeoMeta(params: {
         const zhPath = getSupporterFeatureHref(feature.slug, 'zh');
         const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
         const title = isZh
-          ? `${feature.nameZh} — ${siteName}`
-          : `${feature.nameEn} — ${siteName}`;
+          ? `${feature.nameZh} — ${siteTitleBrand}`
+          : `${feature.nameEn} — ${PREFERRED_SITE_NAME}`;
         const description = isZh ? feature.descriptionZh : feature.descriptionEn;
         return {
           title,
@@ -293,15 +427,18 @@ export function computePageSeoMeta(params: {
           canonicalUrl,
           alternateEnUrl: toAbsoluteUrl(enPath, origin),
           alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+          ogSiteName: PREFERRED_SITE_NAME,
           ogLocale,
           ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
           ogType: 'website',
+          robots: 'index, follow',
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             name: isZh ? feature.nameZh : feature.nameEn,
             description,
             url: canonicalUrl,
+            isPartOf: websiteReference,
           },
         };
       }
@@ -314,70 +451,86 @@ export function computePageSeoMeta(params: {
         const enPath = `/sports?team=${encodeURIComponent(team.id)}`;
         const zhPath = `/zh/sports?team=${encodeURIComponent(team.id)}`;
         const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+        const teamArticles = getProSportsArticles(localizedArticles, team.id);
+        const description = buildTeamDescription(team, teamArticles, locale);
         return {
           title: isZh
-            ? `${team.nameZh} · 职业体育 — ${siteName}`
-            : `${team.nameEn} · Pro Sports — ${siteName}`,
-          description: isZh
-            ? `PGPA 视觉新闻社关于 ${team.nameZh}（${team.leagueZh}）的原创赛场摄影与比赛报道。`
-            : `Original ${team.nameEn} (${team.leagueEn}) match photography and coverage from PGPA Visual Newsroom.`,
+            ? `${team.nameZh} · 职业体育 — ${siteTitleBrand}`
+            : `${team.nameEn} · Professional Sports — ${PREFERRED_SITE_NAME}`,
+          description,
           canonicalUrl,
           alternateEnUrl: toAbsoluteUrl(enPath, origin),
           alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+          ogSiteName: PREFERRED_SITE_NAME,
           ogLocale,
-          ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+          ogImage: toAbsoluteUrl(teamArticles[0]?.imageUrl ?? DEFAULT_OG_IMAGE, origin),
           ogType: 'website',
+          robots: teamArticles.length > 0 ? 'index, follow' : 'noindex, follow',
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
             name: isZh ? team.nameZh : team.nameEn,
+            description,
             url: canonicalUrl,
+            isPartOf: websiteReference,
           },
         };
       }
     }
 
-    const sectionTitles: Record<string, { en: string; zh: string; descEn: string; descZh: string }> = {
+    const sectionTitles: Record<
+      string,
+      { en: string; zh: string; descEn: string; descZh: string; robots?: RobotsDirective }
+    > = {
       campus: {
         en: 'Campus',
         zh: '校园',
-        descEn: 'Point Grey Secondary varsity sports, student clubs, assemblies and campus documentary photography.',
+        descEn:
+          'Point Grey Secondary varsity athletics, student clubs, assemblies and campus documentary photography by PGPA Visual Newsroom.',
         descZh: 'Point Grey 中学校队赛事、学生社团与校园文化活动纪实摄影报道。',
       },
       'pro-sports': {
-        en: 'Pro Sports',
+        en: 'Professional Sports',
         zh: '职业体育',
-        descEn: 'Pro sports matchday photography across Metro Vancouver covering Vancouver Canadians, Vancouver Rise FC, Vancouver FC and BC Lions.',
-        descZh: '大温哥华职业体育原创赛场摄影，涵盖 Vancouver Canadians、Vancouver Rise FC、Vancouver FC 与 BC Lions。',
+        descEn:
+          'Professional sports matchday photography across Metro Vancouver covering Vancouver Canadians, Vancouver Rise FC, Vancouver FC and BC Lions.',
+        descZh:
+          '大温哥华职业体育原创赛场摄影，涵盖 Vancouver Canadians、Vancouver Rise FC、Vancouver FC 与 BC Lions。',
       },
       ubc: {
         en: 'UBC Thunderbirds',
         zh: 'UBC 雷鸟队',
-        descEn: 'UBC Thunderbirds varsity athletics and Canada West sideline photography from Thunderbird Stadium.',
+        descEn:
+          'UBC Thunderbirds university athletics and Canada West sideline photography from Thunderbird Stadium in Vancouver.',
         descZh: 'UBC 雷鸟队 Canada West 大学体育原创赛场摄影与战报。',
       },
       'supporter-culture': {
         en: 'Vancouver Southsiders',
         zh: 'Vancouver Southsiders',
-        descEn: 'Independent PGPA reporting on Vancouver Southsiders, matchday marches and supporter life in Vancouver.',
-        descZh: 'PGPA 独立记录温哥华球迷的赛前游行、看台文化与志愿者故事。',
+        descEn:
+          'Independent PGPA street photography covering Vancouver Southsiders, matchday marches and supporter life across downtown Vancouver.',
+        descZh: 'PGPA 独立记录 Vancouver Southsiders 赛前游行、看台氛围与温哥华街头球迷文化。',
       },
       latest: {
-        en: 'Recent Events',
-        zh: '近期活动',
-        descEn: 'Event-date archive of visual dispatches from PGPA Visual Newsroom across Metro Vancouver.',
-        descZh: '按比赛与拍摄日期排列的 PGPA 视觉新闻社近期活动报道索引。',
+        en: 'Chronological Archive',
+        zh: '时间线归档',
+        descEn:
+          'Chronological archive index of published visual dispatches from PGPA Visual Newsroom across Metro Vancouver.',
+        descZh: '按时间排列的 PGPA 视觉新闻社报道归档索引。',
+        robots: 'noindex, follow',
       },
       cityscapes: {
-        en: 'Cityscapes',
+        en: 'Photo Essays',
         zh: '城市景观',
-        descEn: 'Urban, aerial and landscape single-frame photography from Metro Vancouver and beyond.',
-        descZh: '大温哥华、西雅图、北京与上海的城市航拍与自然风光单幅纪实作品。',
+        descEn:
+          'Photo essays and cityscape photography documenting Metro Vancouver, alpine landscapes and urban architecture through single-frame visual storytelling.',
+        descZh: '大温哥华、海岸山脉、西雅图、北京与上海的城市景观与自然风光摄影作品集。',
       },
       posters: {
         en: 'STORMFRAME Poster Folio',
         zh: 'STORMFRAME 海报展',
-        descEn: 'Curated editorial poster folio designed from original PGPA sports and urban photography.',
+        descEn:
+          'Curated editorial poster folio designed from original PGPA Visual Newsroom sports and urban photography.',
         descZh: '基于 PGPA 原创体育与城市摄影作品编排的 STORMFRAME 限量海报展。',
       },
     };
@@ -387,20 +540,25 @@ export function computePageSeoMeta(params: {
     const zhPath = getSectionHref(route.section, 'zh');
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     if (meta) {
+      const description = isZh ? meta.descZh : meta.descEn;
       return {
-        title: `${isZh ? meta.zh : meta.en} — ${siteName}`,
-        description: isZh ? meta.descZh : meta.descEn,
+        title: `${isZh ? meta.zh : meta.en} — ${siteTitleBrand}`,
+        description,
         canonicalUrl,
         alternateEnUrl: toAbsoluteUrl(enPath, origin),
         alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+        ogSiteName: PREFERRED_SITE_NAME,
         ogLocale,
         ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
         ogType: 'website',
+        robots: meta.robots ?? 'index, follow',
         jsonLd: {
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
           name: isZh ? meta.zh : meta.en,
+          description,
           url: canonicalUrl,
+          isPartOf: websiteReference,
         },
       };
     }
@@ -411,67 +569,103 @@ export function computePageSeoMeta(params: {
     const enPath = '/search';
     const zhPath = '/zh/search';
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+    const title = query
+      ? isZh
+        ? `搜索“${query}” — ${siteTitleBrand}`
+        : `Search “${query}” — ${PREFERRED_SITE_NAME}`
+      : isZh
+        ? `站内搜索 — ${siteTitleBrand}`
+        : `Search Archive — ${PREFERRED_SITE_NAME}`;
+    const description = isZh
+      ? '在 PGPA 视觉新闻社站内检索原创报道、摄影师与 STORMFRAME 海报。'
+      : 'Search published articles, photographers and STORMFRAME posters across PGPA Visual Newsroom.';
     return {
-      title: query
-        ? isZh
-          ? `搜索“${query}” — ${siteName}`
-          : `Search “${query}” — ${siteName}`
-        : isZh
-          ? `站内搜索 — ${siteName}`
-          : `Search Archive — ${siteName}`,
-      description: defaultDesc,
+      title,
+      description,
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
-      jsonLd: websiteJsonLd,
+      robots: 'noindex, follow',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'SearchResultsPage',
+        name: title,
+        url: canonicalUrl,
+        isPartOf: websiteReference,
+      },
     };
   }
 
   if (route.kind === 'saved') {
     const enPath = '/saved';
     const zhPath = '/zh/saved';
+    const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+    const title = isZh ? `本地收藏列表 — ${siteTitleBrand}` : `Saved Reading List — ${PREFERRED_SITE_NAME}`;
+    const description = isZh
+      ? '当前浏览器本地保存的 PGPA 视觉新闻社报道收藏列表。'
+      : 'Browser-local saved reading list for PGPA Visual Newsroom articles.';
     return {
-      title: isZh ? `本地收藏列表 — ${siteName}` : `Saved Reading List — ${siteName}`,
-      description: defaultDesc,
-      canonicalUrl: toAbsoluteUrl(isZh ? zhPath : enPath, origin),
+      title,
+      description,
+      canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
-      jsonLd: websiteJsonLd,
+      robots: 'noindex, follow',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        url: canonicalUrl,
+        isPartOf: websiteReference,
+      },
     };
   }
 
   if (route.kind === 'not-found') {
+    const canonicalUrl = toAbsoluteUrl(route.pathname || '/404', origin);
+    const title = isZh ? `页面未找到 (404) — ${siteTitleBrand}` : `Page Not Found (404) — ${PREFERRED_SITE_NAME}`;
     return {
-      title: isZh ? `页面未找到 (404) — ${siteName}` : `Page Not Found (404) — ${siteName}`,
+      title,
       description: defaultDesc,
-      canonicalUrl: toAbsoluteUrl(route.pathname || '/', origin),
+      canonicalUrl,
       alternateEnUrl: toAbsoluteUrl('/', origin),
       alternateZhUrl: toAbsoluteUrl('/zh', origin),
+      ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
       ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
       ogType: 'website',
-      jsonLd: websiteJsonLd,
+      robots: 'noindex, nofollow',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        url: canonicalUrl,
+        isPartOf: websiteReference,
+      },
     };
   }
 
+  // Homepage (/ and /zh) — primary brand destination with authoritative WebSite JSON-LD
   return {
-    title: isZh
-      ? 'PGPA 视觉新闻社 — 大温哥华体育、校园与城市影像报道'
-      : 'PGPA Visual Newsroom — Metro Vancouver Sports, Campus & Photojournalism',
+    title: isZh ? `${PREFERRED_SITE_NAME} — PGPA 视觉新闻社` : PREFERRED_SITE_NAME,
     description: defaultDesc,
     canonicalUrl: toAbsoluteUrl(isZh ? '/zh' : '/', origin),
     alternateEnUrl: toAbsoluteUrl('/', origin),
     alternateZhUrl: toAbsoluteUrl('/zh', origin),
+    ogSiteName: PREFERRED_SITE_NAME,
     ogLocale,
     ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
     ogType: 'website',
-    jsonLd: websiteJsonLd,
+    robots: 'index, follow',
+    jsonLd: homeWebsiteJsonLd,
   };
 }
 
@@ -518,7 +712,9 @@ export function injectSeoIntoHtml(
     }
   };
 
+  replaceOrInsertMeta('name', 'robots', meta.robots);
   replaceOrInsertMeta('name', 'description', meta.description);
+  replaceOrInsertMeta('property', 'og:site_name', meta.ogSiteName);
   replaceOrInsertMeta('property', 'og:title', meta.title);
   replaceOrInsertMeta('property', 'og:description', meta.description);
   replaceOrInsertMeta('property', 'og:type', meta.ogType);
@@ -560,12 +756,10 @@ export function injectSeoIntoHtml(
   replaceOrInsertAlternate('zh-Hans', meta.alternateZhUrl);
   replaceOrInsertAlternate('x-default', meta.alternateEnUrl);
 
+  // Strip any existing JSON-LD scripts to prevent duplicate or conflicting structured data
+  html = html.replace(/\s*<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '');
   const jsonLdScript = `<script id="pgpa-jsonld" type="application/ld+json">${escapeJsonLd(meta.jsonLd)}</script>`;
-  if (/<script\s+id="pgpa-jsonld"[^>]*>[\s\S]*?<\/script>/i.test(html)) {
-    html = html.replace(/<script\s+id="pgpa-jsonld"[^>]*>[\s\S]*?<\/script>/i, jsonLdScript);
-  } else {
-    html = html.replace('</head>', `    ${jsonLdScript}\n  </head>`);
-  }
+  html = html.replace('</head>', `    ${jsonLdScript}\n  </head>`);
 
   return html;
 }
@@ -582,22 +776,24 @@ export function generateSitemapXml(
     lastmod?: string;
     priority: string;
   }> = [
+    // Primary brand destination
     { enPath: '/', zhPath: '/zh', priority: '1.0' },
-    { enPath: '/campus', zhPath: '/zh/campus', priority: '0.9' },
+    // Primary Sitelink navigation hierarchy
     { enPath: '/sports', zhPath: '/zh/sports', priority: '0.9' },
+    { enPath: '/campus', zhPath: '/zh/campus', priority: '0.9' },
     { enPath: '/ubc', zhPath: '/zh/ubc', priority: '0.9' },
-    { enPath: '/supporters', zhPath: '/zh/supporters', priority: '0.9' },
+    { enPath: '/photo-essays', zhPath: '/zh/photo-essays', priority: '0.9' },
+    { enPath: '/about', zhPath: '/zh/about', priority: '0.9' },
+    { enPath: '/contact', zhPath: '/zh/contact', priority: '0.9' },
+    // Additional editorial sections & showcases
+    { enPath: '/supporters', zhPath: '/zh/supporters', priority: '0.8' },
     ...SUPPORTER_FEATURES_CONFIG.map((feature) => ({
       enPath: getSupporterFeatureHref(feature.slug, 'en'),
       zhPath: getSupporterFeatureHref(feature.slug, 'zh'),
-      priority: '0.9',
+      priority: '0.8',
     })),
-    { enPath: '/latest', zhPath: '/zh/latest', priority: '0.8' },
-    { enPath: '/photo-essays', zhPath: '/zh/photo-essays', priority: '0.8' },
     { enPath: '/posters', zhPath: '/zh/posters', priority: '0.8' },
     { enPath: '/selected-coverage', zhPath: '/zh/selected-coverage', priority: '0.9' },
-    { enPath: '/about', zhPath: '/zh/about', priority: '0.7' },
-    { enPath: '/contact', zhPath: '/zh/contact', priority: '0.7' },
   ];
 
   for (const article of articles) {
@@ -619,7 +815,9 @@ export function generateSitemapXml(
     });
   }
 
+  // Include only substantive contributor profiles (2+ works); exclude thin 1-item archives
   for (const author of getAllAuthors(articles, posters)) {
+    if (!isAuthorProfileIndexable(author)) continue;
     pairs.push({
       enPath: `/authors/${author.slug}`,
       zhPath: `/zh/authors/${author.slug}`,
@@ -647,5 +845,17 @@ export function generateSitemapXml(
 
 export function generateRobotsTxt(origin: string = DEFAULT_SITE_ORIGIN): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
-  return `User-agent: *\nAllow: /\n\nSitemap: ${cleanOrigin}/sitemap.xml\n`;
+  return [
+    'User-agent: *',
+    'Allow: /',
+    '',
+    'User-agent: Googlebot',
+    'Allow: /',
+    '',
+    'User-agent: Googlebot-Image',
+    'Allow: /',
+    '',
+    `Sitemap: ${cleanOrigin}/sitemap.xml`,
+    '',
+  ].join('\n');
 }

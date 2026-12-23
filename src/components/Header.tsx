@@ -212,12 +212,15 @@ export function Header({
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-[var(--accent-button-bg)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:outline-none"
       >
-        {t.skipToContent}
+        <span data-nosnippet="">{t.skipToContent}</span>
       </a>
 
       <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
         {/* Top Row: Clean, Zero-Overlap Masthead Bar (320px through 1440px+, including 768px tablet) */}
-        <div className="mx-auto flex h-14 sm:h-16 max-w-[1360px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+        <div
+          data-nosnippet=""
+          className="mx-auto flex h-14 sm:h-16 max-w-[1360px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8"
+        >
           {/* Left: Mobile/Tablet Menu Toggle + Brand Mark */}
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <button
@@ -353,6 +356,7 @@ export function Header({
         {/* Desktop Broadsheet Navigation Row (4 Primary Sections + Hairline + Secondary + Saved) */}
         <div
           ref={desktopNavRef}
+          data-nosnippet=""
           className="hidden lg:block border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]"
         >
           <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-6 lg:px-8">
@@ -565,7 +569,10 @@ export function Header({
 
         {/* Expandable Search Panel (Desktop, Tablet & Mobile) */}
         {searchBarOpen && (
-          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-6 lg:px-8 py-3">
+          <div
+            data-nosnippet=""
+            className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 sm:px-6 lg:px-8 py-3"
+          >
             <form
               onSubmit={handleSearchFormSubmit}
               role="search"
@@ -617,7 +624,7 @@ export function Header({
             aria-label={t.mobileSectionsAria}
             className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 sm:px-6 py-3 lg:hidden max-h-[78vh] overflow-y-auto"
           >
-            <div className="flex flex-col divide-y divide-[var(--border-hairline)]">
+            <div data-nosnippet="" className="flex flex-col divide-y divide-[var(--border-hairline)]">
               <a
                 href={homeHref}
                 onClick={(e) => handleLinkClick(homeHref, e)}
@@ -838,6 +845,7 @@ export function Header({
         <div
           role="region"
           data-testid="desktop-context-bar"
+          data-nosnippet=""
           aria-label={
             activeSection === 'campus'
               ? t.campus
@@ -1055,7 +1063,7 @@ export function Header({
       )}
 
       {/* Mobile & Tablet Utility Sub-Strip + Deep-Navy 4-Section Bar (< 1024px) */}
-      <div className="lg:hidden">
+      <div data-nosnippet="" className="lg:hidden">
         {/* Compact Utility Sub-Strip: Selected Coverage · Contact · Saved */}
         <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 sm:px-6 py-2">
           <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2 text-[11.5px] text-[var(--text-secondary)]">

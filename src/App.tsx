@@ -388,7 +388,9 @@ function NewsroomApp() {
     });
 
     document.title = seo.title;
+    upsertMetaTag('name', 'robots', seo.robots);
     upsertMetaTag('name', 'description', seo.description);
+    upsertMetaTag('property', 'og:site_name', seo.ogSiteName);
     upsertMetaTag('property', 'og:title', seo.title);
     upsertMetaTag('property', 'og:description', seo.description);
     upsertMetaTag('property', 'og:type', seo.ogType);
