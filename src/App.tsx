@@ -19,11 +19,13 @@ import {
   removeSubscriber,
   resolveIsDarkTheme,
   searchNewsroom,
+  sortArticlesByDateDesc,
   toggleSavedArticleId,
 } from './utils/editorialLogic';
 import {
   findMatchingActiveSchools,
   getSmartRelatedArticles,
+  isActiveSchoolLifeSchoolSlug,
   isActiveVssaaSchoolSlug,
 } from './utils/vssaaLogic';
 import {
@@ -695,7 +697,10 @@ function NewsroomApp() {
   }, [backgroundRoute.kind, backgroundRoute.searchQuery, localizedArticles]);
 
   const savedArticles = useMemo(
-    () => localizedArticles.filter((article) => savedIds.includes(article.id)),
+    () =>
+      sortArticlesByDateDesc(
+        localizedArticles.filter((article) => savedIds.includes(article.id)),
+      ),
     [localizedArticles, savedIds],
   );
 
@@ -887,9 +892,16 @@ function NewsroomApp() {
         }
 
         if (sec === 'campus') {
+          if (
+            backgroundRoute.schoolLifeSchoolSlug &&
+            !isActiveSchoolLifeSchoolSlug(localizedArticles, backgroundRoute.schoolLifeSchoolSlug)
+          ) {
+            return <NotFoundPage attemptedPath={backgroundRoute.pathname} onNavigate={navigateTo} />;
+          }
           return (
             <SchoolLifeSectionView
               articles={localizedArticles}
+              schoolSlug={backgroundRoute.schoolLifeSchoolSlug}
               activeCategory={backgroundRoute.schoolLifeCategory ?? 'all'}
               onSelectArticle={handleSelectArticle}
               onNavigate={navigateTo}

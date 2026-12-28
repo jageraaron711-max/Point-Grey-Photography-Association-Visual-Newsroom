@@ -149,7 +149,7 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
   'campus-pg-magee-soccer': {
     slug: '2026-10-15-point-grey-magee-boys-soccer',
     primarySection: 'vssaa',
-    schools: ['point-grey', 'magee'],
+    schools: ['point-grey'],
     competition: 'VSSAA',
     sport: 'soccer',
     division: 'Senior Boys Soccer',

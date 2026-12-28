@@ -20,19 +20,10 @@ import {
   VSSAA_GENDERS_CONFIG,
   VSSAA_SPORTS_CONFIG,
 } from '../config/sections';
-import { getArticleSortTimestamp } from './editorialLogic';
+import { getArticleSortTimestamp, sortArticlesByDateDesc } from './editorialLogic';
 
 function sortArticlesChronologically(items: Article[]): Article[] {
-  return [...items].sort((a, b) => {
-    const tsA = getArticleSortTimestamp(a);
-    const tsB = getArticleSortTimestamp(b);
-    if (tsA !== null && tsB !== null && tsB !== tsA) {
-      return tsB - tsA;
-    }
-    if (tsA !== null && tsB === null) return -1;
-    if (tsA === null && tsB !== null) return 1;
-    return a.minutesAgo - b.minutesAgo;
-  });
+  return sortArticlesByDateDesc(items);
 }
 
 /**
@@ -58,16 +49,12 @@ export function getVssaaArticlesForSchool(articles: Article[], schoolSlug: strin
 }
 
 /**
- * Returns ONLY enabled schools that have at least one published VSSAA article.
- * Never returns empty schools or disabled future schools.
+ * Returns enabled VSSAA schools (e.g., Point Grey and Magee) whenever VSSAA coverage exists.
+ * Disabled future schools stay hidden until enabled in SCHOOLS_CONFIG.
  */
 export function getActiveVssaaSchools(articles: Article[]): SchoolConfig[] {
-  const vssaa = getVssaaArticles(articles);
-  return SCHOOLS_CONFIG.filter(
-    (school) =>
-      school.enabled &&
-      vssaa.some((article) => article.schools?.includes(school.slug)),
-  );
+  if (getVssaaArticles(articles).length === 0) return [];
+  return SCHOOLS_CONFIG.filter((school) => school.enabled);
 }
 
 /**
@@ -177,26 +164,64 @@ export function countActiveVssaaFilters(filters: VssaaFilterState): number {
 }
 
 /**
- * Returns School Life articles (formerly Campus Events & non-competition school photography).
+ * Returns enabled schools for School Life navigation (e.g., Point Grey and Magee)
+ * whenever School Life coverage exists, keeping disabled future schools hidden.
+ */
+export function getActiveSchoolLifeSchools(articles: Article[]): SchoolConfig[] {
+  const hasSchoolLife = articles.some((article) => article.primarySection === 'campus');
+  if (!hasSchoolLife) return [];
+  return SCHOOLS_CONFIG.filter((school) => school.enabled);
+}
+
+/**
+ * Checks whether a school slug has an active dedicated `/school-life/<slug>` page.
+ */
+export function isActiveSchoolLifeSchoolSlug(articles: Article[], schoolSlug: string): boolean {
+  const normalized = schoolSlug.trim().toLowerCase();
+  return getActiveSchoolLifeSchools(articles).some((s) => s.slug === normalized);
+}
+
+/**
+ * Returns School Life articles (formerly Campus Events & non-competition school photography),
+ * optionally scoped to a specific school slug (e.g., 'point-grey' or 'magee') and/or category,
+ * sorted strictly chronologically (newest first).
  */
 export function getSchoolLifeArticles(
   articles: Article[],
   categoryId?: SchoolLifeCategoryId | 'all' | null,
+  schoolSlug?: string | null,
 ): Article[] {
-  const pool = sortArticlesChronologically(
+  let pool = sortArticlesChronologically(
     articles.filter((article) => article.primarySection === 'campus'),
   );
+  if (schoolSlug) {
+    const normalized = schoolSlug.trim().toLowerCase();
+    pool = pool.filter((article) =>
+      article.schools?.some((s) => s.toLowerCase() === normalized),
+    );
+  }
   if (!categoryId || categoryId === 'all') return pool;
   return pool.filter((article) => article.schoolLifeCategory === categoryId);
 }
 
 /**
- * Returns ONLY School Life categories that have >= 1 published article.
+ * Returns School Life articles for a specific school slug (chronologically ordered).
+ */
+export function getSchoolLifeArticlesForSchool(
+  articles: Article[],
+  schoolSlug: string,
+): Article[] {
+  return getSchoolLifeArticles(articles, 'all', schoolSlug);
+}
+
+/**
+ * Returns ONLY School Life categories that have >= 1 published article in the active school scope.
  */
 export function getAvailableSchoolLifeCategories(
   articles: Article[],
+  schoolSlug?: string | null,
 ): SchoolLifeCategoryConfig[] {
-  const pool = getSchoolLifeArticles(articles);
+  const pool = getSchoolLifeArticles(articles, 'all', schoolSlug);
   const present = new Set(pool.map((a) => a.schoolLifeCategory).filter(Boolean));
   return SCHOOL_LIFE_CATEGORIES_CONFIG.filter((cat) => present.has(cat.id));
 }

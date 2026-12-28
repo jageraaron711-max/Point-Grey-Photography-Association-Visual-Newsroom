@@ -5,6 +5,7 @@ import {
   getContributeHref,
   getLocalizedPath,
   getPosterCanonicalPath,
+  getSchoolLifeSchoolHref,
   getSectionHref,
   getSupporterFeatureHref,
   getVssaaSchoolHref,
@@ -18,7 +19,12 @@ import {
   SUPPORTER_FEATURES_CONFIG,
 } from '../config/sections';
 import { getProSportsArticles } from './frontPageLayout';
-import { getActiveVssaaSchools, getVssaaArticlesForSchool } from './vssaaLogic';
+import {
+  getActiveSchoolLifeSchools,
+  getActiveVssaaSchools,
+  getSchoolLifeArticlesForSchool,
+  getVssaaArticlesForSchool,
+} from './vssaaLogic';
 
 export const DEFAULT_SITE_ORIGIN = 'https://pgpavisualnewsroom.netlify.app';
 export const PREFERRED_SITE_NAME = 'PGPA Visual Newsroom';
@@ -553,6 +559,44 @@ export function computePageSeoMeta(params: {
       }
     }
 
+    // Dedicated School Life school page (e.g. /school-life/point-grey, /school-life/magee)
+    if (route.section === 'campus' && route.schoolLifeSchoolSlug) {
+      const school = getSchoolBySlug(route.schoolLifeSchoolSlug);
+      if (school) {
+        const enPath = getSchoolLifeSchoolHref(school.slug, 'en');
+        const zhPath = getSchoolLifeSchoolHref(school.slug, 'zh');
+        const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+        const schoolArticles = getSchoolLifeArticlesForSchool(localizedArticles, school.slug);
+        const isActive = school.enabled && schoolArticles.length > 0;
+        const schoolName = isZh ? school.nameZh : school.nameEn;
+        const description = isZh
+          ? `PGPA 视觉新闻社独立学生摄影师拍摄的 ${school.nameZh} 校园生活、学生社团与校园活动纪实报道（共 ${schoolArticles.length} 篇）。`
+          : `Independent student-led school life photography, clubs and campus events featuring ${school.nameEn} by PGPA Visual Newsroom.`;
+        return {
+          title: isZh
+            ? `${schoolName} · 校园生活 — ${siteTitleBrand}`
+            : `${schoolName} · School Life — ${PREFERRED_SITE_NAME}`,
+          description,
+          canonicalUrl,
+          alternateEnUrl: toAbsoluteUrl(enPath, origin),
+          alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+          ogSiteName: PREFERRED_SITE_NAME,
+          ogLocale,
+          ogImage: toAbsoluteUrl(schoolArticles[0]?.imageUrl ?? DEFAULT_OG_IMAGE, origin),
+          ogType: 'website',
+          robots: isActive ? 'index, follow' : 'noindex, follow',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: `${schoolName} — ${isZh ? '校园生活' : 'School Life'}`,
+            description,
+            url: canonicalUrl,
+            isPartOf: websiteReference,
+          },
+        };
+      }
+    }
+
     const sectionTitles: Record<
       string,
       { en: string; zh: string; descEn: string; descZh: string; robots?: RobotsDirective }
@@ -871,6 +915,13 @@ export function generateSitemapXml(
       priority: '0.8',
     })),
     { enPath: '/school-life', zhPath: '/zh/school-life', priority: '0.9' },
+    ...getActiveSchoolLifeSchools(articles)
+      .filter((school) => getSchoolLifeArticlesForSchool(articles, school.slug).length > 0)
+      .map((school) => ({
+        enPath: getSchoolLifeSchoolHref(school.slug, 'en'),
+        zhPath: getSchoolLifeSchoolHref(school.slug, 'zh'),
+        priority: '0.8',
+      })),
     { enPath: '/supporters', zhPath: '/zh/supporters', priority: '0.8' },
     ...SUPPORTER_FEATURES_CONFIG.map((feature) => ({
       enPath: getSupporterFeatureHref(feature.slug, 'en'),

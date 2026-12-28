@@ -10,10 +10,11 @@ import {
   getArticleCanonicalPath,
   getLocalizedPath,
   getPosterCanonicalPath,
+  getSchoolLifeSchoolHref,
   getVssaaSchoolHref,
   parseRoute,
 } from '../src/utils/router';
-import { getActiveVssaaSchools } from '../src/utils/vssaaLogic';
+import { getActiveSchoolLifeSchools, getActiveVssaaSchools } from '../src/utils/vssaaLogic';
 import {
   computePageSeoMeta,
   DEFAULT_SITE_ORIGIN,
@@ -144,6 +145,9 @@ async function main() {
     '/vssaa',
     ...getActiveVssaaSchools(ARTICLES).map((school) => getVssaaSchoolHref(school.slug, 'en')),
     '/school-life',
+    ...getActiveSchoolLifeSchools(ARTICLES).map((school) =>
+      getSchoolLifeSchoolHref(school.slug, 'en'),
+    ),
     '/campus',
     '/supporters',
     '/supporters/vancouver-southsiders',

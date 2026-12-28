@@ -4,7 +4,6 @@ import type { Article } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   formatPhotoCountLabel,
-  formatViewPhotosCta,
   getSupporterFeatureBySlug,
   SUPPORTER_EVENT_GROUPS,
   SUPPORTER_FEATURES_CONFIG,
@@ -138,7 +137,7 @@ export function SupporterCultureView({
         <a
           href={articleHref}
           onClick={(e) => onSelectArticle(article, e)}
-          className="group relative block overflow-hidden bg-[var(--bg-image-placeholder)]"
+          className="group block overflow-hidden bg-[var(--bg-image-placeholder)]"
         >
           <EditorialImage
             src={article.imageUrl}
@@ -147,10 +146,6 @@ export function SupporterCultureView({
             sizes="(max-width: 768px) 100vw, 48vw"
             className="transition-transform duration-500 group-hover:scale-[1.015]"
           />
-          <span className="absolute left-3 bottom-3 inline-flex items-center gap-1.5 bg-[#0B2341]/92 px-3 py-1.5 font-mono text-[11px] font-medium text-white">
-            <span>{formatViewPhotosCta(photoCount, locale)}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
         </a>
 
         <div className="flex flex-1 flex-col p-5 sm:p-6">

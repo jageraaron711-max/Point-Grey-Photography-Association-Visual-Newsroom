@@ -73,6 +73,25 @@ export function getArticleSortTimestamp(article: Pick<Article, 'publishedAt' | '
   return Number.isNaN(ts) ? null : ts;
 }
 
+/**
+ * Sorts articles strictly chronologically (newest verified publishedAt/eventDate first).
+ * Dated articles always precede undated archive dispatches; ties preserve deterministic recency via minutesAgo.
+ */
+export function sortArticlesByDateDesc<T extends Pick<Article, 'publishedAt' | 'eventDate' | 'minutesAgo'>>(
+  items: readonly T[],
+): T[] {
+  return [...items].sort((a, b) => {
+    const tsA = getArticleSortTimestamp(a);
+    const tsB = getArticleSortTimestamp(b);
+    if (tsA !== null && tsB !== null && tsB !== tsA) {
+      return tsB - tsA;
+    }
+    if (tsA !== null && tsB === null) return -1;
+    if (tsA === null && tsB !== null) return 1;
+    return a.minutesAgo - b.minutesAgo;
+  });
+}
+
 export interface ArticleFilterOptions {
   channel?: ChannelId | 'front-page';
   topic?: string | null;
@@ -372,7 +391,7 @@ export function searchNewsroom(
   }
 
   return {
-    articles: matchedArticles,
+    articles: sortArticlesByDateDesc(matchedArticles),
     posters: matchedPosters,
   };
 }
@@ -513,11 +532,7 @@ export function getLatestNewsStories(
 }
 
 export function getAllChronologicalArticles(articles: Article[]): Article[] {
-  const dated = articles
-    .filter((a) => getArticleSortTimestamp(a) !== null)
-    .sort((a, b) => (getArticleSortTimestamp(b) ?? 0) - (getArticleSortTimestamp(a) ?? 0));
-  const undated = articles.filter((a) => getArticleSortTimestamp(a) === null);
-  return [...dated, ...undated];
+  return sortArticlesByDateDesc(articles);
 }
 
 export function toggleSavedArticleId(savedIds: string[], articleId: string): string[] {

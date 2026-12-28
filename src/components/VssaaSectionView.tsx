@@ -9,7 +9,6 @@ import type {
 import { useLocale } from '../i18n/LocaleContext';
 import {
   formatPhotoCountLabel,
-  formatViewPhotosCta,
   getSchoolBySlug,
 } from '../config/sections';
 import {
@@ -442,25 +441,62 @@ export function VssaaSectionView({
         </div>
       )}
 
-      {/* Empty Filter Match State */}
+      {/* Empty School State (e.g. Magee awaiting upcoming uploads) vs Empty Filter Match State */}
       {filteredArticles.length === 0 ? (
-        <div className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-12 text-center">
-          <p className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-            {isZh ? '未找到符合当前筛选条件的 VSSAA 报道' : 'No VSSAA dispatches match these filters'}
-          </p>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            {isZh
-              ? '请重置筛选条件以查看全部已发布的温哥华中学体育摄影报道。'
-              : 'Reset your active filters to browse all published Vancouver secondary school coverage.'}
-          </p>
-          <button
-            type="button"
-            onClick={resetAllFilters}
-            className="mt-5 bg-[var(--accent-button-bg)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-button-hover)] transition-colors cursor-pointer"
+        activeFilterCount === 0 && currentSchool ? (
+          <div
+            data-testid="vssaa-school-empty-state"
+            className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-14 text-center"
           >
-            {isZh ? '重置所有筛选' : 'Reset Filters'}
-          </button>
-        </div>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-blue)] mb-2">
+              {isZh ? 'VSSAA · 即将上线' : 'VSSAA · COVERAGE COMING SOON'}
+            </p>
+            <p className="font-serif text-[22px] sm:text-[26px] font-bold text-[var(--text-primary)]">
+              {isZh
+                ? `${currentSchool.nameZh} 赛事报道即将上线`
+                : `${currentSchool.nameEn} coverage is coming soon`}
+            </p>
+            <p className="mt-2.5 mx-auto max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+              {isZh
+                ? `目前暂未发布 ${currentSchool.nameZh} 的比赛摄影与战报。新的校园体育图集将于上传整理后第一时间在此更新。`
+                : `No matchday galleries have been published for ${currentSchool.nameEn} yet. Upcoming photography and game reports will appear here as soon as they are uploaded.`}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={vssaaAllHref}
+                onClick={(e) => onNavigate(vssaaAllHref, e)}
+                className="inline-flex h-10 items-center justify-center bg-[var(--accent-button-bg)] px-5 text-xs font-semibold text-white hover:bg-[var(--accent-button-hover)] transition-colors"
+              >
+                {isZh ? '查看全部 VSSAA 报道' : 'Browse All VSSAA Coverage'}
+              </a>
+              <a
+                href={contributeHref}
+                onClick={(e) => onNavigate(contributeHref, e)}
+                className="inline-flex h-10 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors"
+              >
+                {isZh ? '加入报道你的学校' : 'Cover Your School'}
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-12 text-center">
+            <p className="font-serif text-xl font-semibold text-[var(--text-primary)]">
+              {isZh ? '未找到符合当前筛选条件的 VSSAA 报道' : 'No VSSAA dispatches match these filters'}
+            </p>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">
+              {isZh
+                ? '请重置筛选条件以查看全部已发布的温哥华中学体育摄影报道。'
+                : 'Reset your active filters to browse all published Vancouver secondary school coverage.'}
+            </p>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="mt-5 bg-[var(--accent-button-bg)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-button-hover)] transition-colors cursor-pointer"
+            >
+              {isZh ? '重置所有筛选' : 'Reset Filters'}
+            </button>
+          </div>
+        )
       ) : (
         <div className="space-y-10">
           {/* Featured Coverage Lead */}
@@ -472,7 +508,7 @@ export function VssaaSectionView({
               <a
                 href={getArticleCanonicalPath(leadArticle, locale)}
                 onClick={(e) => onSelectArticle(leadArticle, e)}
-                className="group relative lg:col-span-7 block overflow-hidden bg-[var(--bg-image-placeholder)]"
+                className="group lg:col-span-7 block overflow-hidden bg-[var(--bg-image-placeholder)]"
               >
                 <EditorialImage
                   src={leadArticle.imageUrl}
@@ -482,10 +518,6 @@ export function VssaaSectionView({
                   priority
                   className="transition-transform duration-500 group-hover:scale-[1.015]"
                 />
-                <span className="absolute left-3 bottom-3 inline-flex items-center gap-1.5 bg-[#0B2341]/92 px-3 py-1.5 font-mono text-[11.5px] font-medium text-white">
-                  <span>{formatViewPhotosCta(getArticlePhotoCount(leadArticle), locale)}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
               </a>
 
               <div className="lg:col-span-5 space-y-3">

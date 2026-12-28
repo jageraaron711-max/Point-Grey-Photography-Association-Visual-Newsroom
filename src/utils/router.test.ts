@@ -252,11 +252,25 @@ test('section, institutional, search, saved, and invalid routes resolve accurate
   assert.equal(legacyCampusSports.kind, 'section');
   assert.equal(legacyCampusSports.section, 'vssaa');
 
-  // School Life & legacy /campus alias
+  // School Life & per-school pages (Point Grey & Magee) + legacy /campus alias
   const schoolLife = parseRoute('/school-life?category=student-council', ARTICLES, POSTER_EDITIONS);
   assert.equal(schoolLife.kind, 'section');
   assert.equal(schoolLife.section, 'campus');
   assert.equal(schoolLife.schoolLifeCategory, 'student-council');
+
+  const schoolLifePg = parseRoute('/school-life/point-grey?category=clubs', ARTICLES, POSTER_EDITIONS);
+  assert.equal(schoolLifePg.kind, 'section');
+  assert.equal(schoolLifePg.section, 'campus');
+  assert.equal(schoolLifePg.schoolLifeSchoolSlug, 'point-grey');
+  assert.equal(schoolLifePg.schoolLifeCategory, 'clubs');
+
+  const schoolLifeMageeZh = parseRoute('/zh/school-life/magee', ARTICLES, POSTER_EDITIONS);
+  assert.equal(schoolLifeMageeZh.kind, 'section');
+  assert.equal(schoolLifeMageeZh.section, 'campus');
+  assert.equal(schoolLifeMageeZh.schoolLifeSchoolSlug, 'magee');
+  assert.equal(schoolLifeMageeZh.langParam, 'zh');
+
+  assert.equal(parseRoute('/school-life/kitsilano', ARTICLES, POSTER_EDITIONS).kind, 'not-found');
 
   const campus = parseRoute('/campus?division=campus-events', ARTICLES, POSTER_EDITIONS);
   assert.equal(campus.kind, 'section');
@@ -438,6 +452,8 @@ test('Google Search optimization: official identity, homepage meta, non-duplicat
     ['/vssaa/point-grey', 'Point Grey Secondary · VSSAA High School Sports — PGPA Visual Newsroom'],
     ['/vssaa/magee', 'Magee Secondary · VSSAA High School Sports — PGPA Visual Newsroom'],
     ['/school-life', 'School Life — PGPA Visual Newsroom'],
+    ['/school-life/point-grey', 'Point Grey Secondary · School Life — PGPA Visual Newsroom'],
+    ['/school-life/magee', 'Magee Secondary · School Life — PGPA Visual Newsroom'],
     ['/campus', 'School Life — PGPA Visual Newsroom'],
     ['/photo-essays', 'Photo Essays — PGPA Visual Newsroom'],
     ['/about', 'About Us — PGPA Visual Newsroom'],
@@ -455,7 +471,8 @@ test('Google Search optimization: official identity, homepage meta, non-duplicat
       origin: DEFAULT_SITE_ORIGIN,
     });
     assert.equal(seo.title, expectedTitle);
-    assert.equal(seo.robots, 'index, follow');
+    const expectNoindex = path === '/vssaa/magee' || path === '/school-life/magee';
+    assert.equal(seo.robots, expectNoindex ? 'noindex, follow' : 'index, follow');
     assert.equal(seo.ogSiteName, PREFERRED_SITE_NAME);
   }
 
@@ -521,6 +538,8 @@ test('Google Search optimization: official identity, homepage meta, non-duplicat
   assert.equal(sitemap.includes('/vssaa/magee'), true);
   assert.equal(sitemap.includes('/vssaa/kitsilano'), false);
   assert.equal(sitemap.includes('/school-life'), true);
+  assert.equal(sitemap.includes('/school-life/point-grey'), true);
+  assert.equal(sitemap.includes('/school-life/magee'), false);
   assert.equal(sitemap.includes('/contribute'), true);
   assert.equal(sitemap.includes('/search'), false);
   assert.equal(sitemap.includes('/saved'), false);

@@ -24,6 +24,7 @@ import {
   VSSAA_AGE_LEVELS_CONFIG,
   VSSAA_GENDERS_CONFIG,
 } from '../config/sections';
+import { getArticleSortTimestamp } from './editorialLogic';
 
 export type RouteKind =
   | 'home'
@@ -50,6 +51,7 @@ export interface ParsedRoute {
   supporterTopicId?: string;
   vssaaSchoolSlug?: string;
   vssaaFilters?: VssaaFilterState;
+  schoolLifeSchoolSlug?: string;
   schoolLifeCategory?: SchoolLifeCategoryId | 'all';
   campusDivision?: CampusSubSection | 'all';
   essayCategory?: PhotoEssayFilter;
@@ -221,13 +223,25 @@ export function getVssaaSchoolHref(
   return qs ? `${localized}?${qs}` : localized;
 }
 
+export function getSchoolLifeSchoolHref(
+  schoolSlug?: string | null,
+  locale: Locale = 'en',
+  categoryId?: SchoolLifeCategoryId | 'all',
+): string {
+  const basePath = schoolSlug
+    ? `/school-life/${encodeURIComponent(schoolSlug.trim().toLowerCase())}`
+    : '/school-life';
+  const localized = locale === 'zh' ? `/zh${basePath}` : basePath;
+  if (!categoryId || categoryId === 'all') return localized;
+  return `${localized}?category=${encodeURIComponent(categoryId)}`;
+}
+
 export function getSchoolLifeHref(
   categoryId?: SchoolLifeCategoryId | 'all',
   locale: Locale = 'en',
+  schoolSlug?: string | null,
 ): string {
-  const base = getSectionHref('campus', locale);
-  if (!categoryId || categoryId === 'all') return base;
-  return `${base}?category=${encodeURIComponent(categoryId)}`;
+  return getSchoolLifeSchoolHref(schoolSlug, locale, categoryId);
 }
 
 export function getContributeHref(locale: Locale = 'en'): string {
@@ -352,6 +366,17 @@ export function getAllAuthors(articles: Article[], posters: PosterEdition[]): Au
         designAuthor.roles.push('Poster Design');
       }
     }
+  }
+
+  for (const profile of map.values()) {
+    profile.articles.sort((a, b) => {
+      const tsA = getArticleSortTimestamp(a);
+      const tsB = getArticleSortTimestamp(b);
+      if (tsA !== null && tsB !== null && tsB !== tsA) return tsB - tsA;
+      if (tsA !== null && tsB === null) return -1;
+      if (tsA === null && tsB !== null) return 1;
+      return a.minutesAgo - b.minutesAgo;
+    });
   }
 
   return Array.from(map.values()).sort(
@@ -504,13 +529,7 @@ export function parseRoute(
   if (rawPath.startsWith('/vssaa/')) {
     const slugRaw = decodeURIComponent(rawPath.slice('/vssaa/'.length)).trim().toLowerCase();
     const matchedSchool = getSchoolBySlug(slugRaw);
-    if (
-      matchedSchool &&
-      matchedSchool.enabled &&
-      articles.some(
-        (a) => a.primarySection === 'vssaa' && a.schools?.includes(matchedSchool.slug),
-      )
-    ) {
+    if (matchedSchool && matchedSchool.enabled) {
       return {
         kind: 'section',
         pathname: originalPath,
@@ -646,6 +665,36 @@ export function parseRoute(
       langParam,
       isChinesePath,
     };
+  }
+  if (rawPath.startsWith('/school-life/')) {
+    const slugRaw = decodeURIComponent(rawPath.slice('/school-life/'.length)).trim().toLowerCase();
+    const matchedSchool = getSchoolBySlug(slugRaw);
+    if (matchedSchool && matchedSchool.enabled) {
+      const catParam = params.get('category')?.trim().toLowerCase();
+      const matchedCategory = getSchoolLifeCategoryById(catParam)?.id;
+      return {
+        kind: 'section',
+        pathname: originalPath,
+        section: 'campus',
+        schoolLifeSchoolSlug: matchedSchool.slug,
+        schoolLifeCategory: matchedCategory ?? 'all',
+        langParam,
+        isChinesePath,
+      };
+    }
+    const matchedArticle = articles.find((a) => a.slug === slugRaw || a.id === slugRaw);
+    if (matchedArticle) {
+      return {
+        kind: 'article',
+        pathname: originalPath,
+        articleId: matchedArticle.id,
+        section: getSectionForArticle(matchedArticle),
+        frameIndex,
+        langParam,
+        isChinesePath,
+      };
+    }
+    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
   }
 
   // Photo Essays / Cityscapes section

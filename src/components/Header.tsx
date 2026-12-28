@@ -70,11 +70,10 @@ export function Header({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchBarOpen, setSearchBarOpen] = useState(false);
   const [draftQuery, setDraftQuery] = useState(searchQuery);
-  const [openDropdown, setOpenDropdown] = useState<'pro-sports' | 'more' | null>(null);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const desktopNavRef = useRef<HTMLDivElement>(null);
-  const proTriggerRef = useRef<HTMLButtonElement>(null);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -87,26 +86,21 @@ export function Header({
     }
   }, [searchBarOpen]);
 
-  // Close desktop dropdowns on outside click or Escape key (restoring focus cleanly)
+  // Close desktop More dropdown on outside click or Escape key (restoring focus cleanly)
   useEffect(() => {
-    if (!openDropdown) return;
+    if (!moreMenuOpen) return;
 
     const handlePointerDown = (event: MouseEvent) => {
       if (desktopNavRef.current && !desktopNavRef.current.contains(event.target as Node)) {
-        setOpenDropdown(null);
+        setMoreMenuOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        const prev = openDropdown;
-        setOpenDropdown(null);
+        setMoreMenuOpen(false);
         window.requestAnimationFrame(() => {
-          if (prev === 'pro-sports') {
-            proTriggerRef.current?.focus();
-          } else {
-            moreTriggerRef.current?.focus();
-          }
+          moreTriggerRef.current?.focus();
         });
       }
     };
@@ -117,7 +111,7 @@ export function Header({
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [openDropdown]);
+  }, [moreMenuOpen]);
 
   // Close mobile drawer on Escape
   useEffect(() => {
@@ -132,7 +126,7 @@ export function Header({
   const handleLinkClick = (href: string, event: React.MouseEvent) => {
     setMobileMenuOpen(false);
     setSearchBarOpen(false);
-    setOpenDropdown(null);
+    setMoreMenuOpen(false);
     onNavigate(href, event);
   };
 
@@ -166,9 +160,8 @@ export function Header({
   const savedHref = getLocalizedPath('/saved', locale);
 
   const isMoreActive =
-    activeSection === 'cityscapes' ||
-    activeSection === 'posters' ||
     activeSection === 'about' ||
+    activeSection === 'contact' ||
     activeSection === 'contribute';
 
   const themeLabel =
@@ -182,7 +175,7 @@ export function Header({
     themeMode === 'system' ? t.themeAuto : themeMode === 'light' ? t.themeLight : t.themeDark;
 
   const mobileNavItems = [
-    { id: 'pro-sports' as const, label: isZh ? '职业体育' : 'Pro Sports', href: proAllHref },
+    { id: 'pro-sports' as const, label: isZh ? '职业体育' : 'Professional Sports', href: proAllHref },
     { id: 'ubc' as const, label: 'UBC', href: ubcHref },
     { id: 'vssaa' as const, label: 'VSSAA', href: vssaaHref },
     { id: 'campus' as const, label: isZh ? '校园生活' : 'School Life', href: schoolLifeHref },
@@ -278,7 +271,7 @@ export function Header({
               type="button"
               onClick={() => {
                 setSearchBarOpen((prev) => !prev);
-                setOpenDropdown(null);
+                setMoreMenuOpen(false);
               }}
               aria-label={t.searchDispatchesAria}
               aria-expanded={searchBarOpen}
@@ -336,7 +329,7 @@ export function Header({
 
         {/* ============================================================
             DESKTOP ROW 2 — MAIN NAVIGATION (Deep Navy #0B2341, 50px)
-            Order: Pro Sports | UBC | VSSAA | School Life | Supporters | More ▾
+            Order: Professional Sports | UBC | VSSAA | Southsiders | Cityscapes | Posters | School Life | More ▾
             ============================================================ */}
         <div
           ref={desktopNavRef}
@@ -347,85 +340,21 @@ export function Header({
           <div className="mx-auto flex h-[50px] max-w-[1360px] items-center px-6 lg:px-8">
             <nav
               aria-label={t.primarySectionsAria}
-              className="flex h-full items-center gap-7 xl:gap-10"
+              className="flex h-full items-center gap-6 xl:gap-9"
             >
-              {/* 1. Pro Sports (Direct link + compact team dropdown) */}
-              <div className="relative flex h-full items-center">
-                <a
-                  href={proAllHref}
-                  onClick={(e) => handleLinkClick(proAllHref, e)}
-                  aria-current={activeSection === 'pro-sports' ? 'page' : undefined}
-                  className={`relative inline-flex h-full items-center text-[14.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
-                    activeSection === 'pro-sports'
-                      ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white'
-                      : 'text-white/85 hover:text-white'
-                  }`}
-                >
-                  {isZh ? '职业体育' : 'Pro Sports'}
-                </a>
-                <button
-                  ref={proTriggerRef}
-                  type="button"
-                  data-testid="nav-dropdown-trigger-pro-sports"
-                  aria-label={isZh ? '展开职业体育球队菜单' : 'Toggle Pro Sports teams menu'}
-                  aria-haspopup="menu"
-                  aria-expanded={openDropdown === 'pro-sports'}
-                  onClick={() =>
-                    setOpenDropdown((prev) => (prev === 'pro-sports' ? null : 'pro-sports'))
-                  }
-                  className="ml-0.5 inline-flex h-8 w-6 items-center justify-center text-white/75 hover:text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                >
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                      openDropdown === 'pro-sports' ? 'rotate-180' : ''
-                    }`}
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                {openDropdown === 'pro-sports' && (
-                  <div
-                    role="menu"
-                    data-testid="nav-dropdown-menu-pro-sports"
-                    className="absolute left-0 top-full z-50 min-w-[236px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1.5 text-[var(--text-primary)] shadow-lg"
-                  >
-                    {PRO_TEAMS_CONFIG.map((team) => {
-                      const teamHref = getProTeamHref(team.id, locale);
-                      const selected =
-                        activeSection === 'pro-sports' && activeProTeamId === team.id;
-                      return (
-                        <a
-                          key={team.id}
-                          role="menuitem"
-                          href={teamHref}
-                          onClick={(e) => handleLinkClick(teamHref, e)}
-                          className={`flex items-baseline justify-between gap-3 px-4 py-2 text-[13.5px] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none ${
-                            selected
-                              ? 'font-semibold text-[var(--accent-blue)] bg-[var(--bg-subtle)]'
-                              : 'text-[var(--text-primary)]'
-                          }`}
-                        >
-                          <span>{isZh ? team.nameZh : team.nameEn}</span>
-                          <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                            {isZh ? team.sportZh : team.sportEn}
-                          </span>
-                        </a>
-                      );
-                    })}
-                    <div className="my-1.5 border-t border-[var(--border-hairline)]" />
-                    <a
-                      role="menuitem"
-                      href={proAllHref}
-                      onClick={(e) => handleLinkClick(proAllHref, e)}
-                      className="flex items-center justify-between px-4 py-2 font-mono text-[11.5px] font-semibold text-[var(--accent-blue)] hover:bg-[var(--bg-subtle)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none"
-                    >
-                      <span>{t.allProSports}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                )}
-              </div>
+              {/* 1. Professional Sports (Full unabbreviated label; opens team sub-bar below) */}
+              <a
+                href={proAllHref}
+                onClick={(e) => handleLinkClick(proAllHref, e)}
+                aria-current={activeSection === 'pro-sports' ? 'page' : undefined}
+                className={`relative inline-flex h-full items-center text-[14.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
+                  activeSection === 'pro-sports'
+                    ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                {isZh ? '职业体育' : 'Professional Sports'}
+              </a>
 
               {/* 2. UBC */}
               <a
@@ -455,7 +384,49 @@ export function Header({
                 VSSAA
               </a>
 
-              {/* 4. School Life */}
+              {/* 4. Southsiders */}
+              <a
+                href={supportersHref}
+                onClick={(e) => handleLinkClick(supportersHref, e)}
+                aria-current={activeSection === 'supporter-culture' ? 'page' : undefined}
+                className={`relative inline-flex h-full items-center text-[14.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
+                  activeSection === 'supporter-culture'
+                    ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                Southsiders
+              </a>
+
+              {/* 5. Cityscapes */}
+              <a
+                href={cityscapesHref}
+                onClick={(e) => handleLinkClick(cityscapesHref, e)}
+                aria-current={activeSection === 'cityscapes' ? 'page' : undefined}
+                className={`relative inline-flex h-full items-center text-[14.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
+                  activeSection === 'cityscapes'
+                    ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                {isZh ? '城市景观' : 'Cityscapes'}
+              </a>
+
+              {/* 6. Posters */}
+              <a
+                href={postersHref}
+                onClick={(e) => handleLinkClick(postersHref, e)}
+                aria-current={activeSection === 'posters' ? 'page' : undefined}
+                className={`relative inline-flex h-full items-center text-[14.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
+                  activeSection === 'posters'
+                    ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white'
+                    : 'text-white/85 hover:text-white'
+                }`}
+              >
+                {isZh ? '海报展' : 'Posters'}
+              </a>
+
+              {/* 7. School Life */}
               <a
                 href={schoolLifeHref}
                 onClick={(e) => handleLinkClick(schoolLifeHref, e)}
@@ -469,29 +440,15 @@ export function Header({
                 {isZh ? '校园生活' : 'School Life'}
               </a>
 
-              {/* 5. Supporters (shortened in main nav; full Vancouver Southsiders preserved inside section) */}
-              <a
-                href={supportersHref}
-                onClick={(e) => handleLinkClick(supportersHref, e)}
-                aria-current={activeSection === 'supporter-culture' ? 'page' : undefined}
-                className={`relative inline-flex h-full items-center text-[14.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
-                  activeSection === 'supporter-culture'
-                    ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white'
-                    : 'text-white/85 hover:text-white'
-                }`}
-              >
-                {isZh ? '球迷文化' : 'Supporters'}
-              </a>
-
-              {/* 6. More ▾ (Cityscapes, Posters, About) */}
+              {/* 8. More ▾ (About, Contact, Contribute) */}
               <div className="relative flex h-full items-center">
                 <button
                   ref={moreTriggerRef}
                   type="button"
                   data-testid="nav-dropdown-trigger-more"
                   aria-haspopup="menu"
-                  aria-expanded={openDropdown === 'more'}
-                  onClick={() => setOpenDropdown((prev) => (prev === 'more' ? null : 'more'))}
+                  aria-expanded={moreMenuOpen}
+                  onClick={() => setMoreMenuOpen((prev) => !prev)}
                   className={`relative inline-flex h-full items-center gap-1 text-[14.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white ${
                     isMoreActive
                       ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white'
@@ -501,43 +458,19 @@ export function Header({
                   <span>{isZh ? '更多' : 'More'}</span>
                   <ChevronDown
                     className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                      openDropdown === 'more' ? 'rotate-180' : ''
+                      moreMenuOpen ? 'rotate-180' : ''
                     }`}
                     strokeWidth={2}
                     aria-hidden="true"
                   />
                 </button>
 
-                {openDropdown === 'more' && (
+                {moreMenuOpen && (
                   <div
                     role="menu"
                     data-testid="nav-dropdown-menu-more"
-                    className="absolute left-0 top-full z-50 min-w-[200px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1.5 text-[var(--text-primary)] shadow-lg"
+                    className="absolute right-0 xl:left-0 xl:right-auto top-full z-50 min-w-[200px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-1.5 text-[var(--text-primary)] shadow-lg"
                   >
-                    <a
-                      role="menuitem"
-                      href={cityscapesHref}
-                      onClick={(e) => handleLinkClick(cityscapesHref, e)}
-                      className={`block px-4 py-2.5 text-[13.5px] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none ${
-                        activeSection === 'cityscapes'
-                          ? 'font-semibold text-[var(--accent-blue)] bg-[var(--bg-subtle)]'
-                          : 'text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {isZh ? '城市景观' : 'Cityscapes'}
-                    </a>
-                    <a
-                      role="menuitem"
-                      href={postersHref}
-                      onClick={(e) => handleLinkClick(postersHref, e)}
-                      className={`block px-4 py-2.5 text-[13.5px] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none ${
-                        activeSection === 'posters'
-                          ? 'font-semibold text-[var(--accent-blue)] bg-[var(--bg-subtle)]'
-                          : 'text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {isZh ? 'STORMFRAME 海报展' : 'Posters'}
-                    </a>
                     <a
                       role="menuitem"
                       href={aboutHref}
@@ -549,6 +482,18 @@ export function Header({
                       }`}
                     >
                       {isZh ? '关于我们' : 'About'}
+                    </a>
+                    <a
+                      role="menuitem"
+                      href={contactHref}
+                      onClick={(e) => handleLinkClick(contactHref, e)}
+                      className={`block px-4 py-2.5 text-[13.5px] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] focus-visible:bg-[var(--bg-subtle)] focus-visible:outline-none ${
+                        activeSection === 'contact'
+                          ? 'font-semibold text-[var(--accent-blue)] bg-[var(--bg-subtle)]'
+                          : 'text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {isZh ? '联系我们' : 'Contact'}
                     </a>
                     <div className="my-1 border-t border-[var(--border-hairline)]" role="separator" />
                     <a
@@ -659,14 +604,14 @@ export function Header({
           </div>
         </div>
 
-        {/* Single Compact Mobile Navy Bar: Pro Sports | UBC | VSSAA | School Life */}
+        {/* Single Compact Mobile Navy Bar: Professional Sports | UBC | VSSAA | School Life */}
         <nav
           data-nosnippet=""
           data-testid="mobile-primary-bar"
           aria-label={t.primarySectionsAria}
           className="lg:hidden bg-[#0B2341] dark:bg-[#0D1D36] text-white"
         >
-          <div className="mx-auto grid grid-cols-4 h-11 max-w-[1360px] items-center px-1 sm:px-5">
+          <div className="mx-auto flex h-11 max-w-[1360px] items-center justify-between gap-4 overflow-x-auto px-3.5 sm:px-5 no-scrollbar">
             {mobileNavItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -675,9 +620,9 @@ export function Header({
                   href={item.href}
                   onClick={(e) => handleLinkClick(item.href, e)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex h-full items-center justify-center px-1 text-[12px] min-[375px]:text-[13px] sm:text-[14px] font-medium whitespace-nowrap transition-colors ${
+                  className={`relative flex h-full shrink-0 items-center justify-center px-0.5 text-[12.5px] sm:text-[14px] font-medium whitespace-nowrap transition-colors ${
                     isActive
-                      ? 'text-white after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-white'
+                      ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-white'
                       : 'text-white/85 hover:text-white'
                   }`}
                 >
@@ -687,6 +632,52 @@ export function Header({
             })}
           </div>
         </nav>
+
+        {/* Contextual Professional Sports Team Sub-Bar (shown below main nav when Professional Sports is open) */}
+        {activeSection === 'pro-sports' && (
+          <div
+            data-nosnippet=""
+            data-testid="header-pro-teams-bar"
+            className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+          >
+            <nav
+              aria-label={isZh ? '职业体育球队筛选' : 'Professional Sports teams'}
+              className="mx-auto flex h-10 max-w-[1360px] items-center gap-5 sm:gap-7 overflow-x-auto px-4 sm:px-6 lg:px-8 no-scrollbar"
+            >
+              <a
+                href={proAllHref}
+                onClick={(e) => handleLinkClick(proAllHref, e)}
+                aria-current={!activeProTeamId ? 'page' : undefined}
+                className={`relative inline-flex h-full shrink-0 items-center text-[13px] whitespace-nowrap transition-colors ${
+                  !activeProTeamId
+                    ? 'font-semibold text-[var(--accent-blue)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--accent-blue)]'
+                    : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {t.allTeams}
+              </a>
+              {PRO_TEAMS_CONFIG.map((team) => {
+                const teamHref = getProTeamHref(team.id, locale);
+                const selected = activeProTeamId === team.id;
+                return (
+                  <a
+                    key={team.id}
+                    href={teamHref}
+                    onClick={(e) => handleLinkClick(teamHref, e)}
+                    aria-current={selected ? 'page' : undefined}
+                    className={`relative inline-flex h-full shrink-0 items-center text-[13px] whitespace-nowrap transition-colors ${
+                      selected
+                        ? 'font-semibold text-[var(--accent-blue)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--accent-blue)]'
+                        : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {isZh ? team.nameZh : team.nameEn}
+                  </a>
+                );
+              })}
+            </nav>
+          </div>
+        )}
 
         {/* Expandable Search Panel (Desktop, Tablet & Mobile) */}
         {searchBarOpen && (
@@ -756,7 +747,7 @@ export function Header({
                     : 'text-[var(--text-primary)]'
                 }`}
               >
-                {isZh ? '球迷文化（Vancouver Southsiders）' : 'Supporters'}
+                Southsiders
               </a>
 
               <a

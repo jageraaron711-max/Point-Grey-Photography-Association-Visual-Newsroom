@@ -4,9 +4,7 @@ import type { Article } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   formatPhotoCountLabel,
-  formatViewPhotosCta,
   getProTeamById,
-  PRO_TEAMS_CONFIG,
 } from '../config/sections';
 import {
   getArticlePhotoCount,
@@ -16,7 +14,6 @@ import { formatVancouverDate } from '../utils/editorialLogic';
 import {
   getArticleCanonicalPath,
   getAuthorHref,
-  getProTeamHref,
 } from '../utils/router';
 import { EditorialImage } from './EditorialImage';
 
@@ -63,12 +60,11 @@ export function ProSportsSectionView({
 
   const leadArticle = filteredArticles[0] ?? null;
   const remainingArticles = filteredArticles.slice(1);
-  const proAllHref = getProTeamHref('all', locale);
 
   return (
     <section data-testid="pro-sports-section" className="py-8 sm:py-10">
       {/* Section Header */}
-      <header className="border-t-2 border-[var(--accent-rule)] border-b border-b-[var(--border-hairline)] py-5 mb-6">
+      <header className="border-t-2 border-[var(--accent-rule)] border-b border-b-[var(--border-hairline)] py-5 mb-8">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-blue)]">
           {headingSub}
         </p>
@@ -89,45 +85,6 @@ export function ProSportsSectionView({
         </div>
       </header>
 
-      {/* Clean Single-Row Team Filter Bar inside Pro Sports Section */}
-      <nav
-        aria-label={isZh ? '职业体育球队筛选' : 'Pro Sports teams'}
-        data-testid="pro-sports-team-nav"
-        className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--border-hairline)] pb-3"
-      >
-        <a
-          href={proAllHref}
-          onClick={(e) => onNavigate(proAllHref, e)}
-          aria-current={!activeTeam ? 'page' : undefined}
-          className={`relative pb-1.5 text-[14px] transition-colors whitespace-nowrap ${
-            !activeTeam
-              ? 'font-semibold text-[var(--accent-blue)] after:absolute after:inset-x-0 after:-bottom-[13px] after:h-[2px] after:bg-[var(--accent-blue)]'
-              : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-          }`}
-        >
-          {t.allTeams}
-        </a>
-        {PRO_TEAMS_CONFIG.map((team) => {
-          const teamHref = getProTeamHref(team.id, locale);
-          const selected = activeTeam?.id === team.id;
-          return (
-            <a
-              key={team.id}
-              href={teamHref}
-              onClick={(e) => onNavigate(teamHref, e)}
-              aria-current={selected ? 'page' : undefined}
-              className={`relative pb-1.5 text-[14px] transition-colors whitespace-nowrap ${
-                selected
-                  ? 'font-semibold text-[var(--accent-blue)] after:absolute after:inset-x-0 after:-bottom-[13px] after:h-[2px] after:bg-[var(--accent-blue)]'
-                  : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {isZh ? team.nameZh : team.nameEn}
-            </a>
-          );
-        })}
-      </nav>
-
       {/* Single-Article Featured Gallery Showcase (e.g. Vancouver Rise FC) */}
       {leadArticle && remainingArticles.length === 0 && (
         <div data-testid="pro-single-showcase" className="space-y-8">
@@ -135,7 +92,7 @@ export function ProSportsSectionView({
             <a
               href={getArticleCanonicalPath(leadArticle, locale)}
               onClick={(e) => onSelectArticle(leadArticle, e)}
-              className="group relative lg:col-span-7 block overflow-hidden bg-[var(--bg-image-placeholder)]"
+              className="group lg:col-span-7 block overflow-hidden bg-[var(--bg-image-placeholder)]"
             >
               <EditorialImage
                 src={leadArticle.imageUrl}
@@ -145,10 +102,6 @@ export function ProSportsSectionView({
                 priority
                 className="transition-transform duration-500 group-hover:scale-[1.015]"
               />
-              <span className="absolute left-3 bottom-3 inline-flex items-center gap-1.5 bg-[#0B2341]/92 px-3 py-1.5 font-mono text-[11.5px] font-medium text-white">
-                <span>{formatViewPhotosCta(getArticlePhotoCount(leadArticle), locale)}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
             </a>
 
             <div className="lg:col-span-5 space-y-3">
@@ -245,7 +198,7 @@ export function ProSportsSectionView({
             <a
               href={getArticleCanonicalPath(leadArticle, locale)}
               onClick={(e) => onSelectArticle(leadArticle, e)}
-              className="group relative lg:col-span-7 block overflow-hidden bg-[var(--bg-image-placeholder)]"
+              className="group lg:col-span-7 block overflow-hidden bg-[var(--bg-image-placeholder)]"
             >
               <EditorialImage
                 src={leadArticle.imageUrl}
@@ -255,10 +208,6 @@ export function ProSportsSectionView({
                 priority
                 className="transition-transform duration-500 group-hover:scale-[1.015]"
               />
-              <span className="absolute left-3 bottom-3 inline-flex items-center gap-1.5 bg-[#0B2341]/92 px-3 py-1.5 font-mono text-[11.5px] font-medium text-white">
-                <span>{formatViewPhotosCta(getArticlePhotoCount(leadArticle), locale)}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
             </a>
 
             <div className="lg:col-span-5 space-y-3">

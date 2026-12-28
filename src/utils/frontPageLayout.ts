@@ -15,7 +15,7 @@ import {
   SUPPORTER_TOPICS_CONFIG,
   UBC_SPORTS_CONFIG,
 } from '../config/sections';
-import { getArticleSortTimestamp } from './editorialLogic';
+import { getArticleSortTimestamp, sortArticlesByDateDesc } from './editorialLogic';
 import { getActiveVssaaSchools, getVssaaArticles } from './vssaaLogic';
 
 export function getArticlePhotoCount(article: Pick<Article, 'galleryFrames'>): number {
@@ -24,24 +24,11 @@ export function getArticlePhotoCount(article: Pick<Article, 'galleryFrames'>): n
     : 1;
 }
 
-function sortByDateDesc(items: Article[]): Article[] {
-  return [...items].sort((a, b) => {
-    const tsA = getArticleSortTimestamp(a);
-    const tsB = getArticleSortTimestamp(b);
-    if (tsA !== null && tsB !== null && tsB !== tsA) {
-      return tsB - tsA;
-    }
-    if (tsA !== null && tsB === null) return -1;
-    if (tsA === null && tsB !== null) return 1;
-    return a.minutesAgo - b.minutesAgo;
-  });
-}
-
 export function getArticlesForPrimarySection(
   articles: Article[],
   section: PrimarySectionId,
 ): Article[] {
-  return articles.filter((article) => article.primarySection === section);
+  return sortArticlesByDateDesc(articles.filter((article) => article.primarySection === section));
 }
 
 /**
@@ -52,7 +39,9 @@ export function getProSportsArticles(
   articles: Article[],
   teamId?: string | null,
 ): Article[] {
-  const proOnly = articles.filter((article) => article.primarySection === 'pro-sports');
+  const proOnly = sortArticlesByDateDesc(
+    articles.filter((article) => article.primarySection === 'pro-sports'),
+  );
   if (!teamId || teamId === 'all') {
     return proOnly;
   }
@@ -66,7 +55,9 @@ export function getCampusArticles(
   articles: Article[],
   division: CampusSubSection | 'all' = 'all',
 ): Article[] {
-  const schoolLifeOnly = articles.filter((article) => article.primarySection === 'campus');
+  const schoolLifeOnly = sortArticlesByDateDesc(
+    articles.filter((article) => article.primarySection === 'campus'),
+  );
   if (division === 'all') return schoolLifeOnly;
   return schoolLifeOnly.filter((article) => article.channel === division);
 }
@@ -75,7 +66,9 @@ export function getCampusArticles(
  * Returns UBC Thunderbirds articles only (never VSSAA, School Life, or Pro Sports).
  */
 export function getUbcArticles(articles: Article[], sportId?: string | null): Article[] {
-  const ubcOnly = articles.filter((article) => article.primarySection === 'ubc');
+  const ubcOnly = sortArticlesByDateDesc(
+    articles.filter((article) => article.primarySection === 'ubc'),
+  );
   if (!sportId || sportId === 'all') return ubcOnly;
   return ubcOnly.filter((article) => article.ubcSportId === sportId);
 }
@@ -97,7 +90,9 @@ export function getSupporterArticles(
   articles: Article[],
   options?: { featureId?: string | null; topicId?: string | null },
 ): Article[] {
-  let result = articles.filter((article) => article.primarySection === 'supporter-culture');
+  let result = sortArticlesByDateDesc(
+    articles.filter((article) => article.primarySection === 'supporter-culture'),
+  );
   if (options?.featureId) {
     result = result.filter((article) =>
       article.supporterFeatureIds?.includes(options.featureId!),
@@ -186,45 +181,37 @@ export function buildFrontPageModel(
       const exact = eligible.find((item) => item.id === preferredId);
       if (exact) return exact;
     }
-    return sortByDateDesc(eligible)[0] ?? null;
+    return sortArticlesByDateDesc(eligible)[0] ?? null;
   };
 
-  // SECTION 1: Featured Coverage (1 large lead + 2 supporting stories)
+  // SECTION 1: Featured Coverage (1 large lead + 2 supporting stories, ordered chronologically)
   const featuredLead = pickPreferred(articles, FRONT_PAGE_CURATION.preferredHeroLeadId);
   if (featuredLead) usedIds.add(featuredLead.id);
 
-  const featuredSupporting: Article[] = [];
+  const featuredSupportingRaw: Article[] = [];
   for (const preferredId of FRONT_PAGE_CURATION.preferredFeaturedSupportingIds) {
-    if (featuredSupporting.length >= 2) break;
+    if (featuredSupportingRaw.length >= 2) break;
     const match = pickPreferred(articles, preferredId);
     if (match) {
-      featuredSupporting.push(match);
+      featuredSupportingRaw.push(match);
       usedIds.add(match.id);
     }
   }
-  while (featuredSupporting.length < 2) {
+  while (featuredSupportingRaw.length < 2) {
     const next = pickPreferred(articles);
     if (!next) break;
-    featuredSupporting.push(next);
+    featuredSupportingRaw.push(next);
     usedIds.add(next.id);
   }
+  const featuredSupporting = sortArticlesByDateDesc(featuredSupportingRaw);
 
-  // SECTION 2: Latest Coverage (strictly verified dated dispatches only; never undated archive entries)
-  const datedPool = articles
-    .filter((article) => {
+  // SECTION 2: Latest Coverage (strictly verified dated dispatches only, ordered newest first)
+  const datedPool = sortArticlesByDateDesc(
+    articles.filter((article) => {
       if (usedIds.has(article.id)) return false;
       return Boolean(article.publishedAt || article.eventDate);
-    })
-    .sort((a, b) => {
-      // Prefer explicit publishedAt first when present, then verified eventDate descending
-      const hasPubA = a.publishedAt ? 1 : 0;
-      const hasPubB = b.publishedAt ? 1 : 0;
-      if (hasPubA !== hasPubB) return hasPubB - hasPubA;
-      const tsA = getArticleSortTimestamp(a) ?? 0;
-      const tsB = getArticleSortTimestamp(b) ?? 0;
-      if (tsB !== tsA) return tsB - tsA;
-      return a.minutesAgo - b.minutesAgo;
-    });
+    }),
+  );
 
   const latestCoverage: Article[] = [];
   for (const candidate of datedPool) {
@@ -267,6 +254,15 @@ export function buildFrontPageModel(
     proSportsSlots.push({ team, article: fallback });
     usedIds.add(fallback.id);
   }
+  // Keep front-page Pro Sports slots ordered strictly chronologically (newest first)
+  proSportsSlots.sort((a, b) => {
+    const tsA = getArticleSortTimestamp(a.article);
+    const tsB = getArticleSortTimestamp(b.article);
+    if (tsA !== null && tsB !== null && tsB !== tsA) return tsB - tsA;
+    if (tsA !== null && tsB === null) return -1;
+    if (tsA === null && tsB !== null) return 1;
+    return a.article.minutesAgo - b.article.minutesAgo;
+  });
 
   // SECTION 4: VSSAA High School Sports
   const vssaaPool = getVssaaArticles(articles);
@@ -312,7 +308,9 @@ export function buildFrontPageModel(
   if (supporterSecondary) usedIds.add(supporterSecondary.id);
 
   // SECTION 7: Cityscapes & STORMFRAME Posters
-  const essayPool = articles.filter((article) => article.primarySection === 'photo-essays');
+  const essayPool = sortArticlesByDateDesc(
+    articles.filter((article) => article.primarySection === 'photo-essays'),
+  );
   const photoEssayLead = pickPreferred(essayPool, FRONT_PAGE_CURATION.preferredPhotoEssayId);
   if (photoEssayLead) usedIds.add(photoEssayLead.id);
 

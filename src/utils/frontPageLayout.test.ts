@@ -18,6 +18,7 @@ import {
   getUbcArticles,
 } from './frontPageLayout';
 import { getVssaaArticles } from './vssaaLogic';
+import { getArticleSortTimestamp } from './editorialLogic';
 
 test('all 37 articles are explicitly classified across VSSAA (9), School Life (4), Pro Sports (12), UBC (1), Supporter Culture (2), and Cityscapes (9)', () => {
   assert.equal(ARTICLES.length, 37);
@@ -214,4 +215,36 @@ test('UBC and Supporter Culture hide empty filters and preserve accurate per-art
   assert.equal(jerry.eventGroupId, amber.eventGroupId);
 
   assert.equal(getArticlesForPrimarySection(ARTICLES, 'supporter-culture').length, 2);
+});
+
+test('all section feeds and homepage cards are sorted chronologically (newest first)', () => {
+  const assertDescending = (items: typeof ARTICLES, label: string) => {
+    for (let i = 1; i < items.length; i += 1) {
+      const prevTs = getArticleSortTimestamp(items[i - 1]) ?? -1;
+      const currTs = getArticleSortTimestamp(items[i]) ?? -1;
+      assert.ok(
+        prevTs >= currTs,
+        `${label}: expected ${items[i - 1].id} (${items[i - 1].publishedAt ?? items[i - 1].eventDate ?? 'undated'}) >= ${items[i].id} (${items[i].publishedAt ?? items[i].eventDate ?? 'undated'})`,
+      );
+    }
+  };
+
+  const proAll = getProSportsArticles(ARTICLES);
+  assertDescending(proAll, 'Pro Sports');
+  // Callum Irving (2026-11-12) must lead Pro Sports ahead of Nov 1 Rise FC and undated BC Lions
+  assert.equal(proAll[0]?.id, 'pro-vfc-callum-irving-retirement');
+
+  assertDescending(getProSportsArticles(ARTICLES, 'vancouver-canadians'), 'Canadians');
+  assertDescending(getProSportsArticles(ARTICLES, 'vancouver-fc'), 'Vancouver FC');
+  assertDescending(getCampusArticles(ARTICLES), 'School Life');
+  assertDescending(getSupporterArticles(ARTICLES), 'Supporters');
+
+  const model = buildFrontPageModel(ARTICLES, POSTER_EDITIONS);
+  assertDescending(model.featuredSupporting, 'Front Page featuredSupporting');
+  assertDescending(model.latestCoverage, 'Front Page latestCoverage');
+  assertDescending(
+    model.proSportsSlots.map((s) => s.article),
+    'Front Page proSportsSlots',
+  );
+  assertDescending(model.vssaaReports, 'Front Page vssaaReports');
 });

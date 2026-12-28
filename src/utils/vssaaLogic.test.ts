@@ -3,19 +3,23 @@ import assert from 'node:assert/strict';
 import { ARTICLES } from '../data/articles';
 import { localizeArticles } from '../i18n/translations';
 import { getArticleCanonicalPath } from './router';
+import { getArticleSortTimestamp } from './editorialLogic';
 import {
   countActiveVssaaFilters,
   filterVssaaArticles,
   findMatchingActiveSchools,
   formatEditorialKicker,
+  getActiveSchoolLifeSchools,
   getActiveVssaaSchools,
   getArticleSchoolBadges,
   getAvailableSchoolLifeCategories,
   getAvailableVssaaFilters,
   getSchoolLifeArticles,
+  getSchoolLifeArticlesForSchool,
   getSmartRelatedArticles,
   getVssaaArticles,
   getVssaaArticlesForSchool,
+  isActiveSchoolLifeSchoolSlug,
   isActiveVssaaSchoolSlug,
 } from './vssaaLogic';
 
@@ -44,23 +48,18 @@ test('VSSAA & School Life partition the 13 school-related articles accurately in
   );
 });
 
-test('multi-school VSSAA matches appear on both Point Grey and Magee school pages with a single preserved canonical URL', () => {
+test('Point Grey holds all 9 current VSSAA dispatches while Magee stays empty awaiting uploads with preserved canonical URL', () => {
   const pgArticles = getVssaaArticlesForSchool(ARTICLES, 'point-grey');
   const mageeArticles = getVssaaArticlesForSchool(ARTICLES, 'magee');
 
   assert.equal(pgArticles.length, 9);
-  assert.equal(mageeArticles.length, 1);
-  assert.equal(mageeArticles[0]?.id, 'campus-pg-magee-soccer');
+  assert.equal(mageeArticles.length, 0);
 
   const pgMagee = pgArticles.find((a) => a.id === 'campus-pg-magee-soccer')!;
   assert.ok(pgMagee);
   assert.equal(
     getArticleCanonicalPath(pgMagee, 'en'),
     '/campus/2026-10-15-point-grey-magee-boys-soccer',
-  );
-  assert.equal(
-    getArticleCanonicalPath(pgMagee, 'en'),
-    getArticleCanonicalPath(mageeArticles[0]!, 'en'),
   );
   assert.equal(pgMagee.finalScore, '2–2 (11–10 pens)');
 });
@@ -149,9 +148,9 @@ test('formatEditorialKicker produces crisp non-repetitive kickers and smart rela
   assert.equal(stucoKickerZh.primary, '校园生活');
 
   const badges = getArticleSchoolBadges(magee, ARTICLES, 'en');
-  assert.equal(badges.length, 2);
+  assert.equal(badges.length, 1);
+  assert.equal(badges[0]?.slug, 'point-grey');
   assert.equal(badges[0]?.hasDedicatedPage, true);
-  assert.equal(badges[1]?.hasDedicatedPage, true);
 
   const related = getSmartRelatedArticles(magee, ARTICLES, 4);
   assert.equal(related.length, 4);
@@ -175,4 +174,41 @@ test('findMatchingActiveSchools supports school abbreviations with word-boundary
   );
   // Word-boundary safety: random words containing "pg" inside shouldn't falsely match Point Grey
   assert.deepEqual(findMatchingActiveSchools('upgrade', ARTICLES), []);
+});
+
+test('School Life splits into Point Grey (4 chronological dispatches) and Magee (empty awaiting uploads)', () => {
+  const activeSchools = getActiveSchoolLifeSchools(ARTICLES);
+  assert.deepEqual(
+    activeSchools.map((s) => s.slug),
+    ['point-grey', 'magee'],
+  );
+  assert.equal(isActiveSchoolLifeSchoolSlug(ARTICLES, 'point-grey'), true);
+  assert.equal(isActiveSchoolLifeSchoolSlug(ARTICLES, 'magee'), true);
+  assert.equal(isActiveSchoolLifeSchoolSlug(ARTICLES, 'kitsilano'), false);
+
+  const pgSchoolLife = getSchoolLifeArticlesForSchool(ARTICLES, 'point-grey');
+  const mageeSchoolLife = getSchoolLifeArticlesForSchool(ARTICLES, 'magee');
+  assert.equal(pgSchoolLife.length, 4);
+  assert.equal(mageeSchoolLife.length, 0);
+
+  // Strictly newest-first chronological ordering (Oct 29 -> Oct 26 -> undated archive)
+  for (let i = 1; i < pgSchoolLife.length; i += 1) {
+    const prevTs = getArticleSortTimestamp(pgSchoolLife[i - 1]) ?? -1;
+    const currTs = getArticleSortTimestamp(pgSchoolLife[i]) ?? -1;
+    assert.ok(
+      prevTs >= currTs,
+      `Expected ${pgSchoolLife[i - 1].id} to be newer or equal to ${pgSchoolLife[i].id}`,
+    );
+  }
+  assert.equal(pgSchoolLife[0]?.id, 'campus-pg-stuco-fall-fiesta');
+  assert.equal(pgSchoolLife[1]?.id, 'campus-pg-stuco-pumpkin-pie');
+
+  // Category filters scoped to each school
+  assert.deepEqual(
+    getAvailableSchoolLifeCategories(ARTICLES, 'point-grey').map((c) => c.id),
+    ['student-council', 'clubs', 'creative-photography'],
+  );
+  assert.deepEqual(getAvailableSchoolLifeCategories(ARTICLES, 'magee'), []);
+  assert.equal(getSchoolLifeArticles(ARTICLES, 'student-council', 'point-grey').length, 2);
+  assert.equal(getSchoolLifeArticles(ARTICLES, 'all', 'magee').length, 0);
 });

@@ -4,7 +4,6 @@ import type { Article, PosterEdition } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   formatPhotoCountLabel,
-  formatViewPhotosCta,
   VANCOUVER_SOUTHSIDERS_WEBSITE,
 } from '../config/sections';
 import {
@@ -18,6 +17,7 @@ import {
   getPosterCanonicalPath,
   getProTeamHref,
   getSchoolLifeHref,
+  getSchoolLifeSchoolHref,
   getSectionHref,
   getSupporterFeatureHref,
   getVssaaSchoolHref,
@@ -58,7 +58,6 @@ export function FrontPageView({
   const leadDate = lead
     ? formatVancouverDate(lead.eventDate ?? lead.publishedAt, locale)
     : null;
-  const leadPhotoCount = lead ? getArticlePhotoCount(lead) : 0;
 
   return (
     <div
@@ -86,7 +85,7 @@ export function FrontPageView({
               data-testid="front-hero-lead-link"
               className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
             >
-              <div className="relative overflow-hidden bg-[var(--bg-image-placeholder)]">
+              <div className="overflow-hidden bg-[var(--bg-image-placeholder)]">
                 <EditorialImage
                   src={lead.imageUrl}
                   alt={lead.imageAlt}
@@ -95,10 +94,6 @@ export function FrontPageView({
                   priority
                   className="transition-transform duration-500 group-hover:scale-[1.015]"
                 />
-                <span className="absolute left-3 bottom-3 inline-flex items-center gap-1.5 bg-[#0B2341]/92 px-3 py-1.5 font-mono text-[11.5px] font-medium tracking-[0.02em] text-white">
-                  <span>{formatViewPhotosCta(leadPhotoCount, locale)}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
               </div>
 
               <div className="mt-4 space-y-2.5">
@@ -332,7 +327,7 @@ export function FrontPageView({
               onClick={(e) => onNavigate(proAllHref, e)}
               className="inline-flex items-center gap-1 font-mono text-[11.5px] font-semibold text-[var(--accent-blue)] hover:underline underline-offset-4"
             >
-              <span>{isZh ? '全部职业体育报道' : 'All Pro Sports Coverage'}</span>
+              <span>{isZh ? '全部职业体育报道' : 'All Professional Sports Coverage'}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
@@ -463,7 +458,6 @@ export function FrontPageView({
                 const vLead = model.vssaaLead!;
                 const href = getArticleCanonicalPath(vLead, locale);
                 const kicker = formatEditorialKicker(vLead, locale);
-                const photoCount = getArticlePhotoCount(vLead);
                 const dateLabel = formatVancouverDate(
                   vLead.eventDate ?? vLead.publishedAt,
                   locale,
@@ -474,7 +468,7 @@ export function FrontPageView({
                     onClick={(e) => onSelectArticle(vLead, e)}
                     className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-blue)]"
                   >
-                    <div className="relative overflow-hidden bg-[var(--bg-image-placeholder)]">
+                    <div className="overflow-hidden bg-[var(--bg-image-placeholder)]">
                       <EditorialImage
                         src={vLead.imageUrl}
                         alt={vLead.imageAlt}
@@ -482,10 +476,6 @@ export function FrontPageView({
                         sizes="(max-width: 1024px) 100vw, 56vw"
                         className="transition-transform duration-500 group-hover:scale-[1.015]"
                       />
-                      <span className="absolute left-3 bottom-3 inline-flex items-center gap-1.5 bg-[#0B2341]/92 px-3 py-1.5 font-mono text-[11px] font-medium text-white">
-                        <span>{formatViewPhotosCta(photoCount, locale)}</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
                     </div>
                     <div className="mt-3.5 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] uppercase tracking-[0.06em]">
@@ -632,16 +622,39 @@ export function FrontPageView({
           {/* Right Column: School Life */}
           {model.schoolLifeStory && (
             <div className="flex flex-col lg:pl-8">
-              <div className="mb-4 flex items-baseline justify-between border-t-2 border-[var(--accent-rule)] pt-2.5">
-                <h2 className="font-serif text-[20px] sm:text-[22px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                  <a
-                    href={schoolLifeHref}
-                    onClick={(e) => onNavigate(schoolLifeHref, e)}
-                    className="hover:text-[var(--accent-blue)] transition-colors"
-                  >
-                    {isZh ? '校园生活' : 'School Life'}
-                  </a>
-                </h2>
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-t-2 border-[var(--accent-rule)] pt-2.5">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h2 className="font-serif text-[20px] sm:text-[22px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+                    <a
+                      href={schoolLifeHref}
+                      onClick={(e) => onNavigate(schoolLifeHref, e)}
+                      className="hover:text-[var(--accent-blue)] transition-colors"
+                    >
+                      {isZh ? '校园生活' : 'School Life'}
+                    </a>
+                  </h2>
+                  <div className="flex items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                    <a
+                      href={getSchoolLifeSchoolHref('point-grey', locale)}
+                      onClick={(e) =>
+                        onNavigate(getSchoolLifeSchoolHref('point-grey', locale), e)
+                      }
+                      className="hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+                    >
+                      Point Grey
+                    </a>
+                    <span aria-hidden="true">·</span>
+                    <a
+                      href={getSchoolLifeSchoolHref('magee', locale)}
+                      onClick={(e) =>
+                        onNavigate(getSchoolLifeSchoolHref('magee', locale), e)
+                      }
+                      className="hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+                    >
+                      Magee
+                    </a>
+                  </div>
+                </div>
                 <a
                   href={schoolLifeHref}
                   onClick={(e) => onNavigate(schoolLifeHref, e)}
@@ -747,7 +760,7 @@ export function FrontPageView({
                   onClick={(e) => onNavigate(supportersHref, e)}
                   className="hover:text-[var(--accent-blue)] transition-colors"
                 >
-                  {isZh ? '球迷文化' : 'Supporters'}
+                  Southsiders
                 </a>
               </h2>
               <a

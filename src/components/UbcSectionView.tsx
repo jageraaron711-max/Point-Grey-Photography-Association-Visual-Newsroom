@@ -2,10 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { Article } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
-import {
-  formatPhotoCountLabel,
-  formatViewPhotosCta,
-} from '../config/sections';
+import { formatPhotoCountLabel } from '../config/sections';
 import {
   getArticlePhotoCount,
   getAvailableUbcSports,
@@ -114,7 +111,7 @@ export function UbcSectionView({
             <a
               href={getArticleCanonicalPath(leadArticle, locale)}
               onClick={(e) => onSelectArticle(leadArticle, e)}
-              className="group relative lg:col-span-7 block overflow-hidden bg-[var(--bg-image-placeholder)]"
+              className="group lg:col-span-7 block overflow-hidden bg-[var(--bg-image-placeholder)]"
             >
               <EditorialImage
                 src={leadArticle.imageUrl}
@@ -124,10 +121,6 @@ export function UbcSectionView({
                 priority
                 className="transition-transform duration-500 group-hover:scale-[1.015]"
               />
-              <span className="absolute left-3 bottom-3 inline-flex items-center gap-1.5 bg-[#0B2341]/92 px-3 py-1.5 font-mono text-[11.5px] font-medium text-white">
-                <span>{formatViewPhotosCta(getArticlePhotoCount(leadArticle), locale)}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
             </a>
 
             <div className="lg:col-span-5 space-y-3">

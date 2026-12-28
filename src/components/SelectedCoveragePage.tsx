@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { ArrowRight, Check, Link2, Mail } from 'lucide-react';
 import type { Article } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
-import { buildArticleShareUrl, formatVancouverDate } from '../utils/editorialLogic';
+import {
+  buildArticleShareUrl,
+  formatVancouverDate,
+  getArticleSortTimestamp,
+} from '../utils/editorialLogic';
 import { buildContactHref } from '../config/siteConfig';
 import { getArticleCanonicalPath, getAuthorHref, getLocalizedPath } from '../utils/router';
 import { EditorialImage } from './EditorialImage';
@@ -18,16 +22,22 @@ export function getSelectedCoverageGroups(articles: Article[]): {
   supporterItems: Article[];
 } {
   const selected = articles.filter((article) => article.isSelectedCoverage);
-  const sortByOrder = (a: Article, b: Article) =>
-    (a.selectedCoverageOrder ?? 999) - (b.selectedCoverageOrder ?? 999);
+  const sortChronologically = (a: Article, b: Article) => {
+    const tsA = getArticleSortTimestamp(a);
+    const tsB = getArticleSortTimestamp(b);
+    if (tsA !== null && tsB !== null && tsA !== tsB) return tsB - tsA;
+    if (tsA !== null && tsB === null) return -1;
+    if (tsA === null && tsB !== null) return 1;
+    return (a.selectedCoverageOrder ?? 999) - (b.selectedCoverageOrder ?? 999);
+  };
 
   const matchdayItems = selected
     .filter((article) => article.selectedCoverageGroup !== 'supporter-culture')
-    .sort(sortByOrder);
+    .sort(sortChronologically);
 
   const supporterItems = selected
     .filter((article) => article.selectedCoverageGroup === 'supporter-culture')
-    .sort(sortByOrder);
+    .sort(sortChronologically);
 
   return { matchdayItems, supporterItems };
 }

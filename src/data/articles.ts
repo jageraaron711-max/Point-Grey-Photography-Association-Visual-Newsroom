@@ -129,7 +129,7 @@ const IMG = {
 export const NAV_SECTIONS: NavSectionMeta[] = [
   {
     id: 'pro-sports',
-    label: 'Pro Sports',
+    label: 'Professional Sports',
     href: '/sports',
     tier: 'primary',
     deskNote: 'Metro Vancouver professional sports coverage across Vancouver Canadians, Vancouver Rise FC, Vancouver FC and BC Lions.',
@@ -149,18 +149,18 @@ export const NAV_SECTIONS: NavSectionMeta[] = [
     deskNote: 'Independent photography and matchday reporting covering Vancouver secondary school athletics, produced by student photographers across the city.',
   },
   {
+    id: 'supporter-culture',
+    label: 'Southsiders',
+    href: '/supporters',
+    tier: 'primary',
+    deskNote: 'Independent PGPA documentary photography of Vancouver Southsiders, matchday marches and supporter life.',
+  },
+  {
     id: 'campus',
     label: 'School Life',
     href: '/school-life',
     tier: 'primary',
     deskNote: 'Photography and stories documenting student life, school events, clubs and creative communities across Vancouver secondary schools.',
-  },
-  {
-    id: 'supporter-culture',
-    label: 'Supporters',
-    href: '/supporters',
-    tier: 'primary',
-    deskNote: 'Independent PGPA documentary photography of Vancouver Southsiders, matchday marches and supporter life.',
   },
   {
     id: 'cityscapes',
