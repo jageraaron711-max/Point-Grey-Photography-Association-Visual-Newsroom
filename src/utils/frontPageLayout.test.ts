@@ -17,31 +17,39 @@ import {
   getSupporterArticles,
   getUbcArticles,
 } from './frontPageLayout';
+import { getVssaaArticles } from './vssaaLogic';
 
-test('all 37 articles are explicitly classified across Campus (13), Pro Sports (12), UBC (1), Supporter Culture (2), and Photo Essays (9)', () => {
+test('all 37 articles are explicitly classified across VSSAA (9), School Life (4), Pro Sports (12), UBC (1), Supporter Culture (2), and Cityscapes (9)', () => {
   assert.equal(ARTICLES.length, 37);
 
-  const campus = getCampusArticles(ARTICLES);
+  const vssaa = getVssaaArticles(ARTICLES);
+  const schoolLife = getCampusArticles(ARTICLES);
   const proSports = getProSportsArticles(ARTICLES);
   const ubc = getUbcArticles(ARTICLES);
   const supporters = getSupporterArticles(ARTICLES);
   const photoEssays = ARTICLES.filter((a) => a.primarySection === 'photo-essays');
 
-  assert.equal(campus.length, 13);
+  assert.equal(vssaa.length, 9);
+  assert.equal(schoolLife.length, 4);
   assert.equal(proSports.length, 12);
   assert.equal(ubc.length, 1);
   assert.equal(supporters.length, 2);
   assert.equal(photoEssays.length, 9);
   assert.equal(
-    campus.length + proSports.length + ubc.length + supporters.length + photoEssays.length,
+    vssaa.length +
+      schoolLife.length +
+      proSports.length +
+      ubc.length +
+      supporters.length +
+      photoEssays.length,
     ARTICLES.length,
   );
 
-  // Strict 4-section isolation
+  // Strict section isolation
   assert.equal(
-    campus.some((a) => a.id === 'school-lead'),
+    schoolLife.some((a) => a.id === 'school-lead'),
     false,
-    'UBC article must never appear in Campus',
+    'UBC article must never appear in School Life',
   );
   assert.equal(
     proSports.some((a) => a.id === 'school-lead'),
@@ -56,10 +64,10 @@ test('all 37 articles are explicitly classified across Campus (13), Pro Sports (
   assert.equal(ubc[0]?.id, 'school-lead');
 });
 
-test('Pro Sports featured teams have exact order and strict team filtering; BC Lions stays in All Pro Sports only', () => {
+test('Pro Sports teams expose strict team filtering across Canadians, Rise FC, Vancouver FC and BC Lions', () => {
   assert.deepEqual(
     FEATURED_PRO_TEAMS.map((t) => t.id),
-    ['vancouver-canadians', 'vancouver-rise-fc', 'vancouver-fc'],
+    ['vancouver-canadians', 'vancouver-rise-fc', 'vancouver-fc', 'bc-lions'],
   );
 
   const Canadians = getProSportsArticles(ARTICLES, 'vancouver-canadians');
@@ -80,7 +88,6 @@ test('Pro Sports featured teams have exact order and strict team filtering; BC L
   assert.equal(Lions[0]?.id, 'pro-bc-lions-redblacks');
   assert.ok(AllPro.some((a) => a.id === 'pro-bc-lions-redblacks'));
 
-  // No Whitecaps FC featured slot or empty team slot
   assert.equal(
     PRO_TEAMS_CONFIG.some((t) => t.id.includes('whitecaps')),
     false,
@@ -88,61 +95,75 @@ test('Pro Sports featured teams have exact order and strict team filtering; BC L
   );
 });
 
-test('buildFrontPageModel strictly deduplicates articles, limits Pro Sports to 3 featured teams, and omits empty slots without duplicating', () => {
+test('buildFrontPageModel builds balanced 7-section homepage with zero duplicates and strictly dated Latest Coverage', () => {
   const model = buildFrontPageModel(ARTICLES, POSTER_EDITIONS);
 
-  assert.ok(model.heroSlot);
-  assert.equal(model.secondaryProSlots.length, 2);
+  // Section 1: Featured Coverage (1 lead + 2 supporting)
+  assert.ok(model.featuredLead);
+  assert.equal(model.featuredSupporting.length, 2);
 
-  const proTeamIds = [
-    model.heroSlot.team.id,
-    ...model.secondaryProSlots.map((slot) => slot.team.id),
-  ];
-  assert.equal(new Set(proTeamIds).size, 3);
-  assert.deepEqual([...proTeamIds].sort(), [
-    'vancouver-canadians',
-    'vancouver-fc',
-    'vancouver-rise-fc',
-  ]);
-  assert.equal(
-    proTeamIds.includes('bc-lions'),
-    false,
-    'BC Lions must not occupy a fixed homepage Pro Sports slot',
+  // Section 2: Latest Coverage (4 strictly verified dated articles only — zero undated items)
+  assert.equal(model.latestCoverage.length, 4);
+  for (const story of model.latestCoverage) {
+    assert.ok(
+      story.publishedAt || story.eventDate,
+      `Latest Coverage item ${story.id} must have a verified publishedAt or eventDate`,
+    );
+  }
+
+  // Section 3: Pro Sports
+  assert.ok(model.proSportsSlots.length >= 3);
+  assert.ok(model.proSportsSlots.every((slot) => slot.article.primarySection === 'pro-sports'));
+
+  // Section 4: VSSAA
+  assert.ok(model.vssaaLead);
+  assert.equal(model.vssaaLead.primarySection, 'vssaa');
+  assert.ok(model.vssaaReports.length >= 2);
+  assert.deepEqual(
+    model.vssaaSchools.map((s) => s.slug),
+    ['point-grey', 'magee'],
   );
 
-  assert.ok(model.campusStory);
-  assert.equal(model.campusStory.primarySection, 'campus');
+  // Section 5: UBC & School Life
   assert.ok(model.ubcStory);
   assert.equal(model.ubcStory.id, 'school-lead');
+  assert.ok(model.schoolLifeStory);
+  assert.equal(model.schoolLifeStory.primarySection, 'campus');
+
+  // Section 6: Supporters
   assert.ok(model.supporterStory);
   assert.equal(model.supporterStory.primarySection, 'supporter-culture');
+
+  // Section 7: Cityscapes & Posters
   assert.ok(model.photoEssayLead);
   assert.equal(model.photoEssayLinks.length, 2);
   assert.ok(model.featuredPoster);
 
-  // Zero duplicate article IDs across the entire front page
+  // Zero duplicate article IDs across ALL 7 homepage sections
   const renderedIds = [
-    model.heroSlot.article.id,
-    ...model.secondaryProSlots.map((slot) => slot.article.id),
-    model.campusStory.id,
+    model.featuredLead.id,
+    ...model.featuredSupporting.map((a) => a.id),
+    ...model.latestCoverage.map((a) => a.id),
+    ...model.proSportsSlots.map((slot) => slot.article.id),
+    model.vssaaLead.id,
+    ...model.vssaaReports.map((a) => a.id),
     model.ubcStory.id,
+    model.schoolLifeStory.id,
+    ...(model.schoolLifeSecondary ? [model.schoolLifeSecondary.id] : []),
     model.supporterStory.id,
+    ...(model.supporterSecondary ? [model.supporterSecondary.id] : []),
     model.photoEssayLead.id,
     ...model.photoEssayLinks.map((a) => a.id),
   ];
   assert.equal(new Set(renderedIds).size, renderedIds.length);
   assert.equal(model.usedArticleIds.length, renderedIds.length);
 
-  // If a featured team has 0 articles in a synthetic dataset, omit the slot cleanly without duplicating another team
-  const withoutRise = ARTICLES.filter((a) => a.teamId !== 'vancouver-rise-fc');
-  const syntheticModel = buildFrontPageModel(withoutRise, POSTER_EDITIONS);
-  assert.ok(syntheticModel.heroSlot);
-  assert.equal(syntheticModel.secondaryProSlots.length, 1);
-  const syntheticIds = [
-    syntheticModel.heroSlot.article.id,
-    ...syntheticModel.secondaryProSlots.map((slot) => slot.article.id),
-  ];
-  assert.equal(new Set(syntheticIds).size, 2);
+  // Auto-hide empty section when a section has zero articles
+  const withoutVssaa = ARTICLES.filter((a) => a.primarySection !== 'vssaa');
+  const noVssaaModel = buildFrontPageModel(withoutVssaa, POSTER_EDITIONS);
+  assert.equal(noVssaaModel.vssaaLead, null);
+  assert.equal(noVssaaModel.vssaaReports.length, 0);
+  assert.equal(noVssaaModel.vssaaSchools.length, 0);
 });
 
 test('UBC and Supporter Culture hide empty filters and preserve accurate per-article attribution and Vancouver Southsiders feature copy', () => {
@@ -179,7 +200,6 @@ test('UBC and Supporter Culture hide empty filters and preserve accurate per-art
   assert.ok(jerry);
   assert.ok(amber);
 
-  // Separate bylines, independent photo galleries, accurate per-article supporter group tags
   assert.equal(jerry.author, 'Jerry Wang');
   assert.equal(amber.author, 'Amber Hao');
   assert.equal(jerry.galleryFrames?.length, 4);
@@ -193,6 +213,5 @@ test('UBC and Supporter Culture hide empty filters and preserve accurate per-art
   assert.equal(amber.supporterGroups?.includes('The Sisters'), false);
   assert.equal(jerry.eventGroupId, amber.eventGroupId);
 
-  // Helper check for primary section retrieval
   assert.equal(getArticlesForPrimarySection(ARTICLES, 'supporter-culture').length, 2);
 });

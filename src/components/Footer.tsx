@@ -1,7 +1,7 @@
 import React from 'react';
 import type { NavSectionMeta, SubscriberRecord } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
-import { getLocalizedPath, getSectionHref } from '../utils/router';
+import { getContributeHref, getLocalizedPath, getSectionHref } from '../utils/router';
 import { ENABLE_EMAIL_ALERTS } from './Header';
 
 const CLUB_LOGO_PATH = '/assets/aistudio/a0a0e36ec5be61919b44205f78b6c9c8_a31b2e26.png';
@@ -22,15 +22,19 @@ export function Footer({
   onOpenSubscribe,
 }: FooterProps) {
   const { locale, t } = useLocale();
+  const isZh = locale === 'zh';
   const homeHref = getLocalizedPath('/', locale);
   const selectedCoverageHref = getLocalizedPath('/selected-coverage', locale);
   const savedHref = getLocalizedPath('/saved', locale);
+  const contributeHref = getContributeHref(locale);
 
   const primarySections = sections.filter((s) => s.tier === 'primary');
-  const secondarySections = sections.filter((s) => s.tier === 'secondary');
+  const secondarySections = sections.filter(
+    (s) => s.tier === 'secondary' && s.id !== 'contribute',
+  );
 
   return (
-    <footer className="mt-12 border-t-2 border-[var(--accent-rule)] bg-[var(--bg-canvas)]">
+    <footer className="mt-14 border-t-2 border-[var(--accent-rule)] bg-[var(--bg-canvas)]">
       <div data-nosnippet="" className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 border-b border-[var(--border-hairline)] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-md">
@@ -57,10 +61,10 @@ export function Footer({
           </div>
 
           <div className="space-y-3 lg:text-right">
-            {/* Primary 4 News Sections + Featured Supporter Column */}
+            {/* Primary News Sections: Pro Sports, UBC, VSSAA, School Life, Supporters */}
             <nav
               aria-label={t.primarySectionsAria}
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px] font-semibold text-[var(--text-primary)] lg:justify-end"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-semibold text-[var(--text-primary)] lg:justify-end"
             >
               {primarySections.map((section) => {
                 const href = getSectionHref(section.id, locale);
@@ -79,7 +83,7 @@ export function Footer({
 
             {/* Secondary & Newsroom Utility Links */}
             <nav
-              aria-label={locale === 'zh' ? '新闻站其他栏目' : 'Additional sections'}
+              aria-label={isZh ? '新闻站其他栏目' : 'Additional sections'}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-medium text-[var(--text-secondary)] lg:justify-end"
             >
               {secondarySections.map((section) => {
@@ -95,6 +99,13 @@ export function Footer({
                   </a>
                 );
               })}
+              <a
+                href={contributeHref}
+                onClick={(e) => onNavigate(contributeHref, e)}
+                className="font-semibold text-[var(--accent-blue)] hover:underline underline-offset-4"
+              >
+                {isZh ? '加入学生摄影师网络' : 'Contribute'}
+              </a>
               <a
                 href={selectedCoverageHref}
                 onClick={(e) => onNavigate(selectedCoverageHref, e)}

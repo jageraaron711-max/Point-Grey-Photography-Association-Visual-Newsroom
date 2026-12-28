@@ -243,16 +243,16 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     primarySectionsAria: 'Primary sections',
     mobileSectionsAria: 'Mobile sections',
     frontPage: 'Front Page',
-    campus: 'Campus',
+    campus: 'School Life',
     proSports: 'Pro Sports',
     allProSports: 'All pro sports',
     allTeams: 'All teams',
     ubcLabel: 'UBC',
     ubcThunderbirds: 'UBC Thunderbirds',
-    supporterCulture: 'Vancouver Southsiders',
+    supporterCulture: 'Supporters',
     supporterOverview: 'Overview',
-    campusSports: 'Campus Sports',
-    campusEvents: 'Campus Events',
+    campusSports: 'VSSAA High School Sports',
+    campusEvents: 'School Life',
     selectedCoverage: 'Selected Coverage',
     copyLinkLabel: 'Copy link',
     linkCopiedLabel: 'Link copied',
@@ -278,13 +278,13 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hideBriefs: 'Hide',
     showBriefs: 'Show briefs',
     searchDispatchesAria: 'Search stories and posters',
-    searchPlaceholder: 'Search PGPA',
+    searchPlaceholder: 'Search schools, teams, sports, VSSAA, photographers, posters',
     clearSearchAria: 'Clear search',
     searchLabel: 'Search',
 
-    heroSectionAria: 'Featured dispatch and recent events',
+    heroSectionAria: 'Featured coverage and latest dispatches',
     editorsPickLabel: 'Editor’s Pick',
-    latestNews: 'Recent Events',
+    latestNews: 'Latest Coverage',
     breakingLabel: 'BREAKING',
     breakingDispatchAria: 'Breaking News Dispatch',
     readTributeLabel: 'Read Photo Tribute',
@@ -410,7 +410,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     footerManageAlerts: 'Manage alerts',
     footerEmailAlerts: 'Email Alerts',
     footerCopyright: '© 2026 PGPA Visual Newsroom. Metro Vancouver, British Columbia.',
-    footerMetaLine: 'Campus · Pro Sports · UBC · Vancouver Southsiders',
+    footerMetaLine: 'Pro Sports · UBC · VSSAA · School Life · Supporters',
 
     assistantTitle: 'Newsroom Desk',
     assistantSubtitle: 'PGPA Visual Newsroom · Web Search & Quick Desk',
@@ -461,16 +461,16 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     primarySectionsAria: '主栏目导航',
     mobileSectionsAria: '移动端栏目导航',
     frontPage: '首页',
-    campus: '校园',
+    campus: '校园生活',
     proSports: '职业体育',
     allProSports: '全部职业体育',
     allTeams: '全部球队',
     ubcLabel: 'UBC',
     ubcThunderbirds: 'UBC 雷鸟队',
-    supporterCulture: 'Vancouver Southsiders',
+    supporterCulture: '球迷文化',
     supporterOverview: '专题总览',
-    campusSports: '校园体育',
-    campusEvents: '校园活动',
+    campusSports: 'VSSAA 中学体育',
+    campusEvents: '校园生活',
     selectedCoverage: '代表作精选',
     copyLinkLabel: '复制链接',
     linkCopiedLabel: '已复制链接',
@@ -496,13 +496,13 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hideBriefs: '收起',
     showBriefs: '展开速报',
     searchDispatchesAria: '搜索报道与海报',
-    searchPlaceholder: '搜索报道与海报',
+    searchPlaceholder: '搜索学校、球队、项目、VSSAA、摄影师或海报',
     clearSearchAria: '清空搜索',
     searchLabel: '搜索',
 
-    heroSectionAria: '编辑精选与近期活动',
+    heroSectionAria: '头条精选与最新报道',
     editorsPickLabel: '编辑精选',
-    latestNews: '近期活动',
+    latestNews: '最新报道',
     breakingLabel: '快讯',
     breakingDispatchAria: '快讯报道',
     readTributeLabel: '阅读影像致敬',
@@ -623,7 +623,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     footerManageAlerts: '管理提醒',
     footerEmailAlerts: '邮件提醒',
     footerCopyright: '© 2026 PGPA 视觉新闻社 · 大温哥华，不列颠哥伦比亚省。',
-    footerMetaLine: '校园 · 职业体育 · UBC · Vancouver Southsiders',
+    footerMetaLine: '职业体育 · UBC · VSSAA · 校园生活 · 球迷文化',
 
     assistantTitle: '新闻编辑部助手',
     assistantSubtitle: 'PGPA 视觉新闻社 · 实时搜索与快速问答',
@@ -661,10 +661,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
 };
 
 const NAV_SECTIONS_ZH: Record<NavSectionId, { label: string; deskNote: string }> = {
-  campus: {
-    label: '校园',
-    deskNote: 'Point Grey 中学校园体育、学生社团、集会与校园活动纪实。',
-  },
   'pro-sports': {
     label: '职业体育',
     deskNote: '大温哥华职业赛场边线摄影，涵盖 Vancouver Canadians、Vancouver Rise FC、Vancouver FC 与 BC Lions。',
@@ -673,8 +669,16 @@ const NAV_SECTIONS_ZH: Record<NavSectionId, { label: string; deskNote: string }>
     label: 'UBC',
     deskNote: 'UBC 雷鸟队（Thunderbirds）Canada West 大学体育主场赛事与边线纪实。',
   },
+  vssaa: {
+    label: 'VSSAA',
+    deskNote: '由学生摄影师独立记录温哥华公立中学体育协会（VSSAA）校际体育赛事。',
+  },
+  campus: {
+    label: '校园生活',
+    deskNote: '记录温哥华各中学的学生社团、校园活动、集会、音乐艺术与校园创意影像。',
+  },
   'supporter-culture': {
-    label: 'Vancouver Southsiders',
+    label: '球迷文化',
     deskNote: 'PGPA 独立记录 Vancouver Southsiders 及大温哥华赛前游行、看台文化与球迷故事。',
   },
   cityscapes: {
@@ -686,7 +690,7 @@ const NAV_SECTIONS_ZH: Record<NavSectionId, { label: string; deskNote: string }>
     deskNote: 'STORMFRAME 视觉海报系列，结合赛场摄影与平面排版创作。',
   },
   latest: {
-    label: '近期活动',
+    label: '最新报道',
     deskNote: '按已核实比赛与活动日期排序的大温哥华视觉报道，未注明日期的归档报道排在后方。',
   },
   about: {
@@ -696,6 +700,10 @@ const NAV_SECTIONS_ZH: Record<NavSectionId, { label: string; deskNote: string }>
   contact: {
     label: '联系与更正',
     deskNote: '编辑部联络、媒体核验、事实更正、图片授权与校园照片反馈入口。',
+  },
+  contribute: {
+    label: '加入我们',
+    deskNote: 'PGPA 学生摄影师网络：欢迎温哥华中学摄影师、体育摄影师、学生记者与图片编辑加入。',
   },
 };
 
@@ -997,13 +1005,17 @@ export function localizeArticle(article: Article, locale: Locale): Article {
   if (!tr && !meta) return article;
 
   const localizedCategory =
-    article.primarySection === 'supporter-culture'
-      ? 'Vancouver Southsiders'
-      : article.primarySection === 'ubc'
-        ? 'UBC 雷鸟队'
-        : article.channel === 'cityscapes'
-          ? '城市景观'
-          : tr?.categoryLabel ?? article.categoryLabel;
+    article.primarySection === 'vssaa'
+      ? 'VSSAA'
+      : article.primarySection === 'campus'
+        ? '校园生活'
+        : article.primarySection === 'supporter-culture'
+          ? 'Vancouver Southsiders'
+          : article.primarySection === 'ubc'
+            ? 'UBC 雷鸟队'
+            : article.channel === 'cityscapes'
+              ? '城市景观'
+              : tr?.categoryLabel ?? article.categoryLabel;
 
   return {
     ...article,

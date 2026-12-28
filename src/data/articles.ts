@@ -128,18 +128,11 @@ const IMG = {
 
 export const NAV_SECTIONS: NavSectionMeta[] = [
   {
-    id: 'campus',
-    label: 'Campus',
-    href: '/campus',
-    tier: 'primary',
-    deskNote: 'Point Grey Secondary athletics, student clubs, assemblies and school community photography.',
-  },
-  {
     id: 'pro-sports',
     label: 'Pro Sports',
     href: '/sports',
     tier: 'primary',
-    deskNote: 'Metro Vancouver professional sports coverage across Vancouver Canadians, Vancouver Rise FC, Vancouver FC and regional matchday archives.',
+    deskNote: 'Metro Vancouver professional sports coverage across Vancouver Canadians, Vancouver Rise FC, Vancouver FC and BC Lions.',
   },
   {
     id: 'ubc',
@@ -149,8 +142,22 @@ export const NAV_SECTIONS: NavSectionMeta[] = [
     deskNote: 'UBC Thunderbirds university athletics and varsity sideline photography.',
   },
   {
+    id: 'vssaa',
+    label: 'VSSAA',
+    href: '/vssaa',
+    tier: 'primary',
+    deskNote: 'Independent photography and matchday reporting covering Vancouver secondary school athletics, produced by student photographers across the city.',
+  },
+  {
+    id: 'campus',
+    label: 'School Life',
+    href: '/school-life',
+    tier: 'primary',
+    deskNote: 'Photography and stories documenting student life, school events, clubs and creative communities across Vancouver secondary schools.',
+  },
+  {
     id: 'supporter-culture',
-    label: 'Vancouver Southsiders',
+    label: 'Supporters',
     href: '/supporters',
     tier: 'primary',
     deskNote: 'Independent PGPA documentary photography of Vancouver Southsiders, matchday marches and supporter life.',
@@ -181,7 +188,14 @@ export const NAV_SECTIONS: NavSectionMeta[] = [
     label: 'Contact',
     href: '/contact',
     tier: 'secondary',
-    deskNote: 'Editorial inquiries, media accreditation links, factual corrections and campus photo requests.',
+    deskNote: 'Editorial inquiries, media verification, assignments, student applications, factual corrections and image removal requests.',
+  },
+  {
+    id: 'contribute',
+    label: 'Contribute',
+    href: '/contribute',
+    tier: 'secondary',
+    deskNote: 'Join PGPA’s growing network of student photographers documenting high school sports and school life across Vancouver.',
   },
 ];
 
@@ -2324,13 +2338,17 @@ export const ARTICLES: Article[] = RAW_ARTICLES.map((article) => {
           : 'campus');
 
   const categoryLabel =
-    primarySection === 'photo-essays'
-      ? 'Cityscapes'
-      : primarySection === 'supporter-culture'
-        ? 'Vancouver Southsiders'
-        : primarySection === 'ubc'
-          ? 'UBC Thunderbirds'
-          : article.categoryLabel;
+    primarySection === 'vssaa'
+      ? 'VSSAA'
+      : primarySection === 'campus'
+        ? 'School Life'
+        : primarySection === 'photo-essays'
+          ? 'Cityscapes'
+          : primarySection === 'supporter-culture'
+            ? 'Vancouver Southsiders'
+            : primarySection === 'ubc'
+              ? 'UBC Thunderbirds'
+              : article.categoryLabel;
 
   const framePhotographers = Array.from(
     new Set(
@@ -2349,6 +2367,17 @@ export const ARTICLES: Article[] = RAW_ARTICLES.map((article) => {
     supporterFeatureIds: meta?.supporterFeatureIds,
     supporterTopicIds: meta?.supporterTopicIds,
     eventGroupId: meta?.eventGroupId,
+    schools: meta?.schools,
+    competition: meta?.competition,
+    sport: meta?.sport,
+    division: meta?.division,
+    divisionZh: meta?.divisionZh,
+    ageLevel: meta?.ageLevel,
+    genderCategory: meta?.genderCategory,
+    tier: meta?.tier,
+    season: meta?.season,
+    finalScore: meta?.finalScore,
+    schoolLifeCategory: meta?.schoolLifeCategory,
     categoryLabel,
     slug: meta?.slug ?? article.id,
     headline: meta?.headlineEn ?? article.headline,

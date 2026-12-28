@@ -1,14 +1,16 @@
 import React from 'react';
-import { ArrowLeft, Search, X } from 'lucide-react';
-import type { Article, PosterEdition } from '../types/editorial';
+import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react';
+import type { Article, PosterEdition, SchoolConfig } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import { formatVancouverDate } from '../utils/editorialLogic';
+import { formatEditorialKicker } from '../utils/vssaaLogic';
 import {
   buildSearchHref,
   getArticleCanonicalPath,
   getAuthorHref,
   getLocalizedPath,
   getPosterCanonicalPath,
+  getVssaaSchoolHref,
 } from '../utils/router';
 import { EditorialImage } from './EditorialImage';
 import { CategorySeriesTag } from './ArticleMeta';
@@ -19,6 +21,7 @@ interface FilteredFeedViewProps {
   note?: string;
   articles: Article[];
   posters?: PosterEdition[];
+  matchingSchools?: SchoolConfig[];
   isEmbedded?: boolean;
   showSearchControls?: boolean;
   searchQuery?: string;
@@ -32,13 +35,16 @@ interface FilteredFeedViewProps {
 }
 
 const QUICK_SEARCH_TEAMS = [
+  { labelEn: 'VSSAA', labelZh: 'VSSAA 中学体育', query: 'VSSAA' },
+  { labelEn: 'Point Grey Secondary', labelZh: 'Point Grey 中学', query: 'Point Grey' },
+  { labelEn: 'Magee Secondary', labelZh: 'Magee 中学', query: 'Magee' },
+  { labelEn: 'School Life', labelZh: '校园生活', query: 'School Life' },
   { labelEn: 'Vancouver Canadians', labelZh: 'Vancouver Canadians', query: 'Canadians' },
   { labelEn: 'Vancouver Rise FC', labelZh: 'Vancouver Rise FC', query: 'Rise' },
   { labelEn: 'Vancouver FC', labelZh: 'Vancouver FC', query: 'Vancouver FC' },
-  { labelEn: 'Vancouver Southsiders', labelZh: 'Vancouver Southsiders', query: 'Southsiders' },
-  { labelEn: 'Whitecaps', labelZh: '白浪队', query: 'Whitecaps' },
   { labelEn: 'BC Lions', labelZh: 'BC Lions', query: 'BC Lions' },
   { labelEn: 'UBC Thunderbirds', labelZh: 'UBC 雷鸟队', query: 'UBC' },
+  { labelEn: 'Vancouver Southsiders', labelZh: 'Vancouver Southsiders', query: 'Southsiders' },
   { labelEn: 'STORMFRAME Posters', labelZh: 'STORMFRAME 海报', query: 'STORMFRAME' },
 ];
 
@@ -48,6 +54,7 @@ export function FilteredFeedView({
   note,
   articles,
   posters = [],
+  matchingSchools = [],
   isEmbedded = false,
   showSearchControls = false,
   searchQuery = '',
@@ -156,6 +163,34 @@ export function FilteredFeedView({
         </div>
       )}
 
+      {matchingSchools.length > 0 && (
+        <div
+          data-testid="search-school-shortcuts"
+          className="mb-7 border border-[var(--border-hairline)] border-t-2 border-t-[var(--accent-rule)] bg-[var(--bg-subtle)] px-5 py-4"
+        >
+          <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent-blue)]">
+            {isZh ? 'VSSAA 学校专题页' : 'VSSAA School Coverage'}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
+            {matchingSchools.map((school) => {
+              const schoolHref = getVssaaSchoolHref(school.slug, locale);
+              return (
+                <a
+                  key={school.slug}
+                  href={schoolHref}
+                  onClick={(e) => onNavigate?.(schoolHref, e)}
+                  data-testid={`search-school-link-${school.slug}`}
+                  className="inline-flex items-center gap-1.5 font-serif text-[17px] font-bold text-[var(--text-primary)] hover:text-[var(--accent-blue)] transition-colors"
+                >
+                  <span>{isZh ? school.nameZh : school.nameEn}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-blue)]" aria-hidden="true" />
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {totalCount === 0 ? (
         <div className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-12 text-center">
           <p className="font-serif text-xl font-semibold text-[var(--text-primary)]">
@@ -214,6 +249,7 @@ export function FilteredFeedView({
                 {articles.map((article) => {
                   const href = getArticleCanonicalPath(article, locale);
                   const authorHref = getAuthorHref(article.author, locale);
+                  const kicker = formatEditorialKicker(article, locale);
                   const dateLabel = formatVancouverDate(
                     article.eventDate ?? article.publishedAt,
                     locale,
@@ -239,8 +275,8 @@ export function FilteredFeedView({
 
                         <div className="mt-3.5 space-y-2">
                           <CategorySeriesTag
-                            category={article.categoryLabel}
-                            series={article.seriesLabel}
+                            category={kicker.primary}
+                            series={kicker.secondary}
                             isBreaking={article.isBreaking}
                           />
                           <h3 className="font-serif text-xl font-bold leading-[1.25] tracking-[-0.015em] text-[var(--text-primary)] group-hover:text-[var(--accent-blue)] transition-colors">

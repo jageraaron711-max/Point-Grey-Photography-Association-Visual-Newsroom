@@ -11,7 +11,7 @@ import {
   hasLegacySubscriberStorage,
   type ContactTopicId,
 } from '../config/siteConfig';
-import { getLocalizedPath } from '../utils/router';
+import { getContributeHref, getLocalizedPath } from '../utils/router';
 
 interface ContactPageProps {
   initialTopic?: ContactTopicId;
@@ -31,7 +31,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
   const publicEmail = getPublicEditorialEmail();
   const [selectedTopic, setSelectedTopic] = useState<ContactTopicId>(
-    initialTopic ?? 'media-verification',
+    initialTopic ?? 'general',
   );
   const [referenceUrl, setReferenceUrl] = useState<string>(initialReferenceUrl ?? '');
   const [frameNumberInput, setFrameNumberInput] = useState<string>(
@@ -126,6 +126,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   };
 
   const selectedCoverageHref = getLocalizedPath('/selected-coverage', locale);
+  const contributeHref = getContributeHref(locale);
   const aboutHref = getLocalizedPath('/about', locale);
   const homeHref = getLocalizedPath('/', locale);
 
@@ -136,12 +137,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           {isZh ? '编辑部联络 · 核验与更正' : 'Editorial Desk & Reader Requests'}
         </p>
         <h1 className="font-serif text-[32px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
-          {isZh ? '联系编辑部与更正入口' : 'Contact & Corrections'}
+          {isZh ? '联系编辑部与更正入口' : 'Contact & Editorial Desk'}
         </h1>
         <p className="mt-4 text-[16px] leading-[1.65] text-[var(--text-secondary)] max-w-2xl">
           {isZh
-            ? '球队媒体部门、读者、教练及学生家长可通过以下通道向 PGPA 视觉新闻社提交媒体核验、事实更正、图片授权或照片下架请求。'
-            : 'Reach PGPA Visual Newsroom for media verification, factual corrections, photo licensing, or image removal requests.'}
+            ? '球队媒体部门、学校教练、学生摄影师、读者及家长可通过以下通道联系 PGPA 视觉新闻社，提交一般咨询、媒体核验、赛事采访邀请、学生摄影师加入申请、图片授权、事实更正或照片下架请求。'
+            : 'Reach PGPA Visual Newsroom for general inquiries, media verification, coverage requests, student photographer applications, photo licensing, factual corrections, or image removal requests.'}
         </p>
       </header>
 
@@ -228,11 +229,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               : 'Only the article URL, frame number (if applicable) and a brief note are needed. Please do not include student IDs or sensitive personal information.'}
           </p>
 
-          {/* 4 Topic Selectors */}
+          {/* 7 Topic Selectors */}
           <div
             role="radiogroup"
             aria-label={isZh ? '请求类型' : 'Inquiry category'}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6"
           >
             {CONTACT_TOPICS.map((topic) => {
               const active = selectedTopic === topic.id;
@@ -249,16 +250,34 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <span className="block font-serif text-[16px] font-bold text-[var(--text-primary)]">
+                  <span className="block font-serif text-[15.5px] font-bold text-[var(--text-primary)]">
                     {isZh ? topic.labelZh : topic.labelEn}
                   </span>
-                  <span className="mt-1 block text-[12.5px] leading-snug text-[var(--text-muted)]">
+                  <span className="mt-1 block text-[12px] leading-snug text-[var(--text-muted)]">
                     {isZh ? topic.summaryZh : topic.summaryEn}
                   </span>
                 </button>
               );
             })}
           </div>
+
+          {selectedTopic === 'student-photographer' && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3 text-[13px]">
+              <p className="text-[var(--text-secondary)]">
+                {isZh
+                  ? '申请加入 PGPA 学生摄影师网络？建议使用专属申请表填写学校、拍摄方向与作品集链接。'
+                  : 'Applying to join the PGPA Student Photographer Network? Use our dedicated application page with school, role and portfolio fields.'}
+              </p>
+              <a
+                href={contributeHref}
+                onClick={(e) => onNavigate(contributeHref, e)}
+                className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[var(--accent-blue)] hover:underline underline-offset-4 shrink-0"
+              >
+                <span>{isZh ? '前往加入我们（/contribute）' : 'Open Student Photographer Page'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          )}
 
           {/* Prefilled / Editable Reference URL & Frame Number (Never stored or transmitted) */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-5">
@@ -420,6 +439,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         )}
 
         <div className="pt-4 border-t border-[var(--rule-subtle)] flex flex-wrap gap-6 text-[13px] font-mono">
+          <a
+            href={contributeHref}
+            onClick={(e) => onNavigate(contributeHref, e)}
+            className="text-[var(--accent-text)] hover:underline underline-offset-4"
+          >
+            {isZh ? '加入学生摄影师网络' : 'Join Student Photographer Network'}
+          </a>
           <a
             href={aboutHref}
             onClick={(e) => onNavigate(aboutHref, e)}

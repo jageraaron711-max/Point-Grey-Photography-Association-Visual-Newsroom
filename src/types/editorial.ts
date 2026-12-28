@@ -6,9 +6,10 @@ export type ChannelId =
   | 'cityscapes';
 
 export type PrimarySectionId =
-  | 'campus'
   | 'pro-sports'
   | 'ubc'
+  | 'vssaa'
+  | 'campus'
   | 'supporter-culture';
 
 export type ArticleSectionId = PrimarySectionId | 'photo-essays';
@@ -23,13 +24,62 @@ export type NavSectionId =
   | 'posters'
   | 'latest'
   | 'about'
-  | 'contact';
+  | 'contact'
+  | 'contribute';
 
 export type SportsSubSection = 'pro-sports' | 'ubc-thunderbirds';
 
 export type CampusSubSection = 'campus-sports' | 'campus-events';
 
 export type PhotoEssayFilter = 'all' | 'urban' | 'nature';
+
+export type VssaaAgeLevel = 'senior' | 'junior' | 'juvenile' | 'bantam';
+
+export type VssaaGenderCategory = 'boys' | 'girls' | 'co-ed';
+
+export type SchoolLifeCategoryId =
+  | 'student-council'
+  | 'school-events'
+  | 'clubs'
+  | 'arts-performances'
+  | 'school-concerts'
+  | 'student-features'
+  | 'school-traditions'
+  | 'graduation'
+  | 'team-portraits'
+  | 'creative-photography';
+
+export interface SchoolConfig {
+  slug: string;
+  nameEn: string;
+  nameZh: string;
+  shortNameEn: string;
+  shortNameZh: string;
+  abbreviations: string[];
+  /** Only enabled schools with >= 1 published article appear in VSSAA school navigation. */
+  enabled: boolean;
+}
+
+export interface VssaaSportConfig {
+  id: string;
+  labelEn: string;
+  labelZh: string;
+}
+
+export interface VssaaFilterState {
+  schoolSlug?: string;
+  sport?: string;
+  ageLevel?: VssaaAgeLevel;
+  genderCategory?: VssaaGenderCategory;
+  season?: string;
+  photographer?: string;
+}
+
+export interface SchoolLifeCategoryConfig {
+  id: SchoolLifeCategoryId;
+  labelEn: string;
+  labelZh: string;
+}
 
 export interface NavSectionMeta {
   id: NavSectionId;
@@ -145,6 +195,21 @@ export interface Article {
   supporterFeatureIds?: string[];
   supporterTopicIds?: string[];
   eventGroupId?: string;
+  /** Multi-school slugs participating in or documented by this article (e.g. ['point-grey', 'magee']). */
+  schools?: string[];
+  /** Confirmed competition name (e.g. 'VSSAA', 'Canada West', 'CPL', 'NSL', 'NWL', 'CFL'). */
+  competition?: string;
+  /** Standardized sport slug (e.g. 'soccer', 'volleyball', 'field-hockey', 'baseball', 'football'). */
+  sport?: string;
+  /** Human-readable division label when verified (e.g. 'Senior Boys Soccer', 'Junior Girls Volleyball'). */
+  division?: string;
+  divisionZh?: string;
+  ageLevel?: VssaaAgeLevel;
+  genderCategory?: VssaaGenderCategory;
+  tier?: string;
+  season?: string;
+  finalScore?: string;
+  schoolLifeCategory?: SchoolLifeCategoryId;
   categoryLabel: string;
   seriesLabel: string;
   contentType: ArticleContentType;

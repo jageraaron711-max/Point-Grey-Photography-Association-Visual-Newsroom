@@ -52,7 +52,18 @@ test('formatRelativeTime formats minutes, hours, and days cleanly in both styles
 test('unified Sports and Campus Life bars expose two selectable sub-partitions; focused channels keep 1 story and other channels yield expected layouts', () => {
   assert.deepEqual(
     NAV_SECTIONS.map((s) => s.id),
-    ['campus', 'pro-sports', 'ubc', 'supporter-culture', 'cityscapes', 'posters', 'about', 'contact'],
+    [
+      'pro-sports',
+      'ubc',
+      'vssaa',
+      'campus',
+      'supporter-culture',
+      'cityscapes',
+      'posters',
+      'about',
+      'contact',
+      'contribute',
+    ],
   );
   assert.deepEqual(
     SPORTS_SUB_SECTIONS.map((s) => s.id),
@@ -958,6 +969,21 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
     query: 'STORMFRAME',
   });
   assert.equal(stormframe.posters.length, 6);
+
+  const vssaaSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
+    query: 'VSSAA',
+  });
+  assert.equal(vssaaSearch.articles.length, 9);
+
+  const mageeSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
+    query: 'Magee',
+  });
+  assert.ok(mageeSearch.articles.some((a) => a.id === 'campus-pg-magee-soccer'));
+
+  const pgSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
+    query: 'PG',
+  });
+  assert.ok(pgSearch.articles.length >= 9);
 
   const gongti = ARTICLES.find((a) => a.id === 'city-beijing-workers-stadium')!;
   assert.equal(gongti.essaySubCategory, 'urban');

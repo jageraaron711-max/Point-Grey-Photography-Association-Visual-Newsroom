@@ -139,8 +139,25 @@ const BILINGUAL_SEARCH_SYNONYMS: Record<string, string[]> = {
   游行: ['march', 'southsiders', '游行'],
   canadians: ['加拿大人', '加拿大人队', 'nat bailey', 'vancouver canadians'],
   加拿大人: ['canadians', '加拿大人队', 'vancouver canadians'],
-  thunderbirds: ['雷鸟', '雷鸟队', 'ubc'],
-  雷鸟: ['thunderbirds', 'ubc'],
+  thunderbirds: ['雷鸟', '雷鸟队', 'ubc', 'ubc thunderbirds'],
+  雷鸟: ['thunderbirds', 'ubc', 'ubc thunderbirds'],
+  ubc: ['ubc', 'ubc thunderbirds', '雷鸟', '雷鸟队'],
+  pg: ['point grey', 'point grey secondary', 'point-grey', 'greyhounds'],
+  pgss: ['point grey', 'point grey secondary', 'point-grey'],
+  'point grey': ['point grey', 'point grey secondary', 'point-grey'],
+  'point grey secondary': ['point grey', 'point grey secondary', 'point-grey'],
+  magee: ['magee', 'magee secondary'],
+  'magee secondary': ['magee', 'magee secondary'],
+  vssaa: [
+    'vssaa',
+    'vancouver secondary schools athletic association',
+    'high school sports',
+    '中学体育',
+  ],
+  'vancouver secondary schools athletic association': ['vssaa'],
+  中学体育: ['vssaa', '中学体育'],
+  'school life': ['school life', '校园生活', 'stuco', 'clubs'],
+  校园生活: ['school life', '校园生活'],
   vancouverfc: ['温哥华 fc', 'vancouver fc'],
   'vancouver fc': ['温哥华 fc', '温哥华fc', 'vfc'],
   '温哥华 fc': ['vancouver fc', 'vfc'],
@@ -149,8 +166,8 @@ const BILINGUAL_SEARCH_SYNONYMS: Record<string, string[]> = {
   lions: ['bc lions', '雄狮'],
   volleyball: ['排球', 'volleyball'],
   排球: ['volleyball', '排球'],
-  'field hockey': ['曲棍球', 'field hockey'],
-  曲棍球: ['field hockey', '曲棍球'],
+  'field hockey': ['曲棍球', 'field hockey', 'field-hockey'],
+  曲棍球: ['field hockey', 'field-hockey', '曲棍球'],
   soccer: ['足球', 'soccer'],
   足球: ['soccer', '足球'],
   stormframe: ['stormframe', '海报', 'poster', 'sf-01', 'sf-02', 'sf-03', 'sf-04', 'sf-05', 'sf-06'],
@@ -158,13 +175,23 @@ const BILINGUAL_SEARCH_SYNONYMS: Record<string, string[]> = {
   poster: ['stormframe', 'poster', '海报'],
 };
 
+function matchesAliasKey(normalized: string, key: string): boolean {
+  if (normalized === key) return true;
+  // Short Latin abbreviations (<= 3 chars like 'pg', 'ubc') require word boundaries to prevent false positives
+  if (/^[a-z0-9]{1,3}$/.test(key)) {
+    const regex = new RegExp(`(^|[\\s\\-/·])${key}($|[\\s\\-/·])`, 'i');
+    return regex.test(normalized);
+  }
+  return normalized.includes(key);
+}
+
 function expandBilingualTerms(rawQuery: string): string[] {
   const normalized = rawQuery.trim().toLowerCase();
   if (!normalized) return [];
 
   const terms = new Set<string>([normalized]);
   for (const [key, aliases] of Object.entries(BILINGUAL_SEARCH_SYNONYMS)) {
-    if (normalized === key || normalized.includes(key)) {
+    if (matchesAliasKey(normalized, key)) {
       for (const alias of aliases) {
         terms.add(alias.toLowerCase());
       }
@@ -183,6 +210,19 @@ export interface UnifiedSearchOptions {
   topic?: string | null;
   type?: 'all' | 'articles' | 'posters';
 }
+
+const SCHOOL_SEARCH_LABELS: Record<string, string> = {
+  'point-grey': 'point grey point grey secondary pg pgss greyhounds',
+  magee: 'magee magee secondary',
+  kitsilano: 'kitsilano kitsilano secondary kits',
+  'lord-byng': 'lord byng lord byng secondary byng',
+  churchill: 'churchill winston churchill sir winston churchill secondary',
+  'eric-hamber': 'eric hamber eric hamber secondary hamber',
+  'prince-of-wales': 'prince of wales prince of wales secondary pw',
+  'university-hill': 'university hill university hill secondary uhill',
+  'vancouver-technical': 'vancouver technical vantech van tech',
+  templeton: 'templeton templeton secondary',
+};
 
 /**
  * Shared bilingual EN+ZH search across all articles and STORMFRAME posters,
@@ -216,6 +256,7 @@ export function searchNewsroom(
         const allTopics = [
           ...enArticle.topics,
           ...(enArticle.supporterGroups ?? []),
+          ...(enArticle.schools ?? []),
           ...(zhArticle?.topics ?? []),
         ].map((t) => t.toLowerCase());
         if (!allTopics.some((t) => t === rawTopic || t.includes(rawTopic))) {
@@ -224,11 +265,27 @@ export function searchNewsroom(
       }
 
       if (expandedTerms.length > 0) {
+        const schoolLabels = (enArticle.schools ?? []).map(
+          (slug) => `${slug} ${SCHOOL_SEARCH_LABELS[slug] ?? ''}`,
+        );
         const combinedHaystack = [
           enArticle.id,
           enArticle.slug,
           enArticle.primarySection,
           enArticle.teamId ?? '',
+          enArticle.competition ?? '',
+          enArticle.competition === 'VSSAA'
+            ? 'vancouver secondary schools athletic association high school sports 中学体育'
+            : '',
+          enArticle.primarySection === 'campus' ? 'school life 校园生活' : '',
+          enArticle.sport ?? '',
+          enArticle.division ?? '',
+          enArticle.divisionZh ?? '',
+          enArticle.ageLevel ?? '',
+          enArticle.genderCategory ?? '',
+          enArticle.season ?? '',
+          enArticle.schoolLifeCategory ?? '',
+          ...schoolLabels,
           enArticle.headline,
           enArticle.deck,
           enArticle.author,

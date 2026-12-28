@@ -2,22 +2,26 @@ import type {
   Locale,
   PrimarySectionId,
   ProTeamConfig,
+  SchoolConfig,
+  SchoolLifeCategoryConfig,
   SupporterFeatureConfig,
   SupporterTopicConfig,
   UbcSportConfig,
+  VssaaAgeLevel,
+  VssaaGenderCategory,
+  VssaaSportConfig,
 } from '../types/editorial';
 
 export const PRIMARY_SECTION_IDS: readonly PrimarySectionId[] = [
-  'campus',
   'pro-sports',
   'ubc',
+  'vssaa',
+  'campus',
   'supporter-culture',
 ] as const;
 
 /**
  * Config-driven Pro Sports team registry.
- * Featured teams appear in exact array order in the Pro Sports team bar, dropdowns, and homepage hero.
- * Editors can add future teams here without modifying homepage components.
  */
 export const PRO_TEAMS_CONFIG: readonly ProTeamConfig[] = [
   {
@@ -50,7 +54,6 @@ export const PRO_TEAMS_CONFIG: readonly ProTeamConfig[] = [
     leagueZh: '加拿大超级联赛',
     featured: true,
   },
-  // Archive/non-featured pro team: reachable via All Pro Sports, search, permalink, and Selected Coverage.
   {
     id: 'bc-lions',
     nameEn: 'BC Lions',
@@ -59,7 +62,7 @@ export const PRO_TEAMS_CONFIG: readonly ProTeamConfig[] = [
     sportZh: '橄榄球',
     leagueEn: 'Canadian Football League',
     leagueZh: '加拿大橄榄球联盟',
-    featured: false,
+    featured: true,
   },
 ] as const;
 
@@ -75,6 +78,177 @@ export function getProTeamById(teamId: string | null | undefined): ProTeamConfig
 export function isFeaturedProTeamId(teamId: string | null | undefined): boolean {
   if (!teamId) return false;
   return FEATURED_PRO_TEAMS.some((team) => team.id === teamId);
+}
+
+/**
+ * Scalable Vancouver secondary school registry for VSSAA & School Life.
+ * Only schools with `enabled: true` AND >= 1 published VSSAA article appear in VSSAA navigation.
+ * Future Vancouver secondary schools can be enabled here when genuine coverage is published.
+ */
+export const SCHOOLS_CONFIG: readonly SchoolConfig[] = [
+  {
+    slug: 'point-grey',
+    nameEn: 'Point Grey Secondary',
+    nameZh: 'Point Grey 中学',
+    shortNameEn: 'Point Grey',
+    shortNameZh: 'Point Grey',
+    abbreviations: ['PG', 'PGSS', 'Point Grey', 'Point Grey Secondary', 'Greyhounds'],
+    enabled: true,
+  },
+  {
+    slug: 'magee',
+    nameEn: 'Magee Secondary',
+    nameZh: 'Magee 中学',
+    shortNameEn: 'Magee',
+    shortNameZh: 'Magee',
+    abbreviations: ['Magee', 'Magee Secondary', 'Lions'],
+    enabled: true,
+  },
+  {
+    slug: 'kitsilano',
+    nameEn: 'Kitsilano Secondary',
+    nameZh: 'Kitsilano 中学',
+    shortNameEn: 'Kitsilano',
+    shortNameZh: 'Kitsilano',
+    abbreviations: ['Kits', 'Kitsilano', 'Kitsilano Secondary'],
+    enabled: false,
+  },
+  {
+    slug: 'lord-byng',
+    nameEn: 'Lord Byng Secondary',
+    nameZh: 'Lord Byng 中学',
+    shortNameEn: 'Lord Byng',
+    shortNameZh: 'Lord Byng',
+    abbreviations: ['Byng', 'Lord Byng', 'Lord Byng Secondary'],
+    enabled: false,
+  },
+  {
+    slug: 'churchill',
+    nameEn: 'Sir Winston Churchill Secondary',
+    nameZh: 'Sir Winston Churchill 中学',
+    shortNameEn: 'Winston Churchill',
+    shortNameZh: 'Winston Churchill',
+    abbreviations: ['Churchill', 'Winston Churchill', 'SWC'],
+    enabled: false,
+  },
+  {
+    slug: 'eric-hamber',
+    nameEn: 'Eric Hamber Secondary',
+    nameZh: 'Eric Hamber 中学',
+    shortNameEn: 'Eric Hamber',
+    shortNameZh: 'Eric Hamber',
+    abbreviations: ['Hamber', 'Eric Hamber', 'Eric Hamber Secondary'],
+    enabled: false,
+  },
+  {
+    slug: 'prince-of-wales',
+    nameEn: 'Prince of Wales Secondary',
+    nameZh: 'Prince of Wales 中学',
+    shortNameEn: 'Prince of Wales',
+    shortNameZh: 'Prince of Wales',
+    abbreviations: ['PW', 'Prince of Wales', 'Prince of Wales Secondary'],
+    enabled: false,
+  },
+  {
+    slug: 'university-hill',
+    nameEn: 'University Hill Secondary',
+    nameZh: 'University Hill 中学',
+    shortNameEn: 'University Hill',
+    shortNameZh: 'University Hill',
+    abbreviations: ['UHill', 'U-Hill', 'University Hill', 'University Hill Secondary'],
+    enabled: false,
+  },
+  {
+    slug: 'vancouver-technical',
+    nameEn: 'Vancouver Technical Secondary',
+    nameZh: 'Vancouver Technical 中学',
+    shortNameEn: 'Vancouver Technical',
+    shortNameZh: 'Vancouver Technical',
+    abbreviations: ['Van Tech', 'VanTech', 'Vancouver Technical'],
+    enabled: false,
+  },
+  {
+    slug: 'templeton',
+    nameEn: 'Templeton Secondary',
+    nameZh: 'Templeton 中学',
+    shortNameEn: 'Templeton',
+    shortNameZh: 'Templeton',
+    abbreviations: ['Templeton', 'Templeton Secondary'],
+    enabled: false,
+  },
+] as const;
+
+export function getSchoolBySlug(slug: string | null | undefined): SchoolConfig | undefined {
+  if (!slug) return undefined;
+  const normalized = slug.trim().toLowerCase();
+  return SCHOOLS_CONFIG.find((school) => school.slug === normalized);
+}
+
+/**
+ * Potential VSSAA sports registry.
+ * UI filters ONLY display sports that have >= 1 published VSSAA article.
+ */
+export const VSSAA_SPORTS_CONFIG: readonly VssaaSportConfig[] = [
+  { id: 'basketball', labelEn: 'Basketball', labelZh: '篮球' },
+  { id: 'soccer', labelEn: 'Soccer', labelZh: '足球' },
+  { id: 'volleyball', labelEn: 'Volleyball', labelZh: '排球' },
+  { id: 'field-hockey', labelEn: 'Field Hockey', labelZh: '曲棍球' },
+  { id: 'rugby', labelEn: 'Rugby', labelZh: '英式橄榄球' },
+  { id: 'ice-hockey', labelEn: 'Ice Hockey', labelZh: '冰球' },
+  { id: 'badminton', labelEn: 'Badminton', labelZh: '羽毛球' },
+  { id: 'track-and-field', labelEn: 'Track & Field', labelZh: '田径' },
+  { id: 'cross-country', labelEn: 'Cross Country', labelZh: '越野跑' },
+  { id: 'ultimate', labelEn: 'Ultimate', labelZh: '极限飞盘' },
+] as const;
+
+export function getVssaaSportById(id: string | null | undefined): VssaaSportConfig | undefined {
+  if (!id) return undefined;
+  return VSSAA_SPORTS_CONFIG.find((sport) => sport.id === id.trim().toLowerCase());
+}
+
+export const VSSAA_AGE_LEVELS_CONFIG: readonly {
+  id: VssaaAgeLevel;
+  labelEn: string;
+  labelZh: string;
+}[] = [
+  { id: 'senior', labelEn: 'Senior', labelZh: 'Senior 高年级' },
+  { id: 'junior', labelEn: 'Junior', labelZh: 'Junior 初级' },
+  { id: 'juvenile', labelEn: 'Juvenile', labelZh: 'Juvenile 少年组' },
+  { id: 'bantam', labelEn: 'Bantam', labelZh: 'Bantam 低年级' },
+] as const;
+
+export const VSSAA_GENDERS_CONFIG: readonly {
+  id: VssaaGenderCategory;
+  labelEn: string;
+  labelZh: string;
+}[] = [
+  { id: 'boys', labelEn: 'Boys', labelZh: '男子' },
+  { id: 'girls', labelEn: 'Girls', labelZh: '女子' },
+  { id: 'co-ed', labelEn: 'Co-ed', labelZh: '混合' },
+] as const;
+
+/**
+ * School Life category registry (multi-school capable).
+ * UI navigation ONLY renders categories with >= 1 published School Life article.
+ */
+export const SCHOOL_LIFE_CATEGORIES_CONFIG: readonly SchoolLifeCategoryConfig[] = [
+  { id: 'student-council', labelEn: 'Student Council', labelZh: '学生会' },
+  { id: 'school-events', labelEn: 'School Events', labelZh: '校园活动' },
+  { id: 'clubs', labelEn: 'Clubs & Societies', labelZh: '社团组织' },
+  { id: 'arts-performances', labelEn: 'Arts & Performances', labelZh: '艺术与演出' },
+  { id: 'school-concerts', labelEn: 'School Concerts', labelZh: '校园音乐会' },
+  { id: 'student-features', labelEn: 'Student Features', labelZh: '学生特写' },
+  { id: 'school-traditions', labelEn: 'School Traditions', labelZh: '校园传统' },
+  { id: 'graduation', labelEn: 'Graduation', labelZh: '毕业季' },
+  { id: 'team-portraits', labelEn: 'Team Portraits', labelZh: '校队肖像' },
+  { id: 'creative-photography', labelEn: 'Creative Photography', labelZh: '创意摄影' },
+] as const;
+
+export function getSchoolLifeCategoryById(
+  id: string | null | undefined,
+): SchoolLifeCategoryConfig | undefined {
+  if (!id) return undefined;
+  return SCHOOL_LIFE_CATEGORIES_CONFIG.find((cat) => cat.id === id.trim().toLowerCase());
 }
 
 /**
@@ -157,13 +331,19 @@ export const SUPPORTER_EVENT_GROUPS: Record<
  * All headlines, photos, dates, bylines and photo counts are read directly from real articles.
  */
 export const FRONT_PAGE_CURATION = {
-  preferredHeroProArticleId: 'pro-vfc-inter-toronto-3-3',
+  preferredHeroLeadId: 'hero-stanford-sideline',
+  preferredFeaturedSupportingIds: [
+    'pro-vfc-inter-toronto-3-3',
+    'campus-pg-magee-soccer',
+  ] as readonly string[],
   preferredTeamArticleIds: {
+    'bc-lions': 'pro-bc-lions-redblacks',
+    'vancouver-fc': 'pro-vfc-callum-irving-retirement',
     'vancouver-canadians': 'pro-vancouver-canadians-g2',
     'vancouver-rise-fc': 'hero-stanford-sideline',
-    'vancouver-fc': 'pro-vfc-inter-toronto-3-3',
   } as Record<string, string>,
-  preferredCampusArticleId: 'campus-pg-stuco-fall-fiesta',
+  preferredVssaaLeadId: 'campus-pg-sr-vb-senior-night',
+  preferredSchoolLifeArticleId: 'campus-pg-stuco-fall-fiesta',
   preferredUbcArticleId: 'school-lead',
   preferredSupporterArticleId: 'pro-whitecaps-march-amber-hao',
   preferredPhotoEssayId: 'city-lead',

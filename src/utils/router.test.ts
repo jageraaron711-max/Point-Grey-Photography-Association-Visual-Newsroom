@@ -228,10 +228,47 @@ test('section, institutional, search, saved, and invalid routes resolve accurate
   assert.equal(southsidersZh.supporterTopicId, 'march-to-the-match');
   assert.equal(southsidersZh.langParam, 'zh');
 
+  // VSSAA, School pages & filter query parsing
+  const vssaaHub = parseRoute('/vssaa', ARTICLES, POSTER_EDITIONS);
+  assert.equal(vssaaHub.kind, 'section');
+  assert.equal(vssaaHub.section, 'vssaa');
+
+  const vssaaMagee = parseRoute('/vssaa/magee?sport=soccer&age=senior', ARTICLES, POSTER_EDITIONS);
+  assert.equal(vssaaMagee.kind, 'section');
+  assert.equal(vssaaMagee.section, 'vssaa');
+  assert.equal(vssaaMagee.vssaaSchoolSlug, 'magee');
+  assert.equal(vssaaMagee.vssaaFilters?.sport, 'soccer');
+  assert.equal(vssaaMagee.vssaaFilters?.ageLevel, 'senior');
+
+  const vssaaZhPg = parseRoute('/zh/vssaa/point-grey?photographer=Lyna%20Hu', ARTICLES, POSTER_EDITIONS);
+  assert.equal(vssaaZhPg.kind, 'section');
+  assert.equal(vssaaZhPg.section, 'vssaa');
+  assert.equal(vssaaZhPg.vssaaSchoolSlug, 'point-grey');
+  assert.equal(vssaaZhPg.vssaaFilters?.photographer, 'Lyna Hu');
+  assert.equal(vssaaZhPg.langParam, 'zh');
+
+  // Legacy /campus?division=campus-sports routes cleanly to VSSAA
+  const legacyCampusSports = parseRoute('/campus?division=campus-sports', ARTICLES, POSTER_EDITIONS);
+  assert.equal(legacyCampusSports.kind, 'section');
+  assert.equal(legacyCampusSports.section, 'vssaa');
+
+  // School Life & legacy /campus alias
+  const schoolLife = parseRoute('/school-life?category=student-council', ARTICLES, POSTER_EDITIONS);
+  assert.equal(schoolLife.kind, 'section');
+  assert.equal(schoolLife.section, 'campus');
+  assert.equal(schoolLife.schoolLifeCategory, 'student-council');
+
   const campus = parseRoute('/campus?division=campus-events', ARTICLES, POSTER_EDITIONS);
   assert.equal(campus.kind, 'section');
   assert.equal(campus.section, 'campus');
   assert.equal(campus.campusDivision, 'campus-events');
+
+  // Contribute page
+  const contributeEn = parseRoute('/contribute', ARTICLES, POSTER_EDITIONS);
+  assert.equal(contributeEn.kind, 'contribute');
+  const contributeZh = parseRoute('/zh/contribute', ARTICLES, POSTER_EDITIONS);
+  assert.equal(contributeZh.kind, 'contribute');
+  assert.equal(contributeZh.langParam, 'zh');
 
   const essaysNature = parseRoute('/photo-essays?category=nature', ARTICLES, POSTER_EDITIONS);
   assert.equal(essaysNature.kind, 'section');
@@ -252,6 +289,7 @@ test('section, institutional, search, saved, and invalid routes resolve accurate
   assert.equal(parseRoute('/?article=unknown-article-999', ARTICLES, POSTER_EDITIONS).kind, 'not-found');
   assert.equal(parseRoute('/posters/SF-99', ARTICLES, POSTER_EDITIONS).kind, 'not-found');
   assert.equal(parseRoute('/authors/nonexistent-person', ARTICLES, POSTER_EDITIONS).kind, 'not-found');
+  assert.equal(parseRoute('/vssaa/nonexistent-school', ARTICLES, POSTER_EDITIONS).kind, 'not-found');
 });
 
 test('SEO metadata omits unverified datePublished, emits bilingual hreflang & og:locale, and keeps sitemap lastmod verified-only', () => {
@@ -392,14 +430,19 @@ test('Google Search optimization: official identity, homepage meta, non-duplicat
     assert.equal(seo.ogSiteName, PREFERRED_SITE_NAME);
   }
 
-  // 3. Sitelink-aligned primary destination titles
+  // 3. Primary destination titles & indexability
   const expectedTitles: Array<[string, string]> = [
-    ['/sports', 'Professional Sports — PGPA Visual Newsroom'],
-    ['/campus', 'Campus — PGPA Visual Newsroom'],
+    ['/sports', 'Pro Sports — PGPA Visual Newsroom'],
     ['/ubc', 'UBC Thunderbirds — PGPA Visual Newsroom'],
+    ['/vssaa', 'VSSAA High School Sports — PGPA Visual Newsroom'],
+    ['/vssaa/point-grey', 'Point Grey Secondary · VSSAA High School Sports — PGPA Visual Newsroom'],
+    ['/vssaa/magee', 'Magee Secondary · VSSAA High School Sports — PGPA Visual Newsroom'],
+    ['/school-life', 'School Life — PGPA Visual Newsroom'],
+    ['/campus', 'School Life — PGPA Visual Newsroom'],
     ['/photo-essays', 'Photo Essays — PGPA Visual Newsroom'],
     ['/about', 'About Us — PGPA Visual Newsroom'],
     ['/contact', 'Contact — PGPA Visual Newsroom'],
+    ['/contribute', 'Contribute · Student Photographer Network — PGPA Visual Newsroom'],
   ];
   for (const [path, expectedTitle] of expectedTitles) {
     const seo = computePageSeoMeta({
@@ -471,8 +514,14 @@ test('Google Search optimization: official identity, homepage meta, non-duplicat
   }
   assert.equal(authorDescs.size, authors.length);
 
-  // 5. Sitemap excludes noindex pages (/search, /saved, /latest, thin single-item authors)
+  // 5. Sitemap includes VSSAA/active schools/School Life/Contribute and excludes noindex pages & inactive schools
   const sitemap = generateSitemapXml(ARTICLES, POSTER_EDITIONS, DEFAULT_SITE_ORIGIN);
+  assert.equal(sitemap.includes('/vssaa'), true);
+  assert.equal(sitemap.includes('/vssaa/point-grey'), true);
+  assert.equal(sitemap.includes('/vssaa/magee'), true);
+  assert.equal(sitemap.includes('/vssaa/kitsilano'), false);
+  assert.equal(sitemap.includes('/school-life'), true);
+  assert.equal(sitemap.includes('/contribute'), true);
   assert.equal(sitemap.includes('/search'), false);
   assert.equal(sitemap.includes('/saved'), false);
   assert.equal(sitemap.includes('/latest'), false);

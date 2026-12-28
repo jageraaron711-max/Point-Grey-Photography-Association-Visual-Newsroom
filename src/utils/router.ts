@@ -6,14 +6,23 @@ import type {
   NavSectionId,
   PhotoEssayFilter,
   PosterEdition,
+  SchoolLifeCategoryId,
   SportsSubSection,
+  VssaaAgeLevel,
+  VssaaFilterState,
+  VssaaGenderCategory,
 } from '../types/editorial';
 import { isValidContactTopic, type ContactTopicId } from '../config/siteConfig';
 import {
   getProTeamById,
+  getSchoolBySlug,
+  getSchoolLifeCategoryById,
   getSupporterFeatureBySlug,
+  getVssaaSportById,
   SUPPORTER_TOPICS_CONFIG,
   UBC_SPORTS_CONFIG,
+  VSSAA_AGE_LEVELS_CONFIG,
+  VSSAA_GENDERS_CONFIG,
 } from '../config/sections';
 
 export type RouteKind =
@@ -23,6 +32,7 @@ export type RouteKind =
   | 'poster'
   | 'about'
   | 'contact'
+  | 'contribute'
   | 'selected-coverage'
   | 'author'
   | 'search'
@@ -38,6 +48,9 @@ export interface ParsedRoute {
   ubcSportId?: string;
   supporterFeatureSlug?: string;
   supporterTopicId?: string;
+  vssaaSchoolSlug?: string;
+  vssaaFilters?: VssaaFilterState;
+  schoolLifeCategory?: SchoolLifeCategoryId | 'all';
   campusDivision?: CampusSubSection | 'all';
   essayCategory?: PhotoEssayFilter;
   articleId?: string;
@@ -94,6 +107,12 @@ export function getLocalizedPath(rawUrl: string, locale: Locale = 'en'): string 
   return `${localizedPathname}${qs ? `?${qs}` : ''}${hash}`;
 }
 
+/**
+ * Preserves ALL existing canonical article path segments so zero indexed URLs ever break:
+ * - campus-sports & campus-events keep `/campus/<slug>` (including VSSAA matches migrated from Campus Sports!)
+ * - pro-sports & ubc-thunderbirds keep `/sports/<slug>`
+ * - cityscapes keeps `/photo-essays/<slug>`
+ */
 export function getChannelPathSegment(channel: ChannelId): string {
   switch (channel) {
     case 'pro-sports':
@@ -114,6 +133,7 @@ export function getSectionForChannel(channel: ChannelId): NavSectionId {
     case 'ubc-thunderbirds':
       return 'ubc';
     case 'campus-sports':
+      return 'vssaa';
     case 'campus-events':
       return 'campus';
     case 'cityscapes':
@@ -133,14 +153,17 @@ export function getSectionForArticle(
 export function getSectionHref(section: NavSectionId, locale: Locale = 'en'): string {
   let base: string;
   switch (section) {
-    case 'campus':
-      base = '/campus';
-      break;
     case 'pro-sports':
       base = '/sports';
       break;
     case 'ubc':
       base = '/ubc';
+      break;
+    case 'vssaa':
+      base = '/vssaa';
+      break;
+    case 'campus':
+      base = '/school-life';
       break;
     case 'supporter-culture':
       base = '/supporters';
@@ -160,6 +183,9 @@ export function getSectionHref(section: NavSectionId, locale: Locale = 'en'): st
     case 'contact':
       base = '/contact';
       break;
+    case 'contribute':
+      base = '/contribute';
+      break;
   }
   return locale === 'zh' ? `/zh${base}` : base;
 }
@@ -174,6 +200,38 @@ export function getUbcSportHref(sportId: string | 'all', locale: Locale = 'en'):
   const base = getSectionHref('ubc', locale);
   if (!sportId || sportId === 'all') return base;
   return `${base}?sport=${encodeURIComponent(sportId)}`;
+}
+
+export function getVssaaSchoolHref(
+  schoolSlug?: string | null,
+  locale: Locale = 'en',
+  filters?: Omit<VssaaFilterState, 'schoolSlug'>,
+): string {
+  const basePath = schoolSlug
+    ? `/vssaa/${encodeURIComponent(schoolSlug.trim().toLowerCase())}`
+    : '/vssaa';
+  const localized = locale === 'zh' ? `/zh${basePath}` : basePath;
+  const params = new URLSearchParams();
+  if (filters?.sport) params.set('sport', filters.sport);
+  if (filters?.ageLevel) params.set('age', filters.ageLevel);
+  if (filters?.genderCategory) params.set('gender', filters.genderCategory);
+  if (filters?.season) params.set('season', filters.season);
+  if (filters?.photographer) params.set('photographer', filters.photographer);
+  const qs = params.toString();
+  return qs ? `${localized}?${qs}` : localized;
+}
+
+export function getSchoolLifeHref(
+  categoryId?: SchoolLifeCategoryId | 'all',
+  locale: Locale = 'en',
+): string {
+  const base = getSectionHref('campus', locale);
+  if (!categoryId || categoryId === 'all') return base;
+  return `${base}?category=${encodeURIComponent(categoryId)}`;
+}
+
+export function getContributeHref(locale: Locale = 'en'): string {
+  return getSectionHref('contribute', locale);
 }
 
 export function getSupporterFeatureHref(slug: string, locale: Locale = 'en'): string {
@@ -303,6 +361,33 @@ export function getAllAuthors(articles: Article[], posters: PosterEdition[]): Au
   );
 }
 
+function parseVssaaQueryFilters(params: URLSearchParams, schoolSlug?: string): VssaaFilterState {
+  const sportRaw = params.get('sport')?.trim().toLowerCase();
+  const sport = getVssaaSportById(sportRaw)?.id;
+
+  const ageRaw = params.get('age')?.trim().toLowerCase();
+  const ageLevel = VSSAA_AGE_LEVELS_CONFIG.find((a) => a.id === ageRaw)?.id as
+    | VssaaAgeLevel
+    | undefined;
+
+  const genderRaw = params.get('gender')?.trim().toLowerCase();
+  const genderCategory = VSSAA_GENDERS_CONFIG.find((g) => g.id === genderRaw)?.id as
+    | VssaaGenderCategory
+    | undefined;
+
+  const season = params.get('season')?.trim() || undefined;
+  const photographer = params.get('photographer')?.trim() || undefined;
+
+  return {
+    ...(schoolSlug ? { schoolSlug } : {}),
+    ...(sport ? { sport } : {}),
+    ...(ageLevel ? { ageLevel } : {}),
+    ...(genderCategory ? { genderCategory } : {}),
+    ...(season ? { season } : {}),
+    ...(photographer ? { photographer } : {}),
+  };
+}
+
 export function parseRoute(
   urlInput: string,
   articles: Article[],
@@ -360,6 +445,15 @@ export function parseRoute(
   if (rawPath === '/about') {
     return { kind: 'about', pathname: originalPath, section: 'about', langParam, isChinesePath };
   }
+  if (rawPath === '/contribute') {
+    return {
+      kind: 'contribute',
+      pathname: originalPath,
+      section: 'contribute',
+      langParam,
+      isChinesePath,
+    };
+  }
   if (rawPath === '/contact') {
     const topicRaw = params.get('topic');
     const contactTopic = isValidContactTopic(topicRaw) ? topicRaw : undefined;
@@ -394,6 +488,53 @@ export function parseRoute(
       langParam,
       isChinesePath,
     };
+  }
+
+  // VSSAA High School Sports (/vssaa and /vssaa/<school-slug>)
+  if (rawPath === '/vssaa') {
+    return {
+      kind: 'section',
+      pathname: originalPath,
+      section: 'vssaa',
+      vssaaFilters: parseVssaaQueryFilters(params),
+      langParam,
+      isChinesePath,
+    };
+  }
+  if (rawPath.startsWith('/vssaa/')) {
+    const slugRaw = decodeURIComponent(rawPath.slice('/vssaa/'.length)).trim().toLowerCase();
+    const matchedSchool = getSchoolBySlug(slugRaw);
+    if (
+      matchedSchool &&
+      matchedSchool.enabled &&
+      articles.some(
+        (a) => a.primarySection === 'vssaa' && a.schools?.includes(matchedSchool.slug),
+      )
+    ) {
+      return {
+        kind: 'section',
+        pathname: originalPath,
+        section: 'vssaa',
+        vssaaSchoolSlug: matchedSchool.slug,
+        vssaaFilters: parseVssaaQueryFilters(params, matchedSchool.slug),
+        langParam,
+        isChinesePath,
+      };
+    }
+    // Check if an article slug was navigated under /vssaa/<slug>
+    const matchedArticle = articles.find((a) => a.slug === slugRaw || a.id === slugRaw);
+    if (matchedArticle) {
+      return {
+        kind: 'article',
+        pathname: originalPath,
+        articleId: matchedArticle.id,
+        section: getSectionForArticle(matchedArticle),
+        frameIndex,
+        langParam,
+        isChinesePath,
+      };
+    }
+    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
   }
 
   // UBC primary section (/ubc) + legacy /sports/ubc and /sports?division=ubc-thunderbirds
@@ -478,22 +619,36 @@ export function parseRoute(
     return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
   }
 
-  // Campus primary section (/campus & legacy /campus-life)
-  if (rawPath === '/campus' || rawPath === '/campus-life') {
+  // School Life primary section (/school-life & backward-compatible aliases /campus, /campus-life)
+  // Legacy /campus?division=campus-sports redirects cleanly into VSSAA!
+  if (rawPath === '/school-life' || rawPath === '/campus' || rawPath === '/campus-life') {
     const divParam = params.get('division');
+    if (divParam === 'campus-sports') {
+      return {
+        kind: 'section',
+        pathname: originalPath,
+        section: 'vssaa',
+        vssaaFilters: {},
+        langParam,
+        isChinesePath,
+      };
+    }
+    const catParam = params.get('category')?.trim().toLowerCase();
+    const matchedCategory = getSchoolLifeCategoryById(catParam)?.id;
     const campusDivision: CampusSubSection | 'all' =
-      divParam === 'campus-sports' || divParam === 'campus-events' ? divParam : 'all';
+      divParam === 'campus-events' ? 'campus-events' : 'all';
     return {
       kind: 'section',
       pathname: originalPath,
       section: 'campus',
+      schoolLifeCategory: matchedCategory ?? 'all',
       campusDivision,
       langParam,
       isChinesePath,
     };
   }
 
-  // Photo Essays section & legacy /cityscapes alias
+  // Photo Essays / Cityscapes section
   if (rawPath === '/photo-essays' || rawPath === '/cityscapes') {
     const catParam = params.get('category');
     const essayCategory: PhotoEssayFilter =
@@ -560,9 +715,17 @@ export function parseRoute(
     const [segment, rawSlug] = parts;
     const slug = decodeURIComponent(rawSlug);
     if (
-      ['sports', 'campus', 'campus-life', 'photo-essays', 'cityscapes', 'article', 'ubc'].includes(
-        segment,
-      )
+      [
+        'sports',
+        'campus',
+        'campus-life',
+        'school-life',
+        'vssaa',
+        'photo-essays',
+        'cityscapes',
+        'article',
+        'ubc',
+      ].includes(segment)
     ) {
       const matched = articles.find((a) => a.slug === slug || a.id === slug);
       if (matched) {

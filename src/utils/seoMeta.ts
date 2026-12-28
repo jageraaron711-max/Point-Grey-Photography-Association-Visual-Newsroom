@@ -2,19 +2,23 @@ import type { Article, Locale, PosterEdition } from '../types/editorial';
 import {
   getAllAuthors,
   getArticleCanonicalPath,
+  getContributeHref,
   getLocalizedPath,
   getPosterCanonicalPath,
   getSectionHref,
   getSupporterFeatureHref,
+  getVssaaSchoolHref,
   type AuthorProfile,
   type ParsedRoute,
 } from './router';
 import {
   getProTeamById,
+  getSchoolBySlug,
   getSupporterFeatureBySlug,
   SUPPORTER_FEATURES_CONFIG,
 } from '../config/sections';
 import { getProSportsArticles } from './frontPageLayout';
+import { getActiveVssaaSchools, getVssaaArticlesForSchool } from './vssaaLogic';
 
 export const DEFAULT_SITE_ORIGIN = 'https://pgpavisualnewsroom.netlify.app';
 export const PREFERRED_SITE_NAME = 'PGPA Visual Newsroom';
@@ -317,8 +321,8 @@ export function computePageSeoMeta(params: {
     const zhPath = '/zh/contact';
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     const description = isZh
-      ? '联系 PGPA 视觉新闻社编辑部：媒体核验、事实更正、图片授权合作或校园照片下架请求。'
-      : 'Contact PGPA Visual Newsroom for media verification, factual corrections, photo licensing inquiries and image removal requests.';
+      ? '联系 PGPA 视觉新闻社编辑部：一般咨询、媒体核验、赛事报道请求、学生摄影师申请、图片授权、事实更正与照片下架请求。'
+      : 'Contact PGPA Visual Newsroom for general inquiries, media verification, coverage requests, student photographer applications, photo licensing, factual corrections and image removal requests.';
     return {
       title: isZh ? `联系我们 — ${siteTitleBrand}` : `Contact — ${PREFERRED_SITE_NAME}`,
       description,
@@ -334,6 +338,39 @@ export function computePageSeoMeta(params: {
         '@context': 'https://schema.org',
         '@type': 'ContactPage',
         name: isZh ? `联系我们 — ${siteTitleBrand}` : `Contact — ${PREFERRED_SITE_NAME}`,
+        description,
+        url: canonicalUrl,
+        isPartOf: websiteReference,
+      },
+    };
+  }
+
+  if (route.kind === 'contribute') {
+    const enPath = getContributeHref('en');
+    const zhPath = getContributeHref('zh');
+    const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+    const description = isZh
+      ? '加入 PGPA 学生摄影师网络，用独立纪实摄影记录温哥华各中学的 VSSAA 体育赛事与校园生活。'
+      : 'Join the PGPA Student Photographer Network to photograph VSSAA high school athletics and school life across Vancouver secondary schools.';
+    return {
+      title: isZh
+        ? `加入学生摄影师网络 — ${siteTitleBrand}`
+        : `Contribute · Student Photographer Network — ${PREFERRED_SITE_NAME}`,
+      description,
+      canonicalUrl,
+      alternateEnUrl: toAbsoluteUrl(enPath, origin),
+      alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+      ogSiteName: PREFERRED_SITE_NAME,
+      ogLocale,
+      ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+      ogType: 'website',
+      robots: 'index, follow',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: isZh
+          ? `PGPA 学生摄影师网络 — ${siteTitleBrand}`
+          : `PGPA Student Photographer Network — ${PREFERRED_SITE_NAME}`,
         description,
         url: canonicalUrl,
         isPartOf: websiteReference,
@@ -478,19 +515,65 @@ export function computePageSeoMeta(params: {
       }
     }
 
+    // Dedicated VSSAA school page (e.g. /vssaa/point-grey, /vssaa/magee)
+    if (route.section === 'vssaa' && route.vssaaSchoolSlug) {
+      const school = getSchoolBySlug(route.vssaaSchoolSlug);
+      if (school) {
+        const enPath = getVssaaSchoolHref(school.slug, 'en');
+        const zhPath = getVssaaSchoolHref(school.slug, 'zh');
+        const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
+        const schoolArticles = getVssaaArticlesForSchool(localizedArticles, school.slug);
+        const isActive = school.enabled && schoolArticles.length > 0;
+        const schoolName = isZh ? school.nameZh : school.nameEn;
+        const description = isZh
+          ? `PGPA 视觉新闻社独立学生摄影师拍摄的 ${school.nameZh} VSSAA 中学体育赛事报道与赛场图集（共 ${schoolArticles.length} 篇）。`
+          : `Independent student-led VSSAA high school sports photography and match coverage featuring ${school.nameEn} by PGPA Visual Newsroom.`;
+        return {
+          title: isZh
+            ? `${schoolName} · VSSAA 中学体育 — ${siteTitleBrand}`
+            : `${schoolName} · VSSAA High School Sports — ${PREFERRED_SITE_NAME}`,
+          description,
+          canonicalUrl,
+          alternateEnUrl: toAbsoluteUrl(enPath, origin),
+          alternateZhUrl: toAbsoluteUrl(zhPath, origin),
+          ogSiteName: PREFERRED_SITE_NAME,
+          ogLocale,
+          ogImage: toAbsoluteUrl(schoolArticles[0]?.imageUrl ?? DEFAULT_OG_IMAGE, origin),
+          ogType: 'website',
+          robots: isActive ? 'index, follow' : 'noindex, follow',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: `${schoolName} — VSSAA`,
+            description,
+            url: canonicalUrl,
+            isPartOf: websiteReference,
+          },
+        };
+      }
+    }
+
     const sectionTitles: Record<
       string,
       { en: string; zh: string; descEn: string; descZh: string; robots?: RobotsDirective }
     > = {
-      campus: {
-        en: 'Campus',
-        zh: '校园',
+      vssaa: {
+        en: 'VSSAA High School Sports',
+        zh: 'VSSAA 中学体育',
         descEn:
-          'Point Grey Secondary varsity athletics, student clubs, assemblies and campus documentary photography by PGPA Visual Newsroom.',
-        descZh: 'Point Grey 中学校队赛事、学生社团与校园文化活动纪实摄影报道。',
+          'Independent student-led visual journalism covering Vancouver Secondary Schools’ Athletic Association (VSSAA) competitions across Vancouver.',
+        descZh:
+          '由学生摄影师独立记录温哥华公立中学体育协会（VSSAA）校际赛事与校园体育图集。',
+      },
+      campus: {
+        en: 'School Life',
+        zh: '校园生活',
+        descEn:
+          'Student life, clubs, assemblies, cultural events and creative photography from Vancouver secondary schools by PGPA Visual Newsroom.',
+        descZh: '记录温哥华各中学的学生社团、校园活动、集会演出与校园创意影像。',
       },
       'pro-sports': {
-        en: 'Professional Sports',
+        en: 'Pro Sports',
         zh: '职业体育',
         descEn:
           'Professional sports matchday photography across Metro Vancouver covering Vancouver Canadians, Vancouver Rise FC, Vancouver FC and BC Lions.',
@@ -778,22 +861,28 @@ export function generateSitemapXml(
   }> = [
     // Primary brand destination
     { enPath: '/', zhPath: '/zh', priority: '1.0' },
-    // Primary Sitelink navigation hierarchy
+    // Primary navigation hierarchy
     { enPath: '/sports', zhPath: '/zh/sports', priority: '0.9' },
-    { enPath: '/campus', zhPath: '/zh/campus', priority: '0.9' },
     { enPath: '/ubc', zhPath: '/zh/ubc', priority: '0.9' },
-    { enPath: '/photo-essays', zhPath: '/zh/photo-essays', priority: '0.9' },
-    { enPath: '/about', zhPath: '/zh/about', priority: '0.9' },
-    { enPath: '/contact', zhPath: '/zh/contact', priority: '0.9' },
-    // Additional editorial sections & showcases
+    { enPath: '/vssaa', zhPath: '/zh/vssaa', priority: '0.9' },
+    ...getActiveVssaaSchools(articles).map((school) => ({
+      enPath: getVssaaSchoolHref(school.slug, 'en'),
+      zhPath: getVssaaSchoolHref(school.slug, 'zh'),
+      priority: '0.8',
+    })),
+    { enPath: '/school-life', zhPath: '/zh/school-life', priority: '0.9' },
     { enPath: '/supporters', zhPath: '/zh/supporters', priority: '0.8' },
     ...SUPPORTER_FEATURES_CONFIG.map((feature) => ({
       enPath: getSupporterFeatureHref(feature.slug, 'en'),
       zhPath: getSupporterFeatureHref(feature.slug, 'zh'),
       priority: '0.8',
     })),
+    { enPath: '/photo-essays', zhPath: '/zh/photo-essays', priority: '0.9' },
     { enPath: '/posters', zhPath: '/zh/posters', priority: '0.8' },
     { enPath: '/selected-coverage', zhPath: '/zh/selected-coverage', priority: '0.9' },
+    { enPath: '/about', zhPath: '/zh/about', priority: '0.9' },
+    { enPath: '/contact', zhPath: '/zh/contact', priority: '0.9' },
+    { enPath: '/contribute', zhPath: '/zh/contribute', priority: '0.8' },
   ];
 
   for (const article of articles) {

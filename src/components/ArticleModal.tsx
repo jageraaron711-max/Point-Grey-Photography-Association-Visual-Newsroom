@@ -21,9 +21,16 @@ import {
   buildSearchHref,
   getArticleCanonicalPath,
   getAuthorHref,
+  getProTeamHref,
   getSectionForArticle,
   getSectionHref,
+  getVssaaSchoolHref,
 } from '../utils/router';
+import {
+  formatEditorialKicker,
+  getArticleSchoolBadges,
+} from '../utils/vssaaLogic';
+import { formatPhotoCountLabel, getProTeamById } from '../config/sections';
 import {
   clampFrameIndex,
   reduceGalleryOnEscape,
@@ -39,6 +46,7 @@ type ShareStatus = 'idle' | 'shared' | 'copied' | 'error';
 
 interface ArticleModalProps {
   article: Article | null;
+  allArticles?: Article[];
   relatedArticles?: Article[];
   initialFrameIndex?: number;
   isSaved: boolean;
@@ -52,6 +60,7 @@ interface ArticleModalProps {
 
 export function ArticleModal({
   article,
+  allArticles = [],
   relatedArticles = [],
   initialFrameIndex = 0,
   isSaved,
@@ -272,6 +281,9 @@ export function ArticleModal({
 
   const sectionId = getSectionForArticle(article);
   const sectionHref = getSectionHref(sectionId, locale);
+  const kicker = formatEditorialKicker(article, locale);
+  const schoolBadges = getArticleSchoolBadges(article, allArticles, locale);
+  const proTeam = article.primarySection === 'pro-sports' ? getProTeamById(article.teamId) : undefined;
   const authorHref = getAuthorHref(article.author, locale);
   const formattedEventDate = formatVancouverDate(article.eventDate, locale);
   const formattedPublishedDate = formatVancouverDate(article.publishedAt, locale);
@@ -321,7 +333,7 @@ export function ArticleModal({
       >
         {/* Fixed Reader Bar */}
         <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-3 sm:px-8">
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <a
               href={sectionHref}
               onClick={(e) => onNavigate(sectionHref, e)}
@@ -329,15 +341,15 @@ export function ArticleModal({
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{t.backToSectionPrefix}</span>
-              <span>{article.categoryLabel}</span>
+              <span>{kicker.primary}</span>
             </a>
-            {article.seriesLabel && (
+            {kicker.secondary && (
               <>
                 <span className="hidden sm:inline text-[var(--border-strong)]" aria-hidden="true">
-                  /
+                  ·
                 </span>
                 <span className="hidden sm:inline truncate font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent-blue)]">
-                  {article.seriesLabel}
+                  {kicker.secondary}
                 </span>
               </>
             )}
@@ -412,8 +424,8 @@ export function ArticleModal({
         <article className="flex-1 overflow-y-auto px-5 py-7 sm:px-10 sm:py-10">
           <header className="mx-auto max-w-[740px]">
             <CategorySeriesTag
-              category={article.categoryLabel}
-              series={article.seriesLabel}
+              category={kicker.primary}
+              series={kicker.secondary}
               isBreaking={false}
               prominent
             />
@@ -429,8 +441,79 @@ export function ArticleModal({
               {article.deck}
             </p>
 
-            {/* Structured Newsroom Metadata Bar (Strictly Separating eventDate, publishedAt, updatedAt) */}
-            <div className="mt-5 border-y border-[var(--border-hairline)] py-3 font-mono text-[11.5px] text-[var(--text-muted)] space-y-1.5">
+            {/* Structured Newsroom Metadata Bar (Competition, Schools/Team, Dates, Venue, Score, Credit & Photo Count) */}
+            <div
+              data-testid="article-metadata-bar"
+              className="mt-5 border-y border-[var(--border-hairline)] py-3 font-mono text-[11.5px] text-[var(--text-muted)] space-y-2"
+            >
+              {/* Structured Sports / School Context Row (only shown when verified fields exist) */}
+              {(article.competition ||
+                schoolBadges.length > 0 ||
+                proTeam ||
+                article.finalScore ||
+                article.season) && (
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
+                  {article.competition && (
+                    <span className="font-semibold uppercase tracking-[0.06em] text-[var(--accent-blue)]">
+                      {article.competition}
+                    </span>
+                  )}
+                  {proTeam && (
+                    <>
+                      {article.competition && <span aria-hidden="true">·</span>}
+                      <a
+                        href={getProTeamHref(proTeam.id, locale)}
+                        onClick={(e) => onNavigate(getProTeamHref(proTeam.id, locale), e)}
+                        className="font-semibold text-[var(--accent-blue)] hover:underline underline-offset-2"
+                      >
+                        {isZh ? proTeam.nameZh : proTeam.nameEn}
+                      </a>
+                    </>
+                  )}
+                  {schoolBadges.length > 0 && (
+                    <>
+                      {article.competition && <span aria-hidden="true">·</span>}
+                      <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                        {schoolBadges.map((school, idx) => (
+                          <React.Fragment key={school.slug}>
+                            {idx > 0 && <span aria-hidden="true">vs.</span>}
+                            {school.hasDedicatedPage ? (
+                              <a
+                                href={getVssaaSchoolHref(school.slug, locale)}
+                                onClick={(e) =>
+                                  onNavigate(getVssaaSchoolHref(school.slug, locale), e)
+                                }
+                                data-testid={`article-school-link-${school.slug}`}
+                                className="font-semibold text-[var(--accent-blue)] hover:underline underline-offset-2"
+                              >
+                                {school.label}
+                              </a>
+                            ) : (
+                              <span className="text-[var(--text-primary)]">{school.label}</span>
+                            )}
+                          </React.Fragment>
+                        ))}
+                      </span>
+                    </>
+                  )}
+                  {article.finalScore && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {isZh ? `比分：${article.finalScore}` : `Final: ${article.finalScore}`}
+                      </span>
+                    </>
+                  )}
+                  {article.season && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{article.season}</span>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {/* Author, Dates, Venue & Photo Count Row */}
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <span>
                   {t.authorLabel}{' '}
@@ -476,6 +559,8 @@ export function ArticleModal({
                     <span>{article.venue}</span>
                   </>
                 )}
+                <span aria-hidden="true">·</span>
+                <span>{formatPhotoCountLabel(totalFrames, locale)}</span>
                 {formattedUpdatedDate && (
                   <>
                     <span aria-hidden="true">·</span>
@@ -529,7 +614,7 @@ export function ArticleModal({
               <aside
                 aria-label={t.editorialNoteHeading}
                 data-testid="article-editorial-note"
-                className="mt-4 border-l-2 border-l-[var(--accent-blue)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+                className="mt-4 border border-[var(--border-hairline)] border-t-2 border-t-[var(--accent-rule)] bg-[var(--bg-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
               >
                 <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-blue)] mb-1">
                   {t.editorialNoteHeading}
@@ -829,6 +914,7 @@ export function ArticleModal({
               <ul className="divide-y divide-[var(--border-hairline)]">
                 {relatedArticles.map((related) => {
                   const href = getArticleCanonicalPath(related, locale);
+                  const relatedKicker = formatEditorialKicker(related, locale);
                   const relatedDate = formatVancouverDate(
                     related.eventDate ?? related.publishedAt,
                     locale,
@@ -851,7 +937,8 @@ export function ArticleModal({
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--accent-blue)]">
-                            {related.categoryLabel}
+                            {relatedKicker.primary}
+                            {relatedKicker.secondary ? ` · ${relatedKicker.secondary}` : ''}
                           </p>
                           <span className="mt-0.5 block font-serif text-[15px] sm:text-[16px] font-bold leading-[1.3] text-[var(--text-primary)] group-hover:text-[var(--accent-blue)] transition-colors">
                             {related.headline}

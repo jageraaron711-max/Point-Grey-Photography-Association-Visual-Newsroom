@@ -6,6 +6,7 @@ import {
   formatPhotoCountLabel,
   formatViewPhotosCta,
   getProTeamById,
+  PRO_TEAMS_CONFIG,
 } from '../config/sections';
 import {
   getArticlePhotoCount,
@@ -15,6 +16,7 @@ import { formatVancouverDate } from '../utils/editorialLogic';
 import {
   getArticleCanonicalPath,
   getAuthorHref,
+  getProTeamHref,
 } from '../utils/router';
 import { EditorialImage } from './EditorialImage';
 
@@ -61,11 +63,12 @@ export function ProSportsSectionView({
 
   const leadArticle = filteredArticles[0] ?? null;
   const remainingArticles = filteredArticles.slice(1);
+  const proAllHref = getProTeamHref('all', locale);
 
   return (
     <section data-testid="pro-sports-section" className="py-8 sm:py-10">
       {/* Section Header */}
-      <header className="border-t-2 border-[var(--accent-rule)] border-b border-b-[var(--border-hairline)] py-5 mb-8">
+      <header className="border-t-2 border-[var(--accent-rule)] border-b border-b-[var(--border-hairline)] py-5 mb-6">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-blue)]">
           {headingSub}
         </p>
@@ -85,6 +88,45 @@ export function ProSportsSectionView({
           </span>
         </div>
       </header>
+
+      {/* Clean Single-Row Team Filter Bar inside Pro Sports Section */}
+      <nav
+        aria-label={isZh ? '职业体育球队筛选' : 'Pro Sports teams'}
+        data-testid="pro-sports-team-nav"
+        className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--border-hairline)] pb-3"
+      >
+        <a
+          href={proAllHref}
+          onClick={(e) => onNavigate(proAllHref, e)}
+          aria-current={!activeTeam ? 'page' : undefined}
+          className={`relative pb-1.5 text-[14px] transition-colors whitespace-nowrap ${
+            !activeTeam
+              ? 'font-semibold text-[var(--accent-blue)] after:absolute after:inset-x-0 after:-bottom-[13px] after:h-[2px] after:bg-[var(--accent-blue)]'
+              : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          {t.allTeams}
+        </a>
+        {PRO_TEAMS_CONFIG.map((team) => {
+          const teamHref = getProTeamHref(team.id, locale);
+          const selected = activeTeam?.id === team.id;
+          return (
+            <a
+              key={team.id}
+              href={teamHref}
+              onClick={(e) => onNavigate(teamHref, e)}
+              aria-current={selected ? 'page' : undefined}
+              className={`relative pb-1.5 text-[14px] transition-colors whitespace-nowrap ${
+                selected
+                  ? 'font-semibold text-[var(--accent-blue)] after:absolute after:inset-x-0 after:-bottom-[13px] after:h-[2px] after:bg-[var(--accent-blue)]'
+                  : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {isZh ? team.nameZh : team.nameEn}
+            </a>
+          );
+        })}
+      </nav>
 
       {/* Single-Article Featured Gallery Showcase (e.g. Vancouver Rise FC) */}
       {leadArticle && remainingArticles.length === 0 && (
