@@ -476,7 +476,11 @@ export function ArticleModal({
                       <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                         {schoolBadges.map((school, idx) => (
                           <React.Fragment key={school.slug}>
-                            {idx > 0 && <span aria-hidden="true">vs.</span>}
+                            {idx > 0 && (
+                              <span aria-hidden="true">
+                                {article.finalScore ? 'vs.' : '&'}
+                              </span>
+                            )}
                             {school.hasDedicatedPage ? (
                               <a
                                 href={getVssaaSchoolHref(school.slug, locale)}
@@ -707,17 +711,12 @@ export function ArticleModal({
               )}
             </div>
 
-            {(currentFrame.caption || currentFrameCredit) && (
+            {currentFrameCredit && (
               <figcaption
                 data-testid="article-frame-caption"
-                className="mt-2.5 flex flex-col gap-1 border-b border-[var(--border-hairline)] pb-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                className="mt-2.5 flex justify-end border-b border-[var(--border-hairline)] pb-3 font-mono text-[11px] text-[var(--text-muted)]"
               >
-                <span>{currentFrame.caption}</span>
-                {currentFrameCredit && (
-                  <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
-                    {currentFrameCredit}
-                  </span>
-                )}
+                <span>{currentFrameCredit}</span>
               </figcaption>
             )}
 
@@ -862,6 +861,68 @@ export function ArticleModal({
                 <p className="mt-4 font-serif text-[15px] italic leading-[1.65] text-[var(--text-secondary)]">
                   {article.tribute.signoff}
                 </p>
+              </section>
+            )}
+
+            {article.roster && (
+              <section
+                aria-label={article.roster.kicker}
+                data-testid="article-roster-panel"
+                className="my-8 border border-[var(--border-hairline)] border-t-2 border-t-[var(--accent-rule)] bg-[var(--bg-subtle)] px-5 py-6 sm:px-7 sm:py-7"
+              >
+                <p className="font-sans text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--accent-blue)]">
+                  {article.roster.kicker}
+                </p>
+                <div className="mt-2 space-y-1">
+                  <h2 className="font-serif text-2xl font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+                    {article.roster.title}
+                  </h2>
+                  {article.roster.subtitle && (
+                    <p className="text-xs font-medium text-[var(--text-muted)]">
+                      {article.roster.subtitle}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
+                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                    {article.roster.playersHeading}
+                  </h3>
+                  <ul className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2">
+                    {article.roster.players.map((player) => (
+                      <li
+                        key={`${player.number ?? 'unnumbered'}-${player.name}`}
+                        className="flex items-baseline gap-3 border-b border-[var(--border-hairline)]/60 pb-1.5 text-[14.5px] leading-snug"
+                      >
+                        <span className="w-8 shrink-0 font-mono text-xs font-semibold tabular-nums text-[var(--accent-blue)]">
+                          {player.number ? `#${player.number}` : '—'}
+                        </span>
+                        <span className="font-medium text-[var(--text-primary)]">
+                          {player.name}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {article.roster.staffGroups.length > 0 && (
+                  <div className="mt-5 grid grid-cols-1 gap-5 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2">
+                    {article.roster.staffGroups.map((group) => (
+                      <div key={group.label}>
+                        <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                          {group.label}
+                        </h3>
+                        <ul className="mt-2.5 space-y-1.5 text-[14.5px] leading-snug text-[var(--text-primary)]">
+                          {group.members.map((member) => (
+                            <li key={member} className="font-medium">
+                              {member}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
             )}
 
@@ -1085,22 +1146,17 @@ export function ArticleModal({
             )}
           </div>
 
-          {/* Zoom Caption & Credit Footer */}
-          <div
-            className="w-full max-w-3xl text-center space-y-1"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {currentFrame.caption && (
-              <p className="text-xs sm:text-[13px] leading-relaxed text-white/90">
-                {currentFrame.caption}
-              </p>
-            )}
-            {currentFrameCredit && (
+          {/* Zoom Credit Footer */}
+          {currentFrameCredit && (
+            <div
+              className="w-full max-w-3xl text-center"
+              onClick={(e) => e.stopPropagation()}
+            >
               <p className="font-mono text-[11px] text-white/65">
                 {currentFrameCredit}
               </p>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>

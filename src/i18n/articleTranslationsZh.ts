@@ -1,4 +1,4 @@
-import type { ArticleTribute } from '../types/editorial';
+import type { ArticleRoster, ArticleTribute } from '../types/editorial';
 
 export interface ArticleTranslationZh {
   categoryLabel: string;
@@ -15,6 +15,7 @@ export interface ArticleTranslationZh {
     attribution: string;
   };
   tribute?: ArticleTribute;
+  roster?: ArticleRoster;
   footerByline?: string;
   galleryFrames?: Record<
     string,
@@ -1394,5 +1395,117 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
       attribution: 'Justin Zhang · PGPA 视觉新闻社',
     },
     footerByline: '摄影与报道：Justin Zhang',
+  },
+
+  'vssaa-magee-angel-un-swimming': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · BCSS 游泳省赛资格赛',
+    headline: 'Lord Byng 泳将 Angel Un 三项达标晋级 2026 年 BCSS 游泳省锦标赛',
+    deck: 'Lord Byng 中学游泳选手 Angel Un 在 11 月资格赛中斩获三项个人项目亚军，成功晋级 2026 年卑诗省中学体育协会（BCSS）游泳省锦标赛。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Daisy Chan / PGPA 视觉新闻社',
+    photoCaption: 'Lord Byng 中学游泳选手 Angel Un 在 11 月 BCSS 游泳省赛资格赛泳道中破浪前行。',
+    topics: ['VSSAA', 'BCSS 游泳', '游泳'],
+    body: [
+      'Lord Byng 中学游泳选手 Angel Un 在 11 月资格赛中于三项个人项目中均收获第二名，成功获得 2026 年卑诗省中学体育协会（BCSS）游泳省锦标赛参赛资格。',
+      'Un 在 50 米自由泳游出 27.85 秒、100 米自由泳游出 59.38 秒，并在 100 米蝶泳（公开组）游出 1:05.78，顺利晋级省锦标赛。',
+    ],
+    galleryFrames: {
+      'magee-swim-angel-un-freestyle': {
+        caption: '自由泳冲刺水花四溅：Un 在 50 米自由泳游出 27.85 秒、100 米自由泳游出 59.38 秒，晋级 2026 年 BCSS 游泳省锦标赛。',
+        exif: 'Canon EOS R6m2 · EF 70–200mm f/2.8L IS USM · 120mm · f/2.8 · 1/8000s · ISO 25600 · 2026 年 11 月 6 日',
+        photographer: 'Daisy Chan',
+      },
+      'magee-swim-angel-un-breath': {
+        caption: '头戴银色 BYNG SWIM TEAM 泳帽与蓝色泳镜的 Angel Un 在 11 月 BCSS 资格赛蝶泳比赛中破水换气。',
+        exif: 'Canon EOS R6m2 · EF 70–200mm f/2.8L IS USM · 190mm · f/2.8 · 1/3200s · ISO 12800 · 2026 年 11 月 6 日',
+        photographer: 'Daisy Chan',
+      },
+      'magee-swim-angel-un-butterfly': {
+        caption: '蝶泳双臂前移瞬间：Angel Un 在 100 米蝶泳（公开组）中游出 1:05.78 顺利达标晋级。',
+        exif: 'Canon EOS R6m2 · EF 70–200mm f/2.8L IS USM · 190mm · f/2.8 · 1/3200s · ISO 12800 · 2026 年 11 月 6 日',
+        photographer: 'Daisy Chan',
+      },
+    },
+    footerByline: '摄影与报道：Daisy Chan',
+  },
+
+  'vssaa-magee-churchill-girls-hockey-media-day': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 女子冰球媒体日',
+    headline: 'Magee–Churchill 女子冰球队 2026–27 赛季媒体日与完整名单',
+    deck: 'Magee 中学与 Sir Winston Churchill 中学联队女子冰球队（@mageechurchillgirlshockey）2026–27 赛季冰面媒体日合影及完整名单。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Daisy Chan / PGPA 视觉新闻社',
+    photoCaption: 'Magee–Churchill 女子冰球队三名球员在 2026–27 赛季媒体日身着橙色球衣在冰面留影。',
+    topics: ['VSSAA', '冰球', 'Magee–Churchill 女子冰球队'],
+    body: [
+      '由 Magee 中学与 Sir Winston Churchill 中学联合组建的女子冰球队（@mageechurchillgirlshockey）身着橙色 Orange Jersey Project 球衣走上冰面，完成 2026–27 赛季媒体日拍摄。',
+      '2026–27 赛季大名单共包含 22 名球员、5 名教练及 2 名球队经理。',
+    ],
+    roster: {
+      kicker: '2026–27 赛季阵容名单',
+      title: 'Magee–Churchill 女子冰球队',
+      subtitle: 'Churchill 中学 & Magee 中学联队 · @mageechurchillgirlshockey',
+      playersHeading: '球员名单（22 人）',
+      players: [
+        { number: '1', name: 'Jade da Silva' },
+        { number: '2', name: 'Annie Tu' },
+        { number: '3', name: 'Izzana Halim' },
+        { number: '4', name: 'Renata Vega Huerta' },
+        { number: '7', name: 'Seira Hiyama' },
+        { number: '8', name: 'Hayley Lin' },
+        { number: '9', name: 'Analia Lombeida' },
+        { number: '11', name: 'Kaley Mukai' },
+        { number: '12', name: 'Emmie Song' },
+        { number: '13', name: 'Aria Huo' },
+        { number: '15', name: 'Tuula Johnson' },
+        { number: '16', name: 'Charlotte Campbell' },
+        { number: '17', name: 'Betty Lin' },
+        { number: '18', name: 'Charlotte Garraway' },
+        { number: '20', name: 'Lucia Feng' },
+        { number: '21', name: 'Annika Kung' },
+        { number: '23', name: 'Sylvanna Chen' },
+        { number: '24', name: 'Jessica Kwong' },
+        { number: '25', name: 'Judy Ryu' },
+        { number: '31', name: 'Sophia Han' },
+        { number: '45', name: 'Kirsten Lacerna' },
+        { name: 'Anna Wang' },
+      ],
+      staffGroups: [
+        {
+          label: '教练团队',
+          members: [
+            'Matthew Yuen',
+            'Juliette De Loof',
+            'Asia Wong',
+            'Shane Bilodeau',
+            'Tyler Quan',
+          ],
+        },
+        {
+          label: '球队经理',
+          members: ['Breanna Eribal', 'Kara Chin'],
+        },
+      ],
+    },
+    galleryFrames: {
+      'magee-hockey-media-day-trio': {
+        caption: '三名 Magee–Churchill 女子冰球队球员在 2026–27 赛季媒体日身着 Orange Jersey Project 橙色球衣，手持挂有红白黑绒球冷帽的冰球杆在冰面合影。',
+        exif: 'Canon EOS 50D · EF 50mm f/1.4 USM · 50mm · f/1.4 · 1/1000s · ISO 1000 · 2026 年 12 月 4 日',
+        photographer: 'Daisy Chan',
+      },
+      'magee-hockey-media-day-quartet': {
+        caption: '四名 Magee–Churchill 女子冰球队球员在 2026–27 赛季媒体日身着橙色球衣脚踏冰刀在球门前留影。',
+        exif: 'Canon EOS 50D · EF 50mm f/1.4 USM · 50mm · f/1.6 · 1/1000s · ISO 800 · 2026 年 12 月 4 日',
+        photographer: 'Daisy Chan',
+      },
+      'magee-hockey-media-day-group': {
+        caption: '八名 Magee–Churchill 女子冰球队成员在球门前身着橙色球衣与黑色队服外套完成冰面集体合影。',
+        exif: 'Canon EOS 50D · EF 50mm f/1.4 USM · 50mm · f/1.4 · 1/1000s · ISO 640 · 2026 年 12 月 4 日',
+        photographer: 'Daisy Chan',
+      },
+    },
+    footerByline: '摄影与报道：Daisy Chan',
   },
 };

@@ -10,6 +10,7 @@ import { useLocale } from '../i18n/LocaleContext';
 import {
   formatPhotoCountLabel,
   getSchoolBySlug,
+  getVssaaSportById,
 } from '../config/sections';
 import {
   countActiveVssaaFilters,
@@ -18,6 +19,7 @@ import {
   getActiveVssaaSchools,
   getArticleSchoolBadges,
   getAvailableVssaaFilters,
+  getVssaaSchoolSportTabs,
 } from '../utils/vssaaLogic';
 import { getArticlePhotoCount } from '../utils/frontPageLayout';
 import { formatVancouverDate } from '../utils/editorialLogic';
@@ -52,10 +54,15 @@ export function VssaaSectionView({
   const isZh = locale === 'zh';
 
   const activeFilterCount = countActiveVssaaFilters(filters);
-  const [filtersOpen, setFiltersOpen] = useState(activeFilterCount > 0);
+  const hasSecondaryDropdownFilter = Boolean(
+    filters.ageLevel || filters.genderCategory || filters.season || filters.photographer,
+  );
+  const [filtersOpen, setFiltersOpen] = useState(hasSecondaryDropdownFilter);
 
   const activeSchools = useMemo(() => getActiveVssaaSchools(articles), [articles]);
   const currentSchool = schoolSlug ? getSchoolBySlug(schoolSlug) : undefined;
+  const schoolSportTabs = useMemo(() => getVssaaSchoolSportTabs(schoolSlug), [schoolSlug]);
+  const selectedSportConfig = filters.sport ? getVssaaSportById(filters.sport) : undefined;
 
   const availableFilters = useMemo(
     () => getAvailableVssaaFilters(articles, schoolSlug),
@@ -217,7 +224,11 @@ export function VssaaSectionView({
       </header>
 
       {/* Single Clean Text-Based School Navigation Row + Compact Filters Toggle */}
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-3">
+      <div
+        className={`${
+          schoolSportTabs.length > 0 ? 'mb-0' : 'mb-7'
+        } flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-3`}
+      >
         <nav
           aria-label={isZh ? '学校导航' : 'School coverage navigation'}
           data-testid="vssaa-school-nav"
@@ -299,6 +310,77 @@ export function VssaaSectionView({
           </div>
         )}
       </div>
+
+      {/* Contextual School Sport Sub-Bar (Point Grey: Soccer, Basketball, Volleyball; Magee: Swimming, Soccer, Basketball, Volleyball, Ice Hockey) */}
+      {schoolSportTabs.length > 0 && currentSchool && (
+        <div
+          data-testid="vssaa-school-sports-bar"
+          className="mb-7 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4"
+        >
+          <nav
+            aria-label={
+              isZh
+                ? `${currentSchool.shortNameZh} 运动项目筛选`
+                : `${currentSchool.shortNameEn} sports`
+            }
+            className="flex h-10 items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar"
+          >
+            {(() => {
+              const allSportHref = getVssaaSchoolHref(schoolSlug, locale, {
+                ageLevel: filters.ageLevel,
+                genderCategory: filters.genderCategory,
+                season: filters.season,
+                photographer: filters.photographer,
+              });
+              const isAllActive = !filters.sport;
+              return (
+                <a
+                  href={allSportHref}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    updateFilter({ sport: undefined });
+                  }}
+                  aria-current={isAllActive ? 'page' : undefined}
+                  data-testid="vssaa-sport-tab-all"
+                  className={`relative inline-flex h-full shrink-0 items-center text-[13px] whitespace-nowrap transition-colors ${
+                    isAllActive
+                      ? 'font-semibold text-[var(--accent-blue)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--accent-blue)]'
+                      : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {isZh ? '全部' : 'All'}
+                </a>
+              );
+            })()}
+            {schoolSportTabs.map((sport) => {
+              const sportHref = getVssaaSchoolHref(schoolSlug, locale, {
+                ...filters,
+                sport: sport.id,
+              });
+              const isActive = filters.sport?.toLowerCase() === sport.id;
+              return (
+                <a
+                  key={sport.id}
+                  href={sportHref}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    updateFilter({ sport: sport.id });
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  data-testid={`vssaa-sport-tab-${sport.id}`}
+                  className={`relative inline-flex h-full shrink-0 items-center text-[13px] whitespace-nowrap transition-colors ${
+                    isActive
+                      ? 'font-semibold text-[var(--accent-blue)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--accent-blue)]'
+                      : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {isZh ? sport.labelZh : sport.labelEn}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+      )}
 
       {/* Collapsible Multi-Dimensional Filter Panel (Only shows options with real published coverage) */}
       {filtersOpen && hasAnyFilterControl && (
@@ -478,6 +560,36 @@ export function VssaaSectionView({
               </a>
             </div>
           </div>
+        ) : currentSchool && selectedSportConfig && !hasSecondaryDropdownFilter ? (
+          <div
+            data-testid="vssaa-sport-empty-state"
+            className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-14 text-center"
+          >
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-blue)] mb-2">
+              {isZh
+                ? `VSSAA · ${selectedSportConfig.labelZh} · 即将上线`
+                : `VSSAA · ${selectedSportConfig.labelEn.toUpperCase()} · COMING SOON`}
+            </p>
+            <p className="font-serif text-[22px] sm:text-[26px] font-bold text-[var(--text-primary)]">
+              {isZh
+                ? `${currentSchool.nameZh} · ${selectedSportConfig.labelZh}报道即将上线`
+                : `${currentSchool.nameEn} ${selectedSportConfig.labelEn} coverage is coming soon`}
+            </p>
+            <p className="mt-2.5 mx-auto max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+              {isZh
+                ? `目前暂未发布 ${currentSchool.nameZh} 的${selectedSportConfig.labelZh}比赛摄影与战报，上传整理后将第一时间在此更新。`
+                : `No ${selectedSportConfig.labelEn.toLowerCase()} dispatches have been published for ${currentSchool.nameEn} yet. Upcoming match galleries will appear here once uploaded.`}
+            </p>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="mt-6 bg-[var(--accent-button-bg)] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--accent-button-hover)] transition-colors cursor-pointer"
+            >
+              {isZh
+                ? `查看 ${currentSchool.shortNameZh} 全部报道`
+                : `View All ${currentSchool.shortNameEn} Coverage`}
+            </button>
+          </div>
         ) : (
           <div className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-12 text-center">
             <p className="font-serif text-xl font-semibold text-[var(--text-primary)]">
@@ -550,7 +662,11 @@ export function VssaaSectionView({
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11.5px] text-[var(--text-muted)]">
                           {schoolBadges.map((s, idx) => (
                             <React.Fragment key={s.slug}>
-                              {idx > 0 && <span aria-hidden="true">vs.</span>}
+                              {idx > 0 && (
+                                <span aria-hidden="true">
+                                  {leadArticle.finalScore ? 'vs.' : '&'}
+                                </span>
+                              )}
                               {s.hasDedicatedPage ? (
                                 <a
                                   href={getVssaaSchoolHref(s.slug, locale)}
@@ -711,12 +827,6 @@ export function VssaaSectionView({
                             className="transition-transform duration-500 group-hover:scale-[1.015]"
                           />
                         </a>
-                        <figcaption className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
-                          <span className="font-mono text-[10.5px] font-semibold text-[var(--accent-blue)] mr-2">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                          {frame.caption}
-                        </figcaption>
                       </figure>
                     );
                   })}

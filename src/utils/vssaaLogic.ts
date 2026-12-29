@@ -18,6 +18,7 @@ import {
   SCHOOLS_CONFIG,
   VSSAA_AGE_LEVELS_CONFIG,
   VSSAA_GENDERS_CONFIG,
+  VSSAA_SCHOOL_SPORT_TABS,
   VSSAA_SPORTS_CONFIG,
 } from '../config/sections';
 import { getArticleSortTimestamp, sortArticlesByDateDesc } from './editorialLogic';
@@ -148,6 +149,19 @@ export function getAvailableVssaaFilters(
     seasons: Array.from(seasonSet).sort((a, b) => b.localeCompare(a)),
     photographers: Array.from(photographerSet).sort((a, b) => a.localeCompare(b)),
   };
+}
+
+/**
+ * Returns the curated sport sub-bar tabs for a dedicated VSSAA school page
+ * (e.g. Point Grey: Soccer, Basketball, Volleyball; Magee: Swimming, Soccer, Basketball, Volleyball, Ice Hockey).
+ */
+export function getVssaaSchoolSportTabs(schoolSlug?: string | null): VssaaSportConfig[] {
+  if (!schoolSlug) return [];
+  const normalized = schoolSlug.trim().toLowerCase();
+  const sportIds = VSSAA_SCHOOL_SPORT_TABS[normalized] ?? [];
+  return sportIds
+    .map((id) => getVssaaSportById(id))
+    .filter((sport): sport is VssaaSportConfig => Boolean(sport));
 }
 
 /**

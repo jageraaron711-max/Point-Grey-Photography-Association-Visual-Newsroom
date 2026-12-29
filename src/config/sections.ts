@@ -198,6 +198,7 @@ export const VSSAA_SPORTS_CONFIG: readonly VssaaSportConfig[] = [
   { id: 'badminton', labelEn: 'Badminton', labelZh: '羽毛球' },
   { id: 'track-and-field', labelEn: 'Track & Field', labelZh: '田径' },
   { id: 'cross-country', labelEn: 'Cross Country', labelZh: '越野跑' },
+  { id: 'swimming', labelEn: 'Swimming', labelZh: '游泳' },
   { id: 'ultimate', labelEn: 'Ultimate', labelZh: '极限飞盘' },
 ] as const;
 
@@ -205,6 +206,14 @@ export function getVssaaSportById(id: string | null | undefined): VssaaSportConf
   if (!id) return undefined;
   return VSSAA_SPORTS_CONFIG.find((sport) => sport.id === id.trim().toLowerCase());
 }
+
+/**
+ * Curated sport sub-bar tabs displayed under dedicated VSSAA school pages.
+ */
+export const VSSAA_SCHOOL_SPORT_TABS: Record<string, readonly string[]> = {
+  'point-grey': ['soccer', 'basketball', 'volleyball'],
+  magee: ['swimming', 'soccer', 'basketball', 'volleyball', 'ice-hockey'],
+} as const;
 
 export const VSSAA_AGE_LEVELS_CONFIG: readonly {
   id: VssaaAgeLevel;

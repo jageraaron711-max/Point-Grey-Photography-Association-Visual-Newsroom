@@ -471,7 +471,7 @@ test('Google Search optimization: official identity, homepage meta, non-duplicat
       origin: DEFAULT_SITE_ORIGIN,
     });
     assert.equal(seo.title, expectedTitle);
-    const expectNoindex = path === '/vssaa/magee' || path === '/school-life/magee';
+    const expectNoindex = path === '/school-life/magee';
     assert.equal(seo.robots, expectNoindex ? 'noindex, follow' : 'index, follow');
     assert.equal(seo.ogSiteName, PREFERRED_SITE_NAME);
   }

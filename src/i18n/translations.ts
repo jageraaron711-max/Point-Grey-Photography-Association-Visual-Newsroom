@@ -1030,6 +1030,7 @@ export function localizeArticle(article: Article, locale: Locale): Article {
     body: tr?.body ?? article.body,
     pullQuote: tr?.pullQuote ?? article.pullQuote,
     tribute: tr?.tribute ?? article.tribute,
+    roster: tr?.roster ?? article.roster,
     footerByline: tr?.footerByline !== undefined ? tr.footerByline : article.footerByline,
     venue: meta?.venueZh ?? article.venue,
     coverageScope: meta?.coverageScopeZh ?? article.coverageScope,

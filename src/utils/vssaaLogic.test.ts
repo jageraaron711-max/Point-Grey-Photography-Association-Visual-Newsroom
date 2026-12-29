@@ -19,17 +19,18 @@ import {
   getSmartRelatedArticles,
   getVssaaArticles,
   getVssaaArticlesForSchool,
+  getVssaaSchoolSportTabs,
   isActiveSchoolLifeSchoolSlug,
   isActiveVssaaSchoolSlug,
 } from './vssaaLogic';
 
-test('VSSAA & School Life partition the 13 school-related articles accurately into 9 VSSAA matches and 4 School Life dispatches', () => {
+test('VSSAA & School Life partition the 15 school-related articles accurately into 11 VSSAA dispatches and 4 School Life dispatches', () => {
   const vssaa = getVssaaArticles(ARTICLES);
   const schoolLife = getSchoolLifeArticles(ARTICLES);
 
-  assert.equal(vssaa.length, 9);
+  assert.equal(vssaa.length, 11);
   assert.equal(schoolLife.length, 4);
-  assert.equal(vssaa.length + schoolLife.length, 13);
+  assert.equal(vssaa.length + schoolLife.length, 15);
 
   // Non-competition creative feature & student life items stay in School Life (never VSSAA)
   assert.deepEqual(
@@ -48,12 +49,35 @@ test('VSSAA & School Life partition the 13 school-related articles accurately in
   );
 });
 
-test('Point Grey holds all 9 current VSSAA dispatches while Magee stays empty awaiting uploads with preserved canonical URL', () => {
+test('Point Grey holds 9 VSSAA dispatches and Magee holds Girls Hockey Media Day (Dec 4) and BCSS Swimming (Nov 6) sorted chronologically', () => {
   const pgArticles = getVssaaArticlesForSchool(ARTICLES, 'point-grey');
   const mageeArticles = getVssaaArticlesForSchool(ARTICLES, 'magee');
 
   assert.equal(pgArticles.length, 9);
-  assert.equal(mageeArticles.length, 0);
+  assert.equal(mageeArticles.length, 2);
+
+  const hockeyMediaDay = mageeArticles[0]!;
+  assert.equal(hockeyMediaDay.id, 'vssaa-magee-churchill-girls-hockey-media-day');
+  assert.equal(hockeyMediaDay.sport, 'ice-hockey');
+  assert.equal(hockeyMediaDay.eventDate, '2026-12-04');
+  assert.equal(hockeyMediaDay.galleryFrames?.length, 3);
+  assert.equal(hockeyMediaDay.roster?.players.length, 22);
+  assert.equal(hockeyMediaDay.roster?.staffGroups[0]?.members.length, 5);
+  assert.equal(hockeyMediaDay.roster?.staffGroups[1]?.members.length, 2);
+  assert.equal(
+    getArticleCanonicalPath(hockeyMediaDay, 'en'),
+    '/campus/2026-12-04-magee-churchill-girls-hockey-media-day',
+  );
+
+  const angelUnSwim = mageeArticles[1]!;
+  assert.equal(angelUnSwim.id, 'vssaa-magee-angel-un-swimming');
+  assert.equal(angelUnSwim.sport, 'swimming');
+  assert.equal(angelUnSwim.eventDate, '2026-11-06');
+  assert.equal(angelUnSwim.galleryFrames?.length, 3);
+  assert.equal(
+    getArticleCanonicalPath(angelUnSwim, 'en'),
+    '/campus/2026-11-06-lord-byng-angel-un-bcss-swimming-qualifying',
+  );
 
   const pgMagee = pgArticles.find((a) => a.id === 'campus-pg-magee-soccer')!;
   assert.ok(pgMagee);
@@ -95,9 +119,9 @@ test('VSSAA and School Life filter options expose only non-empty categories and 
   const filters = getAvailableVssaaFilters(ARTICLES);
   assert.deepEqual(
     filters.sports.map((s) => s.id),
-    ['soccer', 'volleyball', 'field-hockey'],
+    ['soccer', 'volleyball', 'field-hockey', 'ice-hockey', 'swimming'],
   );
-  // Empty sports like basketball, rugby, ice-hockey must never appear
+  // Empty sports like basketball and rugby must never appear
   assert.equal(filters.sports.some((s) => s.id === 'basketball' || s.id === 'rugby'), false);
   assert.deepEqual(
     filters.ageLevels.map((a) => a.id),
@@ -211,4 +235,23 @@ test('School Life splits into Point Grey (4 chronological dispatches) and Magee 
   assert.deepEqual(getAvailableSchoolLifeCategories(ARTICLES, 'magee'), []);
   assert.equal(getSchoolLifeArticles(ARTICLES, 'student-council', 'point-grey').length, 2);
   assert.equal(getSchoolLifeArticles(ARTICLES, 'all', 'magee').length, 0);
+});
+
+test('Point Grey and Magee VSSAA pages expose their curated sport sub-bar tabs and filter accurately', () => {
+  assert.deepEqual(
+    getVssaaSchoolSportTabs('point-grey').map((s) => s.id),
+    ['soccer', 'basketball', 'volleyball'],
+  );
+  assert.deepEqual(
+    getVssaaSchoolSportTabs('magee').map((s) => s.id),
+    ['swimming', 'soccer', 'basketball', 'volleyball', 'ice-hockey'],
+  );
+  assert.deepEqual(getVssaaSchoolSportTabs(undefined), []);
+
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'soccer' }).length, 3);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'volleyball' }).length, 5);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'basketball' }).length, 0);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'swimming' }).length, 1);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'ice-hockey' }).length, 1);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'basketball' }).length, 0);
 });

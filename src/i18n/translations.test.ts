@@ -260,6 +260,10 @@ test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce
     'city-justin-seattle-rainier',
     'city-justin-burrard-inlet',
   ]);
+  const daisyIds = new Set([
+    'vssaa-magee-angel-un-swimming',
+    'vssaa-magee-churchill-girls-hockey-media-day',
+  ]);
 
   let aaronCount = 0;
   for (const en of ARTICLES) {
@@ -278,7 +282,9 @@ test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce
                 ? 'Lyna Hu'
                 : justinIds.has(en.id)
                   ? 'Justin Zhang'
-                  : 'Aaron Peng';
+                  : daisyIds.has(en.id)
+                    ? 'Daisy Chan'
+                    : 'Aaron Peng';
 
     if (expected === 'Aaron Peng') aaronCount += 1;
 
@@ -306,7 +312,18 @@ test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce
       justinIds.size -
       bruceIds.size -
       belaIds.size -
-      lynaIds.size,
+      lynaIds.size -
+      daisyIds.size,
   );
+
+  const hockeyEn = ARTICLES.find((a) => a.id === 'vssaa-magee-churchill-girls-hockey-media-day')!;
+  const hockeyZh = localizeArticle(hockeyEn, 'zh');
+  assert.equal(hockeyEn.sources, undefined);
+  assert.equal(hockeyEn.roster?.players.length, 22);
+  assert.equal(hockeyZh.roster?.players.length, 22);
+  assert.notEqual(hockeyZh.roster?.kicker, hockeyEn.roster?.kicker);
+  assert.notEqual(hockeyZh.roster?.playersHeading, hockeyEn.roster?.playersHeading);
+  assert.equal(hockeyZh.roster?.staffGroups[0]?.label, '教练团队');
+  assert.equal(hockeyZh.roster?.staffGroups[1]?.label, '球队经理');
 });
 

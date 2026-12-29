@@ -25,6 +25,48 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       }
     ]
   },
+  "/assets/aistudio/5Q2A2347_895d4e12.jpg": {
+    "width": 1129,
+    "height": 1400,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/5Q2A2347_895d4e12-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/5Q2A2347_895d4e12-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/5Q2A2927_0c12a30f.jpg": {
+    "width": 1400,
+    "height": 934,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/5Q2A2927_0c12a30f-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/5Q2A2927_0c12a30f-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/5Q2A2929_b61f02b0.jpg": {
+    "width": 1400,
+    "height": 934,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/5Q2A2929_b61f02b0-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/5Q2A2929_b61f02b0-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/75368bbe3c2ba36723c1d3330dc32232.jpg_e3633348.jpeg": {
     "width": 1600,
     "height": 900,
@@ -54,8 +96,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00006_f37e62b7.jpg": {
-    "width": 1600,
-    "height": 1066,
+    "width": 1400,
+    "height": 933,
     "variants": [
       {
         "width": 320,
@@ -68,8 +110,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00057_441b9e74.jpg": {
-    "width": 1066,
-    "height": 1600,
+    "width": 933,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -96,8 +138,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00139_755bb066.jpg": {
-    "width": 1600,
-    "height": 1388,
+    "width": 1400,
+    "height": 1215,
     "variants": [
       {
         "width": 320,
@@ -138,8 +180,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00246_396339b8.JPG": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -152,8 +194,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00345_d5f69fe7.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -166,8 +208,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00380_7bb7cafb.jpg": {
-    "width": 1067,
-    "height": 1600,
+    "width": 934,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -194,8 +236,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00523_f5da868d.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -208,8 +250,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00561_68e31f67.jpg": {
-    "width": 1067,
-    "height": 1600,
+    "width": 934,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -236,8 +278,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00643_135fa2b0.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -278,8 +320,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00760_238dcab2.JPG": {
-    "width": 1920,
-    "height": 1080,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -306,8 +348,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC00808_c0dbbf82.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -348,8 +390,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC01158_7ce5c136.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -362,8 +404,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC01277_10cf003f.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -376,8 +418,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC01374_ce23ca11.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -390,8 +432,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC01478_77480305.jpg": {
-    "width": 1920,
-    "height": 1080,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -460,8 +502,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC01790_95545ae7.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -474,8 +516,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC01851_465b570a.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -488,8 +530,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC01867_24357b46.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -502,8 +544,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC01883_52deecc1.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -516,8 +558,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC02099_4896fdab.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -530,8 +572,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC02250_f30935b0.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -544,8 +586,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC02461_080d0cff.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -572,8 +614,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC03327_40f8fe85.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -600,8 +642,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC03720_888dbc4c.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -628,8 +670,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC03869_88c3770c.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -642,8 +684,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC04002_d0883b54.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -670,8 +712,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC04244_ea9a7b72.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -684,8 +726,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC04376_16e18dce.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -754,8 +796,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC06814_e27b46ff.jpg": {
-    "width": 1098,
-    "height": 1600,
+    "width": 961,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -768,8 +810,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC06818_b9256e0e.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -824,8 +866,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC06926_d7f84385.jpg": {
-    "width": 1600,
-    "height": 1066,
+    "width": 1400,
+    "height": 933,
     "variants": [
       {
         "width": 320,
@@ -866,8 +908,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC07133_345e3749.jpg": {
-    "width": 1067,
-    "height": 1600,
+    "width": 934,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -880,8 +922,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC07146_fedfa131.jpg": {
-    "width": 1067,
-    "height": 1600,
+    "width": 934,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -894,8 +936,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC07171_1f0f35e4.jpg": {
-    "width": 1066,
-    "height": 1600,
+    "width": 933,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -922,8 +964,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC07183_471e4709.jpg": {
-    "width": 1066,
-    "height": 1600,
+    "width": 933,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -936,8 +978,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC07195_c4ff9ace.jpg": {
-    "width": 1066,
-    "height": 1600,
+    "width": 933,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -950,8 +992,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC07212_669ef19a.jpg": {
-    "width": 1600,
-    "height": 1066,
+    "width": 1400,
+    "height": 933,
     "variants": [
       {
         "width": 320,
@@ -992,8 +1034,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC07410_5eb9aa20.jpg": {
-    "width": 1067,
-    "height": 1600,
+    "width": 934,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -1020,8 +1062,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC08101_67f1b212.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -1076,8 +1118,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC08474_8a6f0b30.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -1132,8 +1174,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC08868_cefe329c.jpg": {
-    "width": 1600,
-    "height": 841,
+    "width": 1400,
+    "height": 736,
     "variants": [
       {
         "width": 320,
@@ -1146,8 +1188,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC08931_2e2a6507.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -1202,8 +1244,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC09167_2b27813d.jpg": {
-    "width": 1600,
-    "height": 1066,
+    "width": 1400,
+    "height": 933,
     "variants": [
       {
         "width": 320,
@@ -1230,8 +1272,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC09397_37b8d28e.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -1244,8 +1286,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC09720_1aa30e37.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -1286,8 +1328,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/DSC09933_89ed6514.jpg": {
-    "width": 1280,
-    "height": 1600,
+    "width": 1120,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -1300,8 +1342,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/FC_March_upload00033_70123082.jpg": {
-    "width": 1600,
-    "height": 1069,
+    "width": 1400,
+    "height": 935,
     "variants": [
       {
         "width": 320,
@@ -1314,8 +1356,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/FC_March_upload00038_0b7c3a60.jpg": {
-    "width": 1069,
-    "height": 1600,
+    "width": 935,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -1328,8 +1370,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/FC_March_upload00052_9c4fe50e.jpg": {
-    "width": 1600,
-    "height": 1069,
+    "width": 1400,
+    "height": 935,
     "variants": [
       {
         "width": 320,
@@ -1342,8 +1384,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/FC_March_upload00055_75b427d4.jpg": {
-    "width": 1600,
-    "height": 1069,
+    "width": 1400,
+    "height": 935,
     "variants": [
       {
         "width": 320,
@@ -1397,9 +1439,23 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       }
     ]
   },
+  "/assets/aistudio/IMG_0003_8ae84154.jpg": {
+    "width": 1400,
+    "height": 1018,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/IMG_0003_8ae84154-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/IMG_0003_8ae84154-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/IMG_0313_2213d903.JPG": {
-    "width": 1067,
-    "height": 1600,
+    "width": 934,
+    "height": 1400,
     "variants": [
       {
         "width": 320,
@@ -1426,8 +1482,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/IMG_7535_1__9a2d0dcf.JPG": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -1440,8 +1496,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/IMG_7536_d58ae1d8.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -1454,8 +1510,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/IMG_9129_93561283.JPG": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -1482,8 +1538,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/IMG_9457_a2b936c5.JPG": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -1492,6 +1548,34 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       {
         "width": 640,
         "src": "/assets/responsive/IMG_9457_a2b936c5-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/IMG_9862_b19b3793.jpg": {
+    "width": 1400,
+    "height": 942,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/IMG_9862_b19b3793-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/IMG_9862_b19b3793-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/IMG_9987_76b71274.jpg": {
+    "width": 895,
+    "height": 1400,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/IMG_9987_76b71274-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/IMG_9987_76b71274-640w.jpg"
       }
     ]
   },
@@ -1622,8 +1706,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/_____20261126213859_660_169_30e12845.jpg": {
-    "width": 1600,
-    "height": 900,
+    "width": 1400,
+    "height": 788,
     "variants": [
       {
         "width": 320,
@@ -1636,8 +1720,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/_____20261126214742_2530_20_d38d61bb.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -1650,8 +1734,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/_____20261126214742_2531_20_0b528475.jpg": {
-    "width": 1600,
-    "height": 1067,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -1734,8 +1818,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/b99aa1_78a262e40ef042a5bc93389108b43265_mv2_18567cf0.jpeg": {
-    "width": 1472,
-    "height": 999,
+    "width": 1400,
+    "height": 950,
     "variants": [
       {
         "width": 320,
@@ -1748,8 +1832,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/b99aa1_9c0e3647fc6d4769aca9fe1f3caab250_mv2_f98c9377.jpeg": {
-    "width": 1536,
-    "height": 1025,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,
@@ -1762,8 +1846,8 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     ]
   },
   "/assets/aistudio/b99aa1_e44eba793e554f5c946680029590df6f_mv2_ffc54d65.jpeg": {
-    "width": 1536,
-    "height": 1025,
+    "width": 1400,
+    "height": 934,
     "variants": [
       {
         "width": 320,

@@ -212,7 +212,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   );
 
   const campusSports = filterArticles(ARTICLES, { channel: 'campus-sports' });
-  assert.equal(campusSports.length, 10);
+  assert.equal(campusSports.length, 12);
   assert.deepEqual(
     campusSports.map((a) => a.id),
     [
@@ -226,6 +226,8 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
       'campus-pg-churchill-jr-volleyball',
       'campus-pg-uhill-volleyball',
       'campus-pg-templeton-soccer',
+      'vssaa-magee-angel-un-swimming',
+      'vssaa-magee-churchill-girls-hockey-media-day',
     ],
   );
 
@@ -973,12 +975,14 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   const vssaaSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'VSSAA',
   });
-  assert.equal(vssaaSearch.articles.length, 9);
+  assert.equal(vssaaSearch.articles.length, 11);
 
   const mageeSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'Magee',
   });
   assert.ok(mageeSearch.articles.some((a) => a.id === 'campus-pg-magee-soccer'));
+  assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-angel-un-swimming'));
+  assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-churchill-girls-hockey-media-day'));
 
   const pgSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'PG',

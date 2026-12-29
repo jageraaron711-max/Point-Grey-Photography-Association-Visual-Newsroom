@@ -176,12 +176,6 @@ export function ProSportsSectionView({
                           className="transition-transform duration-500 group-hover:scale-[1.015]"
                         />
                       </a>
-                      <figcaption className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
-                        <span className="font-mono text-[10.5px] font-semibold text-[var(--accent-blue)] mr-2">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        {frame.caption}
-                      </figcaption>
                     </figure>
                   );
                 })}

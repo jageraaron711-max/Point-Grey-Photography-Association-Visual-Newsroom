@@ -184,6 +184,25 @@ export interface ArticleTribute {
   signoff: string;
 }
 
+export interface ArticleRosterPlayer {
+  number?: string;
+  name: string;
+}
+
+export interface ArticleRosterGroup {
+  label: string;
+  members: string[];
+}
+
+export interface ArticleRoster {
+  kicker: string;
+  title: string;
+  subtitle?: string;
+  playersHeading: string;
+  players: ArticleRosterPlayer[];
+  staffGroups: ArticleRosterGroup[];
+}
+
 export interface Article {
   id: string;
   slug: string;
@@ -246,6 +265,7 @@ export interface Article {
     attribution: string;
   };
   tribute?: ArticleTribute;
+  roster?: ArticleRoster;
   correction?: ArticleCorrection;
   sources?: ArticleSource[];
   relatedArticleIds?: string[];

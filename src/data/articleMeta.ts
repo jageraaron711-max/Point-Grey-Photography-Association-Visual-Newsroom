@@ -359,6 +359,38 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     relatedArticleIds: ['campus-pg-magee-soccer', 'campus-pg-pw-soccer'],
   },
 
+  'vssaa-magee-angel-un-swimming': {
+    slug: '2026-11-06-lord-byng-angel-un-bcss-swimming-qualifying',
+    primarySection: 'vssaa',
+    schools: ['magee'],
+    competition: 'VSSAA / BCSS',
+    sport: 'swimming',
+    division: 'Swimming · BCSS Qualifying',
+    divisionZh: '游泳 · BCSS 省赛资格赛',
+    season: '2026–27',
+    headlineEn: 'Lord Byng’s Angel Un Qualifies in Three Events for 2026 BCSS Swimming Championships',
+    headlineZh: 'Lord Byng 泳将 Angel Un 三项达标晋级 2026 年 BCSS 游泳省锦标赛',
+    eventDate: '2026-11-06',
+    contentType: 'match-report',
+  },
+
+  'vssaa-magee-churchill-girls-hockey-media-day': {
+    slug: '2026-12-04-magee-churchill-girls-hockey-media-day',
+    primarySection: 'vssaa',
+    schools: ['magee', 'churchill'],
+    competition: 'VSSAA',
+    sport: 'ice-hockey',
+    division: 'Girls Ice Hockey',
+    divisionZh: '女子冰球',
+    genderCategory: 'girls',
+    season: '2026–27',
+    headlineEn: 'Magee–Churchill Girls Hockey 2026–27 Media Day & Roster',
+    headlineZh: 'Magee–Churchill 女子冰球队 2026–27 赛季媒体日与完整名单',
+    eventDate: '2026-12-04',
+    contentType: 'photo-gallery',
+    relatedArticleIds: ['vssaa-magee-angel-un-swimming', 'campus-pg-magee-soccer'],
+  },
+
   'pro-vancouver-canadians-g2': {
     slug: '2026-09-09-vancouver-canadians-eugene-game-2',
     primarySection: 'pro-sports',
