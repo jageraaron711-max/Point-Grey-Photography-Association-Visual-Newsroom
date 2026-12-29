@@ -20,8 +20,8 @@ import {
 import { getVssaaArticles } from './vssaaLogic';
 import { getArticleSortTimestamp } from './editorialLogic';
 
-test('all 49 articles are explicitly classified across VSSAA (20), School Life (4), Pro Sports (12), UBC (1), Supporter Culture (2), and Cityscapes (10)', () => {
-  assert.equal(ARTICLES.length, 49);
+test('all 53 articles are explicitly classified across VSSAA (23), School Life (5), Pro Sports (12), UBC (1), Supporter Culture (2), and Cityscapes (10)', () => {
+  assert.equal(ARTICLES.length, 53);
 
   const vssaa = getVssaaArticles(ARTICLES);
   const schoolLife = getCampusArticles(ARTICLES);
@@ -30,8 +30,8 @@ test('all 49 articles are explicitly classified across VSSAA (20), School Life (
   const supporters = getSupporterArticles(ARTICLES);
   const photoEssays = ARTICLES.filter((a) => a.primarySection === 'photo-essays');
 
-  assert.equal(vssaa.length, 20);
-  assert.equal(schoolLife.length, 4);
+  assert.equal(vssaa.length, 23);
+  assert.equal(schoolLife.length, 5);
   assert.equal(proSports.length, 12);
   assert.equal(ubc.length, 1);
   assert.equal(supporters.length, 2);

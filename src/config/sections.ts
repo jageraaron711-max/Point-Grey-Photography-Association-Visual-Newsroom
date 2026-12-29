@@ -211,7 +211,7 @@ export function getVssaaSportById(id: string | null | undefined): VssaaSportConf
  * Curated sport sub-bar tabs displayed under dedicated VSSAA school pages.
  */
 export const VSSAA_SCHOOL_SPORT_TABS: Record<string, readonly string[]> = {
-  'point-grey': ['soccer', 'basketball', 'volleyball'],
+  'point-grey': ['soccer', 'basketball', 'volleyball', 'badminton', 'track-and-field'],
   magee: ['swimming', 'soccer', 'basketball', 'volleyball', 'ice-hockey'],
 } as const;
 

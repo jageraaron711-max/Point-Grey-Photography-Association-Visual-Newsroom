@@ -1883,4 +1883,137 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     },
     footerByline: '摄影与报道：Aaron Peng',
   },
+
+  'vssaa-pg-2025-track-and-field-meet': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 2025 田径赛',
+    headline: '2025 赛季 VSSAA 田径赛（Point Grey 中学主场）',
+    deck: '2025 赛季春季在 Point Grey 中学蓝色跑道举行的 VSSAA 校际田径赛三帧场边纪实：定格灰狗队选手迎着 Kitsilano 对手凌空跨栏，以及在盛开樱花映衬下的中长跑冲刺瞬间。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Point Grey 中学田径场',
+    photoCaption: '2025 赛季 VSSAA 田径赛，Point Grey 跨栏选手在蓝色跑道上领先 Kitsilano 对手利落过栏。',
+    topics: ['VSSAA', '田径', 'Point Grey 中学'],
+    body: [
+      '2025 赛季春季，VSSAA 温哥华中学田径分站赛在晴朗阳光下的 Point Grey 中学蓝色跑道展开角逐，多所中学的田径选手在跨栏与中长跑项目中同场竞技。',
+      '主场作战的 Point Grey 选手身着宝蓝色比赛背心全力拼搏：跨栏赛场上，灰狗队队员在 Polanik 栏架上腾空领先 Kitsilano 对手；中长跑赛段中，980 号选手沿着围栏旁加油的人群与绽放的粉色樱花稳健迈步向前。',
+    ],
+    galleryFrames: {
+      'pg-2025-vssaa-track-hurdles-lead': {
+        caption: '领先过栏：Point Grey 跨栏选手脚穿荧光绿钉鞋凌空跃过 Polanik 栏架，身后两名 Kitsilano 选手紧追不舍。',
+        exif: 'Point Grey 中学田径场 · 2025 赛季 VSSAA 田径赛',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-vssaa-track-hurdles-clear': {
+        caption: '腾空瞬间：Point Grey 选手在晴朗的蓝色直道上舒展姿态跃过栏架。',
+        exif: 'Point Grey 中学田径场 · 2025 赛季 VSSAA 田径赛',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-vssaa-track-distance-980': {
+        caption: '樱花映衬下的步频：Point Grey 980 号选手佩戴墨镜沿蓝色跑道稳步疾驰，背景是围栏旁的观赛同学与盛开的春樱。',
+        exif: 'Point Grey 中学田径场 · 2025 赛季 VSSAA 田径赛',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'campus-pg-2025-hounds-game': {
+    categoryLabel: '校园生活',
+    seriesLabel: '校园活动 · 2025 Hounds Game',
+    headline: '2025 年 Point Grey 中学 Hounds Game 校园挑战赛三帧纪实',
+    deck: '2025 年 Point Grey 中学 Hounds Game 校园主题挑战赛三帧近景纪实：定格身贴编号的参赛同学在组队淘汰赛中紧紧相拥、用细针小心翼翼抠取三角形椪糖，以及出局瞬间撕下号码贴的戏剧画面。',
+    authorRole: '校园活动摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Point Grey 中学',
+    photoCaption: '2025 年 Point Grey 中学 Hounds Game 现场，身贴 049 号等编号的同学在组队回合中欢笑相拥。',
+    topics: ['Point Grey 中学', '校园生活', 'Hounds Game'],
+    body: [
+      '2025 年，Point Grey 中学将体育馆化身充满紧张感与欢笑声的校园挑战赛场——身贴专属“Hounds Game”编号的参赛同学齐聚一堂，在椪糖挑战、组队淘汰与层层闯关中展开角逐。',
+      '三帧近距离纪实影像定格了全场截然不同的情绪瞬间：铝盒盖上屏息凝神用细针雕刻三角形椪糖的细腻专注、049 号等三名同学在组队回合中紧紧抱作一团的开怀大笑，以及回合结束后号码牌被撕下宣告出局的定格瞬间。',
+    ],
+    galleryFrames: {
+      'pg-2025-hounds-game-mingle': {
+        caption: '组队回合瞬间：身背“Hounds Game”049 号的同学与伙伴在体育馆内紧紧相拥、喜笑颜开。',
+        exif: 'Point Grey 体育馆 · 2025 Hounds Game',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-hounds-game-dalgona': {
+        caption: '屏息抠糖挑战：参赛者手托银色铁盒盖，用细针沿着焦糖椪糖的三角形压痕小心翼翼地刻画。',
+        exif: 'Point Grey 中学 · 2025 Hounds Game · 椪糖挑战',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-hounds-game-elim': {
+        caption: '出局定格：回合落幕，工作人员伸手从灰色卫衣胸前撕下参赛者的编号贴纸。',
+        exif: 'Point Grey 中学 · 2025 Hounds Game',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-2025-jr-boys-volleyball-magee': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 低年级男子排球 · 3–1',
+    headline: '10 月 22 日 VSSAA 低年级男排：Point Grey 主场 3–1 击败 Magee',
+    deck: '2025 年 10 月 22 日周三 Point Grey 中学体育馆三帧场边纪实：灰狗队低年级男子排球队在 VSSAA 常规赛主场激战四局，以 3–1 力克同城对手 Magee。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Point Grey 中学体育馆',
+    photoCaption: '2025 年 10 月 22 日主场 3–1 击败 Magee 的比赛中，Point Grey 9 号在网前迎着对手 2 号与 5 号双人拦网巧妙出手。',
+    topics: ['VSSAA', '排球', 'Point Grey 中学'],
+    body: [
+      '2025 年 10 月 22 日周三下午，Point Grey 中学低年级男子排球队坐镇主场体育馆迎来与同城邻校 Magee 的 VSSAA 常规赛较量，双方激战四局后，灰狗队以 3–1 顺利拿下主场胜利。',
+      '在二层木质看台观众的注视下，Point Grey 队员在攻防两端展现沉稳执行力——9 号面对 Magee 2 号与 5 号的双人高墙拦网果断处理网口球，4 号则在主场记分牌下充分舒展手臂，持续通过发球与高点进攻向对手后排施压。',
+      '局间休息时，身着藏青色球衣的 8 号、6 号、9 号、11 号、2 号等灰狗队员在体育馆走廊围拢商讨战术、互相鼓劲，最终将稳定状态延续至终场，收获这场 3–1 的主场佳绩。',
+    ],
+    galleryFrames: {
+      'pg-2025-jr-boys-vb-magee-net': {
+        caption: '网口交锋：Point Grey 9 号在二层看台观众注视下迎着 Magee 2 号与 5 号双人拦网击球过网。',
+        exif: 'Point Grey 中学体育馆 · 2025 年 10 月 22 日 · Point Grey 3–1 Magee',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-boys-vb-magee-huddle': {
+        caption: '走廊围拢布置：Point Grey 8 号、6 号、9 号、11 号与 2 号等队员在体育馆门外搭肩聚拢交流战术。',
+        exif: 'Point Grey 中学体育馆 · 2025 年 10 月 22 日 · Point Grey 3–1 Magee',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-boys-vb-magee-serve': {
+        caption: '记分牌下充分舒展：Point Grey 4 号高点发球击打 Molten 排球，球网对面 Magee 11 号严阵以待。',
+        exif: 'Point Grey 中学体育馆 · 2025 年 10 月 22 日 · Point Grey 3–1 Magee',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-2025-badminton-churchill': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 羽毛球 · 4–3',
+    headline: '4 月 25 日 VSSAA 羽毛球：Point Grey 主场 4–3 险胜 Winston Churchill',
+    deck: '2025 年 4 月 25 日周五 Point Grey 中学体育馆三帧场边纪实：灰狗队羽毛球校队在 VSSAA 春季联赛主场激战中 4–3 险胜来访的 Winston Churchill。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Point Grey 中学体育馆',
+    photoCaption: '2025 年 4 月 25 日主场 4–3 险胜 Winston Churchill 的比赛中，Point Grey 双打球员在体育馆标语墙前高高跃起扣杀。',
+    topics: ['VSSAA', '羽毛球', 'Point Grey 中学'],
+    body: [
+      '2025 年 4 月 25 日周五，Point Grey 中学羽毛球校队在主场体育馆迎来与 Sir Winston Churchill 中学的 VSSAA 春季联赛交锋，双方寸分必争，最终灰狗队以 4–3 的微弱优势险胜对手守住主场。',
+      '三帧场边实拍定格了这场焦点对决的拼搏瞬间：双打球员在“Intensity、Commitment、Enthusiasm”墙面前凌空腾跃大力扣杀、搭档于网前严密策应；女队员在 HOUNDS 精神标语墙前抬头引拍准备高点回球；以及身穿白色队服的队友们手持球拍在场边全神贯注关注多拍回合的画面。',
+    ],
+    galleryFrames: {
+      'pg-2025-badminton-churchill-smash': {
+        caption: '凌空重扣：Point Grey 双打球员在“Intensity、Commitment、Enthusiasm”墙标前高高跃起扣杀黄色羽毛球，搭档在网前严阵以待。',
+        exif: 'Point Grey 中学体育馆 · 2025 年 4 月 25 日 · Point Grey 4–3 Winston Churchill',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-badminton-churchill-hounds': {
+        caption: '仰首引拍：Point Grey 队员在体育馆 HOUNDS 精神标语墙前举拍蓄力准备高点回球。',
+        exif: 'Point Grey 中学体育馆 · 2025 年 4 月 25 日 · Point Grey 4–3 Winston Churchill',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-badminton-churchill-bench': {
+        caption: '场边专注观战：身着白色队服的 Point Grey 羽毛球队员手持球拍立于场边，紧盯与 Churchill 的激烈回合。',
+        exif: 'Point Grey 中学体育馆 · 2025 年 4 月 25 日 · Point Grey 4–3 Winston Churchill',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
 };

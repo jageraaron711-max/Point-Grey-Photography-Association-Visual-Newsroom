@@ -2027,6 +2027,48 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       }
     ]
   },
+  "/assets/aistudio/pg-2025-badminton-churchill-bench.jpg": {
+    "width": 1600,
+    "height": 1069,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-badminton-churchill-bench-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-badminton-churchill-bench-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-badminton-churchill-hounds.jpg": {
+    "width": 1069,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-badminton-churchill-hounds-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-badminton-churchill-hounds-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-badminton-churchill-smash.jpg": {
+    "width": 1600,
+    "height": 1069,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-badminton-churchill-smash-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-badminton-churchill-smash-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/pg-2025-boys-soccer-tryout-ball.jpg": {
     "width": 1616,
     "height": 1080,
@@ -2066,6 +2108,48 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       {
         "width": 640,
         "src": "/assets/responsive/pg-2025-boys-soccer-tryout-scrimmage-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-hounds-game-dalgona.jpg": {
+    "width": 1600,
+    "height": 1067,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-hounds-game-dalgona-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-hounds-game-dalgona-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-hounds-game-elim.jpg": {
+    "width": 1600,
+    "height": 1067,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-hounds-game-elim-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-hounds-game-elim-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-hounds-game-mingle.jpg": {
+    "width": 1600,
+    "height": 1067,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-hounds-game-mingle-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-hounds-game-mingle-640w.jpg"
       }
     ]
   },
@@ -2132,6 +2216,48 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
     "height": 474,
     "variants": []
   },
+  "/assets/aistudio/pg-2025-jr-boys-vb-magee-huddle.jpg": {
+    "width": 962,
+    "height": 642,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-jr-boys-vb-magee-huddle-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-jr-boys-vb-magee-huddle-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-jr-boys-vb-magee-net.jpg": {
+    "width": 962,
+    "height": 642,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-jr-boys-vb-magee-net-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-jr-boys-vb-magee-net-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-jr-boys-vb-magee-serve.jpg": {
+    "width": 1080,
+    "height": 1440,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-jr-boys-vb-magee-serve-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-jr-boys-vb-magee-serve-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/pg-2025-king-george-soccer-carry.jpg": {
     "width": 1080,
     "height": 1616,
@@ -2171,6 +2297,48 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       {
         "width": 640,
         "src": "/assets/responsive/pg-2025-king-george-soccer-team-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-vssaa-track-distance-980.jpg": {
+    "width": 1080,
+    "height": 721,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-vssaa-track-distance-980-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-vssaa-track-distance-980-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-vssaa-track-hurdles-clear.jpg": {
+    "width": 1080,
+    "height": 721,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-vssaa-track-hurdles-clear-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-vssaa-track-hurdles-clear-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-vssaa-track-hurdles-lead.jpg": {
+    "width": 1080,
+    "height": 721,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-vssaa-track-hurdles-lead-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-vssaa-track-hurdles-lead-640w.jpg"
       }
     ]
   },

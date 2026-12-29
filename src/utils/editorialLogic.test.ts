@@ -88,11 +88,11 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
     } else if (channel.id === 'campus-events') {
       assert.equal(
         layout.compact.length,
-        2,
-        `Expected 2 compact stories alongside 1 lead for channel ${channel.id}`,
+        3,
+        `Expected 3 compact stories alongside 1 lead for channel ${channel.id}`,
       );
       const ids = new Set([layout.lead.id, ...layout.compact.map((c) => c.id)]);
-      assert.equal(ids.size, 3, `Duplicate article ID found in channel ${channel.id}`);
+      assert.equal(ids.size, 4, `Duplicate article ID found in channel ${channel.id}`);
     } else if (channel.id === 'campus-sports') {
       assert.equal(
         layout.compact.length,
@@ -165,13 +165,14 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   assert.ok(ubcThunderbirds.every((a) => a.channel === 'ubc-thunderbirds'));
 
   const campusEvents = filterArticles(ARTICLES, { channel: 'campus-events' });
-  assert.equal(campusEvents.length, 3);
+  assert.equal(campusEvents.length, 4);
   assert.deepEqual(
     campusEvents.map((a) => a.id),
     [
       'campus-cs-club-2026-27',
       'campus-pg-stuco-pumpkin-pie',
       'campus-pg-stuco-fall-fiesta',
+      'campus-pg-2025-hounds-game',
     ],
   );
   assert.equal(campusEvents[0].author, 'Bruce Guo');
@@ -212,7 +213,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   );
 
   const campusSports = filterArticles(ARTICLES, { channel: 'campus-sports' });
-  assert.equal(campusSports.length, 21);
+  assert.equal(campusSports.length, 24);
   assert.deepEqual(
     campusSports.map((a) => a.id),
     [
@@ -237,6 +238,9 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
       'vssaa-pg-2025-sr-boys-soccer-tryouts',
       'vssaa-pg-2025-jr-boys-basketball-cariboo-hill',
       'vssaa-pg-2025-jr-boys-basketball-tryouts',
+      'vssaa-pg-2025-track-and-field-meet',
+      'vssaa-pg-2025-jr-boys-volleyball-magee',
+      'vssaa-pg-2025-badminton-churchill',
     ],
   );
 
@@ -986,13 +990,14 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   const vssaaSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'VSSAA',
   });
-  assert.equal(vssaaSearch.articles.length, 20);
+  assert.equal(vssaaSearch.articles.length, 23);
 
   const mageeSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'Magee',
   });
   assert.ok(mageeSearch.articles.some((a) => a.id === 'campus-pg-magee-soccer'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-pg-magee-girls-soccer'));
+  assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-pg-2025-jr-boys-volleyball-magee'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-angel-un-swimming'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-churchill-girls-hockey-media-day'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-sr-girls-volleyball-media-day'));
