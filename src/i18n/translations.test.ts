@@ -264,6 +264,8 @@ test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce
     'vssaa-magee-angel-un-swimming',
     'vssaa-magee-churchill-girls-hockey-media-day',
     'vssaa-magee-sr-girls-volleyball-media-day',
+    'vssaa-magee-2026-sr-boys-volleyball-kitsilano',
+    'vssaa-magee-2026-sr-boys-basketball-david-thompson',
   ]);
 
   let aaronCount = 0;

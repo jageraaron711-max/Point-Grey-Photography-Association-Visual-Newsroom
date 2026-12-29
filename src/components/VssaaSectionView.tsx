@@ -665,7 +665,9 @@ export function VssaaSectionView({
                             <React.Fragment key={s.slug}>
                               {idx > 0 && (
                                 <span aria-hidden="true">
-                                  {leadArticle.finalScore ? 'vs.' : '&'}
+                                  {leadArticle.contentType === 'match-report' || leadArticle.finalScore
+                                    ? 'vs.'
+                                    : '&'}
                                 </span>
                               )}
                               {s.hasDedicatedPage ? (

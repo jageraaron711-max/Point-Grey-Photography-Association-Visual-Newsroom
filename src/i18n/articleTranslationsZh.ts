@@ -1513,7 +1513,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     categoryLabel: 'VSSAA 校际体育',
     seriesLabel: 'VSSAA · 高年级女子排球媒体日',
     headline: 'Magee 中学高年级女子排球队 2026–27 赛季媒体日与完整名单',
-    deck: 'Magee 中学高年级女子排球队（@magee_sr.girlsvball）在红色灯光体育馆完成的 2026–27 赛季媒体日人像拍摄，由 1 号 K. Chan 与 9 号 C. Chang 出镜，附新赛季完整名单。',
+    deck: 'Magee 中学高年级女子排球队（@magee_sr.girlsvball）在红色灯光体育馆完成的三帧 2026–27 赛季媒体日人像拍摄，定格 1 号 K. Chan、9 号 C. Chang、10 号 M. Zhang、5 号 P. Liou 与 17 号球员风采，附新赛季完整名单。',
     authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
     photoCredit: '摄影：Daisy Chan / PGPA 视觉新闻社',
     photoCaption: 'Magee 中学高年级女子排球队 1 号 K. Chan 与 9 号 C. Chang 在 2026–27 赛季媒体日红光球网下留影。',
@@ -1555,7 +1555,332 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
         exif: 'Canon EOS 50D · EF 50mm f/1.4 USM · 50mm · f/5.6 · 1/160s · ISO 400 · 2026 年 11 月 27 日',
         photographer: 'Daisy Chan',
       },
+      'magee-sr-vb-media-day-17-10': {
+        caption: '背靠背亮相球网下：Magee 17 号与 10 号 M. Zhang 在红色地灯映照的体育馆中抱臂完成 2026–27 赛季媒体日合影。',
+        exif: 'Magee 中学体育馆 · 2026–27 赛季高年级女排媒体日',
+        photographer: 'Daisy Chan',
+      },
+      'magee-sr-vb-media-day-17-5': {
+        caption: '红光球场人像：Magee 17 号与 5 号 P. Liou 身着黑红狮子队战袍在排球网前比出轻松手势留影。',
+        exif: 'Magee 中学体育馆 · 2026–27 赛季高年级女排媒体日',
+        photographer: 'Daisy Chan',
+      },
     },
     footerByline: '摄影与报道：Daisy Chan',
+  },
+
+  'vssaa-magee-2026-sr-boys-basketball-david-thompson': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 高年级男子篮球',
+    headline: '1 月 23 日毕业年级主场日：Magee 高年级男篮在满场助威中力克 David Thompson',
+    deck: '2026 年 1 月 23 日周五 Magee 中学大体育馆三帧场边纪实：在全校 Pep Rally 动员会与毕业年级主场日的热烈氛围中，Magee 狮子队高年级男篮激战险胜 David Thompson。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Daisy Chan / PGPA 视觉新闻社 · Magee 中学大体育馆',
+    photoCaption: '2026 年 1 月 23 日毕业年级主场日，Magee 9 号在与 David Thompson 的激战中专注观察场上局势。',
+    topics: ['VSSAA', '篮球', 'Magee 中学'],
+    body: [
+      '2026 年 1 月 23 日周五下午，Magee 中学大体育馆在 2026 年 Pep Rally 动员会与毕业年级主场日（Senior Game）的沸腾助威声中迎来高年级男子篮球焦点战，Magee 狮子队最终力克来访的 David Thompson 中学，赢下这场精彩对决。',
+      '满座的学生观众席与墙上高悬的历届冠军旗帜为球队注入强劲能量，狮子队全场保持高强度拼抢节奏，在胶着对抗中顶住压力守住主场胜利。',
+      '三帧场边实拍记录了本场 Senior Game 的炽热瞬间：9 号球员直面对手防守的冷静神情、11 号在欢呼看台与冠军旗帜前高高跃起的腾空瞬间，以及 4 号柔和出手后与 6 号一同注视篮球轨迹的定格画面。',
+    ],
+    galleryFrames: {
+      'magee-2026-sr-bball-dt-9': {
+        caption: '主场严阵以待：Magee 9 号在座无虚席的大体育馆看台前迎战 David Thompson 14 号。',
+        exif: 'Magee 中学大体育馆 · 2026 年 1 月 23 日 · 高年级男子篮球对阵 David Thompson',
+        photographer: 'Daisy Chan',
+      },
+      'magee-2026-sr-bball-dt-11': {
+        caption: '满场沸腾中的纵身一跃：Magee 11 号在冠军锦旗与欢呼的学生看台前高高腾空。',
+        exif: 'Magee 中学大体育馆 · 2026 年 1 月 23 日 · 高年级男子篮球对阵 David Thompson',
+        photographer: 'Daisy Chan',
+      },
+      'magee-2026-sr-bball-dt-4': {
+        caption: '柔和出手定格：Magee 4 号投篮后保持标准压腕手型，队友 6 号在一旁紧盯球路。',
+        exif: 'Magee 中学大体育馆 · 2026 年 1 月 23 日 · 高年级男子篮球对阵 David Thompson',
+        photographer: 'Daisy Chan',
+      },
+    },
+    footerByline: '摄影与报道：Daisy Chan',
+  },
+
+  'vssaa-pg-byng-girls-soccer-semifinal': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA 季后赛 · 女足半决赛',
+    headline: '5 月 14 日 VSSAA 女足半决赛：Point Grey（2A）在 University Hill 迎战 Lord Byng（3A）',
+    deck: '5 月 14 日 University Hill 球场四帧现场纪实：2A 级别 Point Grey 女子足球队在 VSSAA 季后赛半决赛第一场直面 3A 劲旅 Lord Byng，在艰难的客场考验中坚持拼搏至终场。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · University Hill 球场',
+    photoCaption: '5 月 14 日 VSSAA 女足半决赛，Point Grey 门将在 University Hill 球场门前发动组织进攻。',
+    topics: ['VSSAA', '足球', 'Point Grey 中学'],
+    body: [
+      '2026 年 5 月 14 日（周四），Point Grey 中学女子足球队（2A）在 University Hill 球场迎来 VSSAA 季后赛半决赛第一场，对阵 3A 级别对手 Lord Byng 中学。',
+      '面对实力强劲的 3A 对手，这注定是一场极其艰难的季后赛较量，但 Point Grey 队员们始终全力以赴——从门将身披紫色背心在禁区前稳健出球，到 9 号与 12 号在红衣防守队员紧逼下积极护球与边路推进，场边教练也全程在边线紧盯局势并指挥调度。',
+    ],
+    galleryFrames: {
+      'pg-girls-soccer-byng-keeper': {
+        caption: '身着紫色门将背心与蓝色手套的 Point Grey 门将在球门前手抛发球，于半决赛中组织后场出球。',
+        exif: 'University Hill 球场 · 2026 年 5 月 14 日',
+        photographer: 'Aaron Peng',
+      },
+      'pg-girls-soccer-byng-duel': {
+        caption: 'Point Grey 9 号在 Lord Byng 15 号贴身紧逼下护球控球，边裁在底线附近紧盯球路。',
+        exif: 'University Hill 球场 · 2026 年 5 月 14 日',
+        photographer: 'Aaron Peng',
+      },
+      'pg-girls-soccer-byng-wing': {
+        caption: 'Point Grey 12 号沿边线带球高速推进，Lord Byng 7 号在身后回追盯防。',
+        exif: 'University Hill 球场 · 2026 年 5 月 14 日',
+        photographer: 'Aaron Peng',
+      },
+      'pg-girls-soccer-byng-coach': {
+        caption: '场边注视：Point Grey 教练在 5 月 14 日半决赛期间站在 University Hill 球场边线观察场上局势。',
+        exif: 'University Hill 球场 · 2026 年 5 月 14 日',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-magee-girls-soccer': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 女子足球',
+    headline: '4 月 30 日 VSSAA 女子足球：Point Grey（2A）主场 5–0 完胜 Magee（3A）',
+    deck: '4 月 30 日晴朗午后 Point Grey 主场草坪两帧现场纪实：2A 级别 Point Grey 女子足球队在 VSSAA 常规赛主场 5–0 零封完胜 3A 对手 Magee。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Point Grey 中学足球场',
+    photoCaption: '4 月 30 日 VSSAA 女子足球主场 5–0 完胜 Magee 的比赛中，Point Grey 队员在阳光下加速甩开 Magee 12 号。',
+    topics: ['VSSAA', '足球', 'Point Grey 中学'],
+    body: [
+      '2026 年 4 月 30 日（周四），Point Grey 中学女子足球队（2A）在主场草坪举行的 VSSAA 女子足球常规赛中火力全开，以 5–0 完胜 3A 级别同城对手 Magee 中学。',
+      '整场比赛 Point Grey 在灿烂阳光下牢牢掌控节奏：进攻端频频凭借速度与盘带撕开黑衣防线，后防线与身着浅蓝背心的门将则稳健守住禁区，为主场拿下一场酣畅淋漓的零封大胜。',
+    ],
+    galleryFrames: {
+      'pg-girls-soccer-magee-dribble': {
+        caption: '边路提速突破：Point Grey 白衣球员在主场草皮带球甩开 Magee 12 号，前景处 21 号队友随时准备接应。',
+        exif: 'Point Grey 中学足球场 · 2026 年 4 月 30 日 · Point Grey 5–0 Magee',
+        photographer: 'Aaron Peng',
+      },
+      'pg-girls-soccer-magee-keeper': {
+        caption: '稳守主场零封：身着浅蓝门将背心的 Point Grey 门将抱球出击组织进攻，Magee 17 号与 10 号退防回位。',
+        exif: 'Point Grey 中学足球场 · 2026 年 4 月 30 日 · Point Grey 5–0 Magee',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-2025-king-george-boys-soccer': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 高年级男足 · 4–1',
+    headline: '10 月 28 日 VSSAA 高年级男足：Point Grey（2A）主场 4–1 击败 King George（2A）',
+    deck: '2025 年 10 月 28 日秋日主场三帧纪实：Point Grey（2A）高年级男足在 VSSAA 常规赛主场 4–1 力克 King George（2A），定格边路对抗、赛场欢笑与全队大合影。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Point Grey 中学足球场',
+    photoCaption: '2025 年 10 月 28 日 Point Grey（2A）4–1 战胜 King George（2A）主场边路拼抢瞬间。',
+    topics: ['VSSAA', '足球', 'Point Grey 中学'],
+    body: [
+      '2025 年 10 月 28 日周二，Point Grey 中学（2A）高年级男子足球队在主场人工草坪迎来 VSSAA 常规赛较量，最终以 4–1 干净利落地击败来访的 King George 中学（2A）。',
+      '秋意渐浓的球场上，三帧实拍记录了灰狗队在边路与黑青色客队球衣对手寸土必争的身体对抗、教学楼前充满欢笑的场边互动，以及赛后全队与教练组手捧比赛用球的集体合影。',
+    ],
+    galleryFrames: {
+      'pg-2025-kg-duel': {
+        caption: '秋叶下的边路贴身拼抢：身着皇家蓝球衣的 Point Grey 球员与 King George 17 号全力争抢球权。',
+        exif: 'Point Grey 中学足球场 · 2025 年 10 月 28 日 · Point Grey 4–1 King George',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-kg-carry': {
+        caption: '绿茵场上的轻松时刻：教学楼前，Point Grey 队友笑着将同伴横抱离场，身旁的 King George 5 号也面带笑意。',
+        exif: 'Point Grey 中学足球场 · 2025 年 10 月 28 日 · Point Grey 4–1 King George',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-kg-team': {
+        caption: '主场大合影：4–1 战胜 King George 后，2025 赛季 Point Grey 高年级男足全体队员与教练在主场草坪合影留念。',
+        exif: 'Point Grey 中学足球场 · 2025 年 10 月 28 日 · Point Grey 4–1 King George',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-2025-sr-boys-soccer-tryouts': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 2025 高年级男足校队试训',
+    headline: '2025 赛季 Point Grey 高年级男子足球校队试训现场',
+    deck: '2025 年 9 月 9 日 Point Grey 中学主场人工草坪三帧试训纪实：定格新赛季高年级男足分组对抗的高强度节奏、贴身拼抢与赛前专注瞬间。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Point Grey 中学足球场',
+    photoCaption: '2025 年 9 月 Point Grey 中学高年级男子足球校队试训分组对抗瞬间。',
+    topics: ['VSSAA', '足球', 'Point Grey 中学'],
+    body: [
+      '2025 年 9 月 9 日午后，Point Grey 中学高年级男子足球队在主场草坪展开 2025 赛季校队试训，新老球员在烈日下的分组对抗中全力争夺新赛季大名单席位。',
+      '三帧现场影像记录了试训中的激烈节拍：中场三人全力冲刺拼抢二分之一球、教学楼前的贴身一对一护球对抗，以及边线控球观察全局的冷静瞬间。',
+    ],
+    galleryFrames: {
+      'pg-2025-tryout-scrimmage': {
+        caption: '2025 年 9 月 9 日高年级男足试训对抗中，三名参训球员在阳光下的 Point Grey 球场全力冲刺争抢地板球。',
+        exif: 'Sony α6700 · FE 24–105mm f/4 G OSS · 61mm · f/4 · 1/2000s · 2025 年 9 月 9 日',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-tryout-duel': {
+        caption: '教学楼前的紧逼对抗：身着黑红球衣的球员在半空控球推进，身着白色训练背心的防守队员贴身回追。',
+        exif: 'Sony α6700 · FE 24–105mm f/4 G OSS · 105mm · f/4 · 1/2000s · 2025 年 9 月 9 日',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-tryout-ball': {
+        caption: '边线观察局势：一身黑衣的参训队员踩球停顿，在 Point Grey 体育馆建筑前抬头寻找传球路线。',
+        exif: 'Sony α6700 · FE 24–105mm f/4 G OSS · 105mm · f/4 · 1/2000s · 2025 年 9 月 9 日',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-2025-jr-boys-basketball-cariboo-hill': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 低年级男子篮球',
+    headline: 'Aaron Wan 29 分、Aiden Wang 27 分合砍 56 分，Point Grey 低年级男篮客场大胜 Cariboo Hill 迎赛季开门红',
+    deck: '2025 年 11 月 25 日季前揭幕热身赛，Point Grey 中学低年级男子篮球队客场大胜 Cariboo Hill 中学收获新赛季首胜，Aaron Wan 与 Aiden Wang 联手砍下 56 分主导全场。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Cariboo Hill 中学体育馆',
+    photoCaption: '2025 年 11 月 25 日赛季揭幕战，Point Grey 8 号在 Cariboo Hill 主场壁画前运球推进。',
+    topics: ['VSSAA', '篮球', 'Point Grey 中学'],
+    body: [
+      '2025 年 11 月 25 日晚 6 时 30 分，Point Grey 中学低年级男子篮球队在本拿比 Cariboo Hill 中学体育馆迎来 2025–26 赛季揭幕热身赛，并以一场酣畅淋漓的客场大胜斩获新赛季首胜。',
+      '本场比赛中，Aaron Wan 独得 29 分、Aiden Wang 贡献 27 分，两人合力轰下 56 分，带领灰狗队自开场跳球起便牢牢掌控比赛节奏，持续扩大领先优势并顺利拿下开门红。',
+      '三帧客场场边实拍记录了本场揭幕战的精彩瞬间：加拿大国旗下的开场跳球争顶、迎着 Cariboo Hill 防守球员的高点跳投，以及在对方队徽壁画前从容运球组织的进攻画面。',
+    ],
+    galleryFrames: {
+      'pg-2025-jr-bball-cariboo-dribble': {
+        caption: '客场掌控节奏：Point Grey 8 号在 Cariboo Hill Chargers 队徽壁画前持球推进，队友 15 号在侧翼拉开空间策应。',
+        exif: 'Cariboo Hill 中学体育馆 · 2025 年 11 月 25 日 · 低年级男子篮球',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-bball-cariboo-jumpshot': {
+        caption: '外线干拔出手：Point Grey 15 号迎着 Cariboo Hill 33 号与 31 号的防守高高跃起完成中远投。',
+        exif: 'Cariboo Hill 中学体育馆 · 2025 年 11 月 25 日 · 低年级男子篮球',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-bball-cariboo-tipoff': {
+        caption: '开场争顶：加拿大国旗下，Point Grey 15 号与 Cariboo Hill 40 号高空拼抢跳球，13 号与 12 号在下方严阵以待。',
+        exif: 'Cariboo Hill 中学体育馆 · 2025 年 11 月 25 日 · 低年级男子篮球',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-2025-jr-boys-basketball-tryouts': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 2025 低年级男篮校队试训',
+    headline: '2025 年 Point Grey 低年级男子篮球队校队试训',
+    deck: '2025 年 Point Grey 中学体育馆六帧场边试训纪实：记录低年级男子篮球队分组对抗中的干拔跳投、持球突破、篮下封盖与全场转换节奏。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Point Grey 中学体育馆',
+    photoCaption: '2025 年 Point Grey 中学低年级男子篮球队校队试训现场。',
+    topics: ['VSSAA', '篮球', 'Point Grey 中学'],
+    body: [
+      '2025 年 Point Grey 中学低年级男子篮球队在主场体育馆“Release the Hounds”标志墙下展开校队试训，球馆内充满高强度的分组对抗氛围。',
+      '参训球员身着橙、绿对抗背心全力角逐阵容席位——六帧场边影像定格了记分牌下的迎防跳投、持球加速突破、篮筐上方的高空对抗，以及攻防转换中的专注身影。',
+    ],
+    galleryFrames: {
+      'pg-2025-jr-bball-hounds': {
+        caption: 'Point Grey 中学体育馆“Release the Hounds”灰狗壁画前，低年级男篮试训正式拉开帷幕。',
+        exif: 'Point Grey 中学体育馆 · 2025 低年级男篮校队试训',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-bball-jumpshot': {
+        caption: '迎防起跳：橙衣参训球员在体育馆记分牌前顶着绿衣防守完成干拔跳投。',
+        exif: 'Point Grey 中学体育馆 · 2025 低年级男篮校队试训',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-bball-drive': {
+        caption: '持球强突：橙色背心球员加速变向甩开绿衣防守队员向内线推进。',
+        exif: 'Point Grey 中学体育馆 · 2025 低年级男篮校队试训',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-bball-layup': {
+        caption: '篮下高空对抗：绿衣进攻球员起跳抛投，橙衣防守球员高高跃起全力封盖。',
+        exif: 'Point Grey 中学体育馆 · 2025 低年级男篮校队试训',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-bball-rim': {
+        caption: '篮下争抢：橙衣球员在灰狗记分牌下高高跃起冲击篮筐。',
+        exif: 'Point Grey 中学体育馆 · 2025 低年级男篮校队试训',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-jr-bball-transition': {
+        caption: '迅速退防转换：球网后篮球落袋，绿衣后卫在 HOUNDS 底线护垫前全力加速回防。',
+        exif: 'Point Grey 中学体育馆 · 2025 低年级男篮校队试训',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-magee-2026-sr-boys-volleyball-kitsilano': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 高年级男子排球',
+    headline: '10 月 6 日 VSSAA 高年级男排：Magee（2A）主场激战三局 1–2 惜败 Kitsilano（3A）',
+    deck: '2026 年 10 月 6 日周二 Magee 中学体育馆三帧场边纪实：2A 级别 Magee 高年级男子排球队主场迎战 3A 劲旅 Kitsilano，三局鏖战最终 1–2 惜败。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Daisy Chan / PGPA 视觉新闻社 · 温哥华 Magee 中学体育馆',
+    photoCaption: '2026 年 10 月 6 日主场对阵 Kitsilano，Magee 5 号高高跃起完成大力跳发。',
+    topics: ['VSSAA', '排球', 'Magee 中学'],
+    body: [
+      '2026 年 10 月 6 日周二，2A 级别 Magee 中学高年级男子排球队坐镇主场体育馆迎战 3A 对手 Kitsilano，双方在 VSSAA 常规赛中展开三局激烈交锋，最终 Magee 以 1–2 惜败对手。',
+      '在墙上高悬的温哥华与卑诗省冠军锦旗注视下，狮子队在多拍对抗中展现顽强韧性——5 号凌空舒展的跳发球不断施压，10 号、1 号、12 号与身穿黑色自由人球衣的 4 号在每一分间隙紧紧搭肩鼓劲。',
+      '三帧现场实拍记录了本场三局激战的精彩瞬间：5 号腾空发球的舒展姿态、红边木地板上全队围拢商讨战术的默契画面，以及 2 号、5 号、10 号与 11 号严阵以待的球场列阵。',
+    ],
+    galleryFrames: {
+      'magee-2026-sr-boys-vb-kits-serve': {
+        caption: '舒展凌空跳发：Magee 5 号在主场木地板上高高跃起，全力击打空中的 Molten 排球迎战 3A 对手 Kitsilano。',
+        exif: 'Magee 中学体育馆 · 2026 年 10 月 6 日 · Kitsilano（3A）2–1 Magee（2A）',
+        photographer: 'Daisy Chan',
+      },
+      'magee-2026-sr-boys-vb-kits-huddle': {
+        caption: '回合间隙围拢鼓劲：Magee 10 号、1 号、12 号与黑色自由人 4 号在红边球场上搭肩聚拢交流战术。',
+        exif: 'Magee 中学体育馆 · 2026 年 10 月 6 日 · Kitsilano（3A）2–1 Magee（2A）',
+        photographer: 'Daisy Chan',
+      },
+      'magee-2026-sr-boys-vb-kits-lineup': {
+        caption: '冠军锦旗下严阵以待：Magee 2 号、5 号、10 号与 11 号在温哥华及省赛冠军锦旗下专注注视球场动态。',
+        exif: 'Magee 中学体育馆 · 2026 年 10 月 6 日 · Kitsilano（3A）2–1 Magee（2A）',
+        photographer: 'Daisy Chan',
+      },
+    },
+    footerByline: '摄影与报道：Daisy Chan',
+  },
+
+  'city-stanley-park-may-2025': {
+    categoryLabel: '城市景观',
+    seriesLabel: '斯坦利公园 · 2025 年 5 月',
+    headline: '2025 年 5 月斯坦利公园黄昏：荷美邮轮驶过布拉德内湾与北岸群山',
+    deck: '2025 年 5 月傍晚拍摄于温哥华斯坦利公园岸畔的两帧影像：定格荷美邮轮 Nieuw Amsterdam 号先是在北岸青山与双狮峰映衬下掠过红色货轮吊臂，数分钟后又在布拉德内湾金色夕阳中化作剪影驶向远海。',
+    authorRole: '城市景观摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · 温哥华斯坦利公园',
+    photoCaption: '2025 年 5 月傍晚，夕阳余晖将荷美邮轮 Nieuw Amsterdam 号映成布拉德内湾上的金色剪影。',
+    topics: ['斯坦利公园', '布拉德内湾', '温哥华黄昏'],
+    body: [
+      '2025 年 5 月一个晴朗的傍晚，沿着温哥华斯坦利公园海滨岸线远眺，布拉德内湾在短短五分钟内从清澈的港湾蓝切换为炽烈的琥珀金，送别缓缓驶离内港的远洋邮轮。',
+      '长焦镜头先定格了荷美邮轮 Nieuw Amsterdam 号驶过红色吊臂散货船的壮阔画面——远方西温哥华半山民居层层叠叠，北岸苍翠山脊之上，标志性的双狮峰（The Lions）清晰伫立于暮色晴空。',
+      '几分钟后，当邮轮行至第一海峡出口的逆光海域，低垂的落日将海面薄雾染成流动的金色，邮轮层层甲板、救生艇与双烟囱在水波微澜之上勾勒出凌厉而宁静的剪影。',
+    ],
+    pullQuote: {
+      text: '五月傍晚的斯坦利公园海堤，只需五分钟，布拉德内湾便从北岸青山的清透层次转为熔金般的日落剪影。',
+      attribution: 'Aaron Peng · 斯坦利公园 · 2025 年 5 月',
+    },
+    galleryFrames: {
+      'stanley-park-may-2025-sunset': {
+        caption: '驶入熔金暮色：2025 年 5 月傍晚，荷美邮轮 Nieuw Amsterdam 号在斯坦利公园外海逆光穿行于金黄海面与霞光之间。',
+        exif: 'Sony α6700 · 温哥华斯坦利公园海滨 · 2025 年 5 月',
+        photographer: 'Aaron Peng',
+      },
+      'stanley-park-may-2025-mountains': {
+        caption: '山海港湾尺度：Nieuw Amsterdam 号缓缓掠过红色吊臂货轮，背景是西温哥华半山聚落与北岸双狮峰。',
+        exif: 'Sony α6700 · 温哥华斯坦利公园海滨 · 2025 年 5 月',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
   },
 };

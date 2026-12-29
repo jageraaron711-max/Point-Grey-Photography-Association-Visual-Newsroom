@@ -478,7 +478,9 @@ export function ArticleModal({
                           <React.Fragment key={school.slug}>
                             {idx > 0 && (
                               <span aria-hidden="true">
-                                {article.finalScore ? 'vs.' : '&'}
+                                {article.contentType === 'match-report' || article.finalScore
+                                  ? 'vs.'
+                                  : '&'}
                               </span>
                             )}
                             {school.hasDedicatedPage ? (

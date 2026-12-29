@@ -24,13 +24,13 @@ import {
   isActiveVssaaSchoolSlug,
 } from './vssaaLogic';
 
-test('VSSAA & School Life partition the 16 school-related articles accurately into 12 VSSAA dispatches and 4 School Life dispatches', () => {
+test('VSSAA & School Life partition the 24 school-related articles accurately into 20 VSSAA dispatches and 4 School Life dispatches', () => {
   const vssaa = getVssaaArticles(ARTICLES);
   const schoolLife = getSchoolLifeArticles(ARTICLES);
 
-  assert.equal(vssaa.length, 12);
+  assert.equal(vssaa.length, 20);
   assert.equal(schoolLife.length, 4);
-  assert.equal(vssaa.length + schoolLife.length, 16);
+  assert.equal(vssaa.length + schoolLife.length, 24);
 
   // Non-competition creative feature & student life items stay in School Life (never VSSAA)
   assert.deepEqual(
@@ -49,12 +49,12 @@ test('VSSAA & School Life partition the 16 school-related articles accurately in
   );
 });
 
-test('Point Grey holds 9 VSSAA dispatches and Magee holds Girls Hockey (Dec 4), Sr. Girls Volleyball (Nov 27), and BCSS Swimming (Nov 6) sorted chronologically', () => {
+test('Point Grey holds 15 VSSAA dispatches and Magee holds 5 dispatches sorted chronologically (Dec 4, Nov 27, Nov 6, Oct 6, Jan 23)', () => {
   const pgArticles = getVssaaArticlesForSchool(ARTICLES, 'point-grey');
   const mageeArticles = getVssaaArticlesForSchool(ARTICLES, 'magee');
 
-  assert.equal(pgArticles.length, 9);
-  assert.equal(mageeArticles.length, 3);
+  assert.equal(pgArticles.length, 15);
+  assert.equal(mageeArticles.length, 5);
 
   const hockeyMediaDay = mageeArticles[0]!;
   assert.equal(hockeyMediaDay.id, 'vssaa-magee-churchill-girls-hockey-media-day');
@@ -73,6 +73,7 @@ test('Point Grey holds 9 VSSAA dispatches and Magee holds Girls Hockey (Dec 4), 
   assert.equal(srGirlsVb.id, 'vssaa-magee-sr-girls-volleyball-media-day');
   assert.equal(srGirlsVb.sport, 'volleyball');
   assert.equal(srGirlsVb.eventDate, '2026-11-27');
+  assert.equal(srGirlsVb.galleryFrames?.length, 3);
   assert.equal(srGirlsVb.roster?.players.length, 13);
   assert.deepEqual(srGirlsVb.roster?.staffGroups[0]?.members, ['Andrew Remedios']);
   assert.equal(
@@ -90,6 +91,26 @@ test('Point Grey holds 9 VSSAA dispatches and Magee holds Girls Hockey (Dec 4), 
     '/campus/2026-11-06-lord-byng-angel-un-bcss-swimming-qualifying',
   );
 
+  const mageeSrBoysVb = mageeArticles[3]!;
+  assert.equal(mageeSrBoysVb.id, 'vssaa-magee-2026-sr-boys-volleyball-kitsilano');
+  assert.equal(mageeSrBoysVb.sport, 'volleyball');
+  assert.equal(mageeSrBoysVb.ageLevel, 'senior');
+  assert.equal(mageeSrBoysVb.genderCategory, 'boys');
+  assert.equal(mageeSrBoysVb.eventDate, '2026-10-06');
+  assert.equal(mageeSrBoysVb.finalScore, '1–2');
+  assert.equal(mageeSrBoysVb.author, 'Daisy Chan');
+  assert.equal(mageeSrBoysVb.galleryFrames?.length, 3);
+
+  const mageeSrBball = mageeArticles[4]!;
+  assert.equal(mageeSrBball.id, 'vssaa-magee-2026-sr-boys-basketball-david-thompson');
+  assert.equal(mageeSrBball.sport, 'basketball');
+  assert.equal(mageeSrBball.ageLevel, 'senior');
+  assert.equal(mageeSrBball.genderCategory, 'boys');
+  assert.equal(mageeSrBball.eventDate, '2026-01-23');
+  assert.equal(mageeSrBball.finalScore, undefined);
+  assert.equal(mageeSrBball.author, 'Daisy Chan');
+  assert.equal(mageeSrBball.galleryFrames?.length, 3);
+
   const pgMagee = pgArticles.find((a) => a.id === 'campus-pg-magee-soccer')!;
   assert.ok(pgMagee);
   assert.equal(
@@ -97,6 +118,61 @@ test('Point Grey holds 9 VSSAA dispatches and Magee holds Girls Hockey (Dec 4), 
     '/campus/2026-10-15-point-grey-magee-boys-soccer',
   );
   assert.equal(pgMagee.finalScore, '2–2 (11–10 pens)');
+
+  const pgGirlsSemi = pgArticles.find((a) => a.id === 'vssaa-pg-byng-girls-soccer-semifinal')!;
+  assert.ok(pgGirlsSemi);
+  assert.equal(pgGirlsSemi.sport, 'soccer');
+  assert.equal(pgGirlsSemi.genderCategory, 'girls');
+  assert.equal(pgGirlsSemi.eventDate, '2026-05-14');
+  assert.equal(pgGirlsSemi.finalScore, undefined);
+  assert.equal(pgGirlsSemi.author, 'Aaron Peng');
+  assert.equal(pgGirlsSemi.galleryFrames?.length, 4);
+
+  const pgGirlsMagee = pgArticles.find((a) => a.id === 'vssaa-pg-magee-girls-soccer')!;
+  assert.ok(pgGirlsMagee);
+  assert.equal(pgGirlsMagee.sport, 'soccer');
+  assert.equal(pgGirlsMagee.genderCategory, 'girls');
+  assert.equal(pgGirlsMagee.eventDate, '2026-04-30');
+  assert.equal(pgGirlsMagee.finalScore, '5–0');
+  assert.equal(pgGirlsMagee.author, 'Aaron Peng');
+  assert.equal(pgGirlsMagee.galleryFrames?.length, 2);
+
+  const pg2025Kg = pgArticles.find((a) => a.id === 'vssaa-pg-2025-king-george-boys-soccer')!;
+  assert.ok(pg2025Kg);
+  assert.equal(pg2025Kg.sport, 'soccer');
+  assert.equal(pg2025Kg.ageLevel, 'senior');
+  assert.equal(pg2025Kg.genderCategory, 'boys');
+  assert.equal(pg2025Kg.season, '2025');
+  assert.equal(pg2025Kg.eventDate, '2025-10-28');
+  assert.equal(pg2025Kg.finalScore, '4–1');
+  assert.equal(pg2025Kg.galleryFrames?.length, 3);
+
+  const pg2025Tryouts = pgArticles.find((a) => a.id === 'vssaa-pg-2025-sr-boys-soccer-tryouts')!;
+  assert.ok(pg2025Tryouts);
+  assert.equal(pg2025Tryouts.sport, 'soccer');
+  assert.equal(pg2025Tryouts.ageLevel, 'senior');
+  assert.equal(pg2025Tryouts.genderCategory, 'boys');
+  assert.equal(pg2025Tryouts.season, '2025');
+  assert.equal(pg2025Tryouts.eventDate, '2025-09-09');
+  assert.equal(pg2025Tryouts.galleryFrames?.length, 3);
+
+  const pg2025JrCariboo = pgArticles.find((a) => a.id === 'vssaa-pg-2025-jr-boys-basketball-cariboo-hill')!;
+  assert.ok(pg2025JrCariboo);
+  assert.equal(pg2025JrCariboo.sport, 'basketball');
+  assert.equal(pg2025JrCariboo.ageLevel, 'junior');
+  assert.equal(pg2025JrCariboo.genderCategory, 'boys');
+  assert.equal(pg2025JrCariboo.season, '2025');
+  assert.equal(pg2025JrCariboo.eventDate, '2025-11-25');
+  assert.equal(pg2025JrCariboo.finalScore, undefined);
+  assert.equal(pg2025JrCariboo.galleryFrames?.length, 3);
+
+  const pg2025JrBball = pgArticles.find((a) => a.id === 'vssaa-pg-2025-jr-boys-basketball-tryouts')!;
+  assert.ok(pg2025JrBball);
+  assert.equal(pg2025JrBball.sport, 'basketball');
+  assert.equal(pg2025JrBball.ageLevel, 'junior');
+  assert.equal(pg2025JrBball.genderCategory, 'boys');
+  assert.equal(pg2025JrBball.season, '2025');
+  assert.equal(pg2025JrBball.galleryFrames?.length, 6);
 });
 
 test('only enabled schools with published VSSAA coverage appear in active schools; empty/future schools are hidden', () => {
@@ -130,17 +206,17 @@ test('VSSAA and School Life filter options expose only non-empty categories and 
   const filters = getAvailableVssaaFilters(ARTICLES);
   assert.deepEqual(
     filters.sports.map((s) => s.id),
-    ['soccer', 'volleyball', 'field-hockey', 'ice-hockey', 'swimming'],
+    ['basketball', 'soccer', 'volleyball', 'field-hockey', 'ice-hockey', 'swimming'],
   );
-  // Empty sports like basketball and rugby must never appear
-  assert.equal(filters.sports.some((s) => s.id === 'basketball' || s.id === 'rugby'), false);
+  // Empty sports like rugby and badminton must never appear
+  assert.equal(filters.sports.some((s) => s.id === 'rugby' || s.id === 'badminton'), false);
   assert.deepEqual(
     filters.ageLevels.map((a) => a.id),
     ['senior', 'junior'],
   );
 
   const seniorSoccer = filterVssaaArticles(ARTICLES, { sport: 'soccer', ageLevel: 'senior' });
-  assert.equal(seniorSoccer.length, 3);
+  assert.equal(seniorSoccer.length, 5);
   assert.equal(countActiveVssaaFilters({ sport: 'soccer', ageLevel: 'senior' }), 2);
 
   const lynaVolleyball = filterVssaaArticles(ARTICLES, {
@@ -259,11 +335,11 @@ test('Point Grey and Magee VSSAA pages expose their curated sport sub-bar tabs a
   );
   assert.deepEqual(getVssaaSchoolSportTabs(undefined), []);
 
-  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'soccer' }).length, 3);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'soccer' }).length, 7);
   assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'volleyball' }).length, 5);
-  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'basketball' }).length, 0);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'basketball' }).length, 2);
   assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'swimming' }).length, 1);
-  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'volleyball' }).length, 1);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'volleyball' }).length, 2);
   assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'ice-hockey' }).length, 1);
-  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'basketball' }).length, 0);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'basketball' }).length, 1);
 });

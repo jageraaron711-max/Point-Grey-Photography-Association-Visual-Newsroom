@@ -424,11 +424,9 @@ export function getChannelLayout(articles: Article[], channelId: ChannelId): Cha
   );
 
   const maxCompact =
-    channelId === 'pro-sports'
+    channelId === 'pro-sports' || channelId === 'cityscapes'
       ? 9
-      : channelId === 'cityscapes' ||
-          channelId === 'campus-sports' ||
-          channelId === 'campus-events'
+      : channelId === 'campus-sports' || channelId === 'campus-events'
         ? 8
         : 4;
 

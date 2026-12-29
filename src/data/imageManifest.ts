@@ -1873,6 +1873,34 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       }
     ]
   },
+  "/assets/aistudio/city-stanley-park-burrard-mountains.jpg": {
+    "width": 1600,
+    "height": 900,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/city-stanley-park-burrard-mountains-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/city-stanley-park-burrard-mountains-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/city-stanley-park-sunset-cruise.jpg": {
+    "width": 1600,
+    "height": 899,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/city-stanley-park-sunset-cruise-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/city-stanley-park-sunset-cruise-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/h_3d169512.png": {
     "width": 1080,
     "height": 1350,
@@ -1884,6 +1912,349 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       {
         "width": 640,
         "src": "/assets/responsive/h_3d169512-640w.webp"
+      }
+    ]
+  },
+  "/assets/aistudio/magee-2026-sr-bball-dt-11.jpg": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/magee-2026-sr-bball-dt-11-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/magee-2026-sr-bball-dt-11-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/magee-2026-sr-bball-dt-4.jpg": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/magee-2026-sr-bball-dt-4-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/magee-2026-sr-bball-dt-4-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/magee-2026-sr-bball-dt-9.jpg": {
+    "width": 1440,
+    "height": 961,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/magee-2026-sr-bball-dt-9-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/magee-2026-sr-bball-dt-9-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/magee-2026-sr-boys-vb-kits-huddle.jpg": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/magee-2026-sr-boys-vb-kits-huddle-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/magee-2026-sr-boys-vb-kits-huddle-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/magee-2026-sr-boys-vb-kits-lineup.jpg": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/magee-2026-sr-boys-vb-kits-lineup-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/magee-2026-sr-boys-vb-kits-lineup-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/magee-2026-sr-boys-vb-kits-serve.jpg": {
+    "width": 1200,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/magee-2026-sr-boys-vb-kits-serve-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/magee-2026-sr-boys-vb-kits-serve-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/magee-sr-girls-vb-media-17-10.jpg": {
+    "width": 1080,
+    "height": 1350,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/magee-sr-girls-vb-media-17-10-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/magee-sr-girls-vb-media-17-10-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/magee-sr-girls-vb-media-17-5.jpg": {
+    "width": 1080,
+    "height": 1350,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/magee-sr-girls-vb-media-17-5-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/magee-sr-girls-vb-media-17-5-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-boys-soccer-tryout-ball.jpg": {
+    "width": 1616,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-boys-soccer-tryout-ball-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-boys-soccer-tryout-ball-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-boys-soccer-tryout-duel.jpg": {
+    "width": 1080,
+    "height": 1616,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-boys-soccer-tryout-duel-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-boys-soccer-tryout-duel-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-boys-soccer-tryout-scrimmage.jpg": {
+    "width": 1616,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-boys-soccer-tryout-scrimmage-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-boys-soccer-tryout-scrimmage-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-jr-bball-cariboo-dribble.jpg": {
+    "width": 708,
+    "height": 477,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-jr-bball-cariboo-dribble-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-jr-bball-cariboo-dribble-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-jr-bball-cariboo-jumpshot.jpg": {
+    "width": 311,
+    "height": 474,
+    "variants": []
+  },
+  "/assets/aistudio/pg-2025-jr-bball-cariboo-tipoff.jpg": {
+    "width": 312,
+    "height": 471,
+    "variants": []
+  },
+  "/assets/aistudio/pg-2025-jr-bball-tryout-drive.jpg": {
+    "width": 315,
+    "height": 477,
+    "variants": []
+  },
+  "/assets/aistudio/pg-2025-jr-bball-tryout-hounds.jpg": {
+    "width": 713,
+    "height": 477,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-jr-bball-tryout-hounds-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-jr-bball-tryout-hounds-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-jr-bball-tryout-jumpshot.jpg": {
+    "width": 315,
+    "height": 474,
+    "variants": []
+  },
+  "/assets/aistudio/pg-2025-jr-bball-tryout-layup.jpg": {
+    "width": 318,
+    "height": 474,
+    "variants": []
+  },
+  "/assets/aistudio/pg-2025-jr-bball-tryout-rim.jpg": {
+    "width": 309,
+    "height": 474,
+    "variants": []
+  },
+  "/assets/aistudio/pg-2025-jr-bball-tryout-transition.jpg": {
+    "width": 318,
+    "height": 474,
+    "variants": []
+  },
+  "/assets/aistudio/pg-2025-king-george-soccer-carry.jpg": {
+    "width": 1080,
+    "height": 1616,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-king-george-soccer-carry-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-king-george-soccer-carry-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-king-george-soccer-duel.jpg": {
+    "width": 1616,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-king-george-soccer-duel-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-king-george-soccer-duel-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-king-george-soccer-team.jpg": {
+    "width": 1616,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-king-george-soccer-team-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-king-george-soccer-team-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-girls-soccer-byng-coach.jpg": {
+    "width": 843,
+    "height": 471,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-girls-soccer-byng-coach-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-girls-soccer-byng-coach-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-girls-soccer-byng-duel.jpg": {
+    "width": 846,
+    "height": 474,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-girls-soccer-byng-duel-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-girls-soccer-byng-duel-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-girls-soccer-byng-keeper.jpg": {
+    "width": 843,
+    "height": 474,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-girls-soccer-byng-keeper-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-girls-soccer-byng-keeper-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-girls-soccer-byng-wing.jpg": {
+    "width": 849,
+    "height": 474,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-girls-soccer-byng-wing-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-girls-soccer-byng-wing-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-girls-soccer-magee-dribble.jpg": {
+    "width": 845,
+    "height": 474,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-girls-soccer-magee-dribble-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-girls-soccer-magee-dribble-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-girls-soccer-magee-keeper.jpg": {
+    "width": 849,
+    "height": 470,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-girls-soccer-magee-keeper-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-girls-soccer-magee-keeper-640w.jpg"
       }
     ]
   }

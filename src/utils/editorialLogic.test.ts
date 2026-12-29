@@ -109,11 +109,11 @@ test('unified Sports and Campus Life bars expose two selectable sub-partitions; 
     } else if (channel.id === 'cityscapes') {
       assert.equal(
         layout.compact.length,
-        8,
-        `Expected 8 compact stories for channel ${channel.id}`,
+        9,
+        `Expected 9 compact stories for channel ${channel.id}`,
       );
       const ids = new Set([layout.lead.id, ...layout.compact.map((c) => c.id)]);
-      assert.equal(ids.size, 9, `Duplicate article ID found in channel ${channel.id}`);
+      assert.equal(ids.size, 10, `Duplicate article ID found in channel ${channel.id}`);
     } else if (channel.id === 'pro-sports') {
       assert.equal(
         layout.compact.length,
@@ -212,7 +212,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   );
 
   const campusSports = filterArticles(ARTICLES, { channel: 'campus-sports' });
-  assert.equal(campusSports.length, 13);
+  assert.equal(campusSports.length, 21);
   assert.deepEqual(
     campusSports.map((a) => a.id),
     [
@@ -229,6 +229,14 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
       'vssaa-magee-angel-un-swimming',
       'vssaa-magee-churchill-girls-hockey-media-day',
       'vssaa-magee-sr-girls-volleyball-media-day',
+      'vssaa-magee-2026-sr-boys-volleyball-kitsilano',
+      'vssaa-magee-2026-sr-boys-basketball-david-thompson',
+      'vssaa-pg-byng-girls-soccer-semifinal',
+      'vssaa-pg-magee-girls-soccer',
+      'vssaa-pg-2025-king-george-boys-soccer',
+      'vssaa-pg-2025-sr-boys-soccer-tryouts',
+      'vssaa-pg-2025-jr-boys-basketball-cariboo-hill',
+      'vssaa-pg-2025-jr-boys-basketball-tryouts',
     ],
   );
 
@@ -410,7 +418,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   assert.ok(WEEKLY_MATCH_REPORTS.length >= 6);
 
   const cityscapes = filterArticles(ARTICLES, { channel: 'cityscapes' });
-  assert.equal(cityscapes.length, 9);
+  assert.equal(cityscapes.length, 10);
 
   assert.equal(
     ARTICLES.some((a) => a.seriesLabel === 'Swiss Poster Systems'),
@@ -702,7 +710,7 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
     false,
     'AI skyline lead image must be removed from Cityscapes',
   );
-  assert.equal(cityLayout.compact.length, 8);
+  assert.equal(cityLayout.compact.length, 9);
 
   assert.deepEqual(
     cityLayout.compact.map((s) => s.id),
@@ -710,6 +718,7 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
       'city-beijing-workers-stadium',
       'city-alpine-mist-ridge',
       'city-lions-gate-aerial',
+      'city-stanley-park-may-2025',
       'city-justin-shanghai-bund',
       'city-justin-woodland-cascade',
       'city-justin-vancouver-aerial',
@@ -723,6 +732,7 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
       '/assets/aistudio/_____20261126213013_657_169_9b3d2506.jpg',
       '/assets/aistudio/IMG_9457_a2b936c5.JPG',
       '/assets/aistudio/IMG_9129_93561283.JPG',
+      '/assets/aistudio/city-stanley-park-sunset-cruise.jpg',
       '/assets/aistudio/IMG_1184_334581a6.JPG',
       '/assets/aistudio/IMG_0313_2213d903.JPG',
       '/assets/aistudio/IMG_7535_1__9a2d0dcf.JPG',
@@ -733,7 +743,7 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
   for (const story of cityLayout.compact) {
     assert.equal(story.preserveAspectRatio, true);
   }
-  const justinStories = cityLayout.compact.slice(3);
+  const justinStories = cityLayout.compact.slice(4);
   for (const story of justinStories) {
     assert.equal(story.author, 'Justin Zhang');
     assert.match(story.photoCredit, /Justin Zhang/);
@@ -976,15 +986,18 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   const vssaaSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'VSSAA',
   });
-  assert.equal(vssaaSearch.articles.length, 12);
+  assert.equal(vssaaSearch.articles.length, 20);
 
   const mageeSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'Magee',
   });
   assert.ok(mageeSearch.articles.some((a) => a.id === 'campus-pg-magee-soccer'));
+  assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-pg-magee-girls-soccer'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-angel-un-swimming'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-churchill-girls-hockey-media-day'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-sr-girls-volleyball-media-day'));
+  assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-2026-sr-boys-volleyball-kitsilano'));
+  assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-2026-sr-boys-basketball-david-thompson'));
 
   const pgSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'PG',
