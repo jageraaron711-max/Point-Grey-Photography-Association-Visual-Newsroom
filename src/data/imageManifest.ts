@@ -11,6 +11,20 @@ export interface ImageManifestEntry {
 }
 
 export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
+  "/assets/aistudio/-_f33493312_204d007b.jpg": {
+    "width": 934,
+    "height": 1400,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/-_f33493312_204d007b-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/-_f33493312_204d007b-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/2f8a58dff728e3944dd516e0422a8580_c4d0ba74.jpg": {
     "width": 1216,
     "height": 804,

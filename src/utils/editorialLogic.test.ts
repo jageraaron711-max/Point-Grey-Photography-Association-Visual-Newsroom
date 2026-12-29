@@ -212,7 +212,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   );
 
   const campusSports = filterArticles(ARTICLES, { channel: 'campus-sports' });
-  assert.equal(campusSports.length, 12);
+  assert.equal(campusSports.length, 13);
   assert.deepEqual(
     campusSports.map((a) => a.id),
     [
@@ -228,6 +228,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
       'campus-pg-templeton-soccer',
       'vssaa-magee-angel-un-swimming',
       'vssaa-magee-churchill-girls-hockey-media-day',
+      'vssaa-magee-sr-girls-volleyball-media-day',
     ],
   );
 
@@ -975,7 +976,7 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   const vssaaSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'VSSAA',
   });
-  assert.equal(vssaaSearch.articles.length, 11);
+  assert.equal(vssaaSearch.articles.length, 12);
 
   const mageeSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'Magee',
@@ -983,6 +984,7 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   assert.ok(mageeSearch.articles.some((a) => a.id === 'campus-pg-magee-soccer'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-angel-un-swimming'));
   assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-churchill-girls-hockey-media-day'));
+  assert.ok(mageeSearch.articles.some((a) => a.id === 'vssaa-magee-sr-girls-volleyball-media-day'));
 
   const pgSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'PG',

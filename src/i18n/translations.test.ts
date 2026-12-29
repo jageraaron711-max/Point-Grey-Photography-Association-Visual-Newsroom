@@ -263,6 +263,7 @@ test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce
   const daisyIds = new Set([
     'vssaa-magee-angel-un-swimming',
     'vssaa-magee-churchill-girls-hockey-media-day',
+    'vssaa-magee-sr-girls-volleyball-media-day',
   ]);
 
   let aaronCount = 0;
@@ -325,5 +326,12 @@ test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce
   assert.notEqual(hockeyZh.roster?.playersHeading, hockeyEn.roster?.playersHeading);
   assert.equal(hockeyZh.roster?.staffGroups[0]?.label, '教练团队');
   assert.equal(hockeyZh.roster?.staffGroups[1]?.label, '球队经理');
+
+  const vbEn = ARTICLES.find((a) => a.id === 'vssaa-magee-sr-girls-volleyball-media-day')!;
+  const vbZh = localizeArticle(vbEn, 'zh');
+  assert.equal(vbEn.sources, undefined);
+  assert.equal(vbEn.roster?.players.length, 13);
+  assert.equal(vbZh.roster?.players.length, 13);
+  assert.equal(vbZh.roster?.staffGroups[0]?.label, '主教练');
 });
 

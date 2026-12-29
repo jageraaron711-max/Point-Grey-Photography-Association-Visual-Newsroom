@@ -627,6 +627,7 @@ export function VssaaSectionView({
                   alt={leadArticle.imageAlt}
                   aspect="16/9"
                   sizes="(max-width: 1024px) 100vw, 58vw"
+                  fit={leadArticle.galleryFrames?.[0]?.orientation === 'portrait' ? 'contain' : 'cover'}
                   priority
                   className="transition-transform duration-500 group-hover:scale-[1.015]"
                 />
@@ -754,6 +755,7 @@ export function VssaaSectionView({
                           alt={article.imageAlt}
                           aspect="16/9"
                           sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 32vw"
+                          fit={article.galleryFrames?.[0]?.orientation === 'portrait' ? 'contain' : 'cover'}
                           className="transition-transform duration-500 group-hover:scale-[1.02]"
                         />
                       </a>

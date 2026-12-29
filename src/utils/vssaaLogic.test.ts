@@ -24,13 +24,13 @@ import {
   isActiveVssaaSchoolSlug,
 } from './vssaaLogic';
 
-test('VSSAA & School Life partition the 15 school-related articles accurately into 11 VSSAA dispatches and 4 School Life dispatches', () => {
+test('VSSAA & School Life partition the 16 school-related articles accurately into 12 VSSAA dispatches and 4 School Life dispatches', () => {
   const vssaa = getVssaaArticles(ARTICLES);
   const schoolLife = getSchoolLifeArticles(ARTICLES);
 
-  assert.equal(vssaa.length, 11);
+  assert.equal(vssaa.length, 12);
   assert.equal(schoolLife.length, 4);
-  assert.equal(vssaa.length + schoolLife.length, 15);
+  assert.equal(vssaa.length + schoolLife.length, 16);
 
   // Non-competition creative feature & student life items stay in School Life (never VSSAA)
   assert.deepEqual(
@@ -49,12 +49,12 @@ test('VSSAA & School Life partition the 15 school-related articles accurately in
   );
 });
 
-test('Point Grey holds 9 VSSAA dispatches and Magee holds Girls Hockey Media Day (Dec 4) and BCSS Swimming (Nov 6) sorted chronologically', () => {
+test('Point Grey holds 9 VSSAA dispatches and Magee holds Girls Hockey (Dec 4), Sr. Girls Volleyball (Nov 27), and BCSS Swimming (Nov 6) sorted chronologically', () => {
   const pgArticles = getVssaaArticlesForSchool(ARTICLES, 'point-grey');
   const mageeArticles = getVssaaArticlesForSchool(ARTICLES, 'magee');
 
   assert.equal(pgArticles.length, 9);
-  assert.equal(mageeArticles.length, 2);
+  assert.equal(mageeArticles.length, 3);
 
   const hockeyMediaDay = mageeArticles[0]!;
   assert.equal(hockeyMediaDay.id, 'vssaa-magee-churchill-girls-hockey-media-day');
@@ -69,7 +69,18 @@ test('Point Grey holds 9 VSSAA dispatches and Magee holds Girls Hockey Media Day
     '/campus/2026-12-04-magee-churchill-girls-hockey-media-day',
   );
 
-  const angelUnSwim = mageeArticles[1]!;
+  const srGirlsVb = mageeArticles[1]!;
+  assert.equal(srGirlsVb.id, 'vssaa-magee-sr-girls-volleyball-media-day');
+  assert.equal(srGirlsVb.sport, 'volleyball');
+  assert.equal(srGirlsVb.eventDate, '2026-11-27');
+  assert.equal(srGirlsVb.roster?.players.length, 13);
+  assert.deepEqual(srGirlsVb.roster?.staffGroups[0]?.members, ['Andrew Remedios']);
+  assert.equal(
+    getArticleCanonicalPath(srGirlsVb, 'en'),
+    '/campus/2026-11-27-magee-sr-girls-volleyball-media-day',
+  );
+
+  const angelUnSwim = mageeArticles[2]!;
   assert.equal(angelUnSwim.id, 'vssaa-magee-angel-un-swimming');
   assert.equal(angelUnSwim.sport, 'swimming');
   assert.equal(angelUnSwim.eventDate, '2026-11-06');
@@ -252,6 +263,7 @@ test('Point Grey and Magee VSSAA pages expose their curated sport sub-bar tabs a
   assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'volleyball' }).length, 5);
   assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'point-grey', sport: 'basketball' }).length, 0);
   assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'swimming' }).length, 1);
+  assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'volleyball' }).length, 1);
   assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'ice-hockey' }).length, 1);
   assert.equal(filterVssaaArticles(ARTICLES, { schoolSlug: 'magee', sport: 'basketball' }).length, 0);
 });

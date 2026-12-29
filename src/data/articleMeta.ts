@@ -388,7 +388,25 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     headlineZh: 'Magee–Churchill 女子冰球队 2026–27 赛季媒体日与完整名单',
     eventDate: '2026-12-04',
     contentType: 'photo-gallery',
-    relatedArticleIds: ['vssaa-magee-angel-un-swimming', 'campus-pg-magee-soccer'],
+    relatedArticleIds: ['vssaa-magee-sr-girls-volleyball-media-day', 'vssaa-magee-angel-un-swimming'],
+  },
+
+  'vssaa-magee-sr-girls-volleyball-media-day': {
+    slug: '2026-11-27-magee-sr-girls-volleyball-media-day',
+    primarySection: 'vssaa',
+    schools: ['magee'],
+    competition: 'VSSAA',
+    sport: 'volleyball',
+    division: 'Senior Girls Volleyball',
+    divisionZh: '高年级女子排球',
+    ageLevel: 'senior',
+    genderCategory: 'girls',
+    season: '2026–27',
+    headlineEn: 'Magee Senior Girls Volleyball 2026–27 Media Day & Roster',
+    headlineZh: 'Magee 中学高年级女子排球队 2026–27 赛季媒体日与完整名单',
+    eventDate: '2026-11-27',
+    contentType: 'photo-gallery',
+    relatedArticleIds: ['vssaa-magee-churchill-girls-hockey-media-day', 'vssaa-magee-angel-un-swimming'],
   },
 
   'pro-vancouver-canadians-g2': {

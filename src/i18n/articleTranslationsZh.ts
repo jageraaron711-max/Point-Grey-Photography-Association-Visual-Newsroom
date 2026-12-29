@@ -1508,4 +1508,54 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     },
     footerByline: '摄影与报道：Daisy Chan',
   },
+
+  'vssaa-magee-sr-girls-volleyball-media-day': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 高年级女子排球媒体日',
+    headline: 'Magee 中学高年级女子排球队 2026–27 赛季媒体日与完整名单',
+    deck: 'Magee 中学高年级女子排球队（@magee_sr.girlsvball）在红色灯光体育馆完成的 2026–27 赛季媒体日人像拍摄，由 1 号 K. Chan 与 9 号 C. Chang 出镜，附新赛季完整名单。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Daisy Chan / PGPA 视觉新闻社',
+    photoCaption: 'Magee 中学高年级女子排球队 1 号 K. Chan 与 9 号 C. Chang 在 2026–27 赛季媒体日红光球网下留影。',
+    topics: ['VSSAA', '排球', 'Magee 中学'],
+    body: [
+      'Magee 中学高年级女子排球队（@magee_sr.girlsvball）身着黑红配色 Magee 球衣，在红色灯光映照下的体育馆球网前完成 2026–27 赛季媒体日拍摄。',
+      '新赛季 Magee 狮子队高年级女排由 Andrew Remedios 执教，大名单共包含 13 名球员。',
+    ],
+    roster: {
+      kicker: '2026–27 赛季阵容名单',
+      title: 'Magee 中学高年级女子排球队',
+      subtitle: 'Magee Lions · @magee_sr.girlsvball',
+      playersHeading: '球员名单（13 人）',
+      players: [
+        { number: '1', name: 'K. Chan' },
+        { number: '2', name: 'P. Peixoto' },
+        { number: '3', name: 'Z. Zhao' },
+        { number: '5', name: 'P. Liou' },
+        { number: '6', name: 'D. Chan' },
+        { number: '7', name: 'L. Rezaei' },
+        { number: '9', name: 'C. Chang' },
+        { number: '10', name: 'M. Zhang' },
+        { number: '11', name: 'S. Foster' },
+        { number: '13', name: 'P. Hernández' },
+        { number: '16', name: 'C. Zhang' },
+        { number: '18', name: 'V. Leung' },
+        { number: '22', name: 'A. Villanueva' },
+      ],
+      staffGroups: [
+        {
+          label: '主教练',
+          members: ['Andrew Remedios'],
+        },
+      ],
+    },
+    galleryFrames: {
+      'magee-sr-vb-media-day-duo': {
+        caption: 'Magee 狮子队高年级女排 1 号 K. Chan 与 9 号 C. Chang 在红色灯光的体育馆球网下摆出默契造型完成媒体日拍摄。',
+        exif: 'Canon EOS 50D · EF 50mm f/1.4 USM · 50mm · f/5.6 · 1/160s · ISO 400 · 2026 年 11 月 27 日',
+        photographer: 'Daisy Chan',
+      },
+    },
+    footerByline: '摄影与报道：Daisy Chan',
+  },
 };
