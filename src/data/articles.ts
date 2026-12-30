@@ -355,7 +355,7 @@ const RAW_ARTICLES: RawArticle[] = [
     placement: 'hero',
     body: [
       'When November twilight settles over Burnaby’s Swangard Stadium, the North Shore peaks fade into slate blue behind the west touchline while the floodlights take over the pitch. For Leg 1 of the 2026 Northern Super League Playoff Semifinals, Vancouver Rise FC welcomed Montréal Roses FC into an electric home bowl where every challenge carried knockout weight.',
-      'Montréal capitalized early on clinical transitions. Elyse Bennett opened the scoring in the 12th minute, and Marie-Yasmine Alidou doubled the visitors’ advantage on the half-hour mark before Lisa Pechersky added a third in the 73rd minute to hand Montréal a 3–0 first-leg cushion.',
+      'Montréal capitalized early on clinical transitions. According to official Northern Super League match records, Elyse Bennett opened the scoring in the 11th minute, Marie-Yasmine Alidou doubled the visitors’ advantage in the 30th minute, and Lisa Pechersky added a third in the 72nd minute (listed as 73’ in Vancouver Rise’s recap) to hand Montréal a 3–0 first-leg cushion.',
       'Yet the scoreline alone never tells the full physical narrative from pitch level. Across ninety relentless minutes, Vancouver Rise FC fought for every blade of grass—sliding in cleanly along the “Stronger by Nature” touchline boards, contesting midfield possession shoulder-to-shoulder through Nikki Stanton (#7), and attacking airborne balls under the dark Burnaby sky.',
       'Spanning the shift from soft coastal dusk to crisp night floodlights, this four-frame touchline study captures the poise, grit, and high-tempo battles of Vancouver Rise FC’s semifinal night at Swangard Stadium.',
     ],
@@ -2123,7 +2123,7 @@ const RAW_ARTICLES: RawArticle[] = [
     placement: 'channel-compact',
     body: [
       'Under driving November sun-showers and shifting coastal skies at Jericho Turf on Thursday, November 6, 2025, 2A Point Grey Secondary Senior Boys Soccer went toe to toe with 3A Killarney Cougars in the VSSAA Championship Final, falling narrowly 1–2 after striking home a free-kick goal.',
-      'Despite stepping up a tier against 3A opposition in pouring rain, the Greyhounds matched Killarney’s physicality from first whistle to final—battling shoulder to shoulder along the drenched touchline and converting from a set piece to make it a one-goal final. Although the archived league sheet listed 0–2, pitchside coverage confirmed Point Grey’s free-kick tally in the 1–2 final.',
+      'Despite stepping up a tier against 3A opposition in pouring rain, the Greyhounds matched Killarney’s physicality from first whistle to final—battling shoulder to shoulder along the drenched touchline and converting from a set piece to make it a one-goal final. While the archived VSSAA league listing records 0–2, PGPA’s pitchside notes recorded a 1–2 final with a Point Grey free-kick goal, pending official scorebook confirmation.',
       'Three frames capture the full arc of championship afternoon at Jericho: a rain-streaked touchline tangle with Killarney #23 in bright backlit downpour, the Cougars lifting the trophy along the umbrella-lined sideline, and Point Grey’s squad standing proudly together beneath the glowing floodlights at dusk.',
     ],
     galleryFrames: [
@@ -2850,28 +2850,28 @@ const RAW_ARTICLES: RawArticle[] = [
     id: 'pro-vancouver-canadians-aug14',
     channel: 'pro-sports',
     categoryLabel: 'Pro Sports',
-    seriesLabel: 'NWL · Aug 14 Night Game',
+    seriesLabel: 'NWL · Aug 14 Matchup',
     headline: 'Down to the Final Out at The Nat: Tri-City Edge Vancouver Canadians 5–4 Before 5,750 Fans',
-    deck: 'A night after Vancouver’s 14–4 rout, the Canadians rallied late beneath the Nat Bailey floodlights on Friday, August 14 before Tri-City held on 5–4—five widescreen frames by Aaron Peng.',
+    deck: 'A day after Vancouver’s 14–4 rout, Jean Joseph’s sixth-inning two-run homer briefly lifted the Canadians before Tri-City rallied to hold on 5–4 on Friday, August 14—five widescreen frames by Aaron Peng.',
     author: 'Aaron Peng',
     authorRole: 'Baseball & Sideline Photography · PGPA Visual Newsroom',
     minutesAgo: 96,
     readMinutes: 4,
     mediaBadge: 'Photo Essay',
     imageUrl: IMG.vcAug14HomePlate,
-    imageAlt: 'High-angle night view of home plate at Rogers Field at Nat Bailey Stadium as a Vancouver Canadians batter coils into his swing before a packed grandstand against the Tri-City Dust Devils',
+    imageAlt: 'High-angle view of home plate at Rogers Field at Nat Bailey Stadium as a Vancouver Canadians batter coils into his swing before a packed grandstand against the Tri-City Dust Devils',
     preserveAspectRatio: true,
     photoCredit: 'Photo by Aaron Peng / PGPA Visual Newsroom · Nat Bailey Stadium',
-    photoCaption: 'Friday night lights at Rogers Field: a Vancouver Canadians batter digs in over home plate before 5,750 fans during the tense 4–5 clash against Tri-City on August 14.',
+    photoCaption: 'Friday baseball at Rogers Field: a Vancouver Canadians batter digs in over home plate before 5,750 fans during the tense 4–5 clash against Tri-City on August 14.',
     topics: ['Vancouver Canadians', 'Baseball'],
     placement: 'channel-compact',
     body: [
-      'Twenty-four hours after erupting for fourteen runs, the Vancouver Canadians returned to Rogers Field at Nat Bailey Stadium on Friday, August 14, 2026, for a taut one-run battle with the Tri-City Dust Devils in front of 5,750 packed-in Friday-night supporters.',
-      'Unlike Thursday’s late blowout, every pitch and baserunner carried razor-thin stakes. Tri-City grabbed the momentum behind Jean Joseph’s sixth-inning two-run homer and three-RBI night, while Vancouver matched the Dust Devils hit for hit (7–7) and kept pressing through the middle and late innings before Tri-City’s bullpen locked down a narrow 5–4 final.',
-      'Photographed in crisp 16:9 widescreen from the elevated Nat Bailey stands by Aaron Peng, this five-frame sequence moves across every zone of the ballpark: a loaded home-plate duel under the grandstand glow, pitcher #25 and first baseman #3 tracking Tri-City runner #19 off the bag, a clean outfield relay heave across striped grass, a solitary dusk spotlight bisecting the pitcher’s mound, and three white-jersey Canadians outfielders leaping into a synchronized chest bump against the dark green wall.',
+      'Twenty-four hours after erupting for fourteen runs, the Vancouver Canadians returned to Rogers Field at Nat Bailey Stadium on Friday, August 14, 2026, for a taut one-run battle with the Tri-City Dust Devils in front of 5,750 supporters.',
+      'Unlike Thursday’s late blowout, every pitch and baserunner carried razor-thin stakes. Jean Joseph gave Vancouver a 2–1 lead in the sixth inning with a two-run home run as part of a three-RBI performance, and the Canadians matched the Dust Devils hit for hit (7–7) before Tri-City rallied and its bullpen held on for a narrow 5–4 final.',
+      'Photographed in crisp 16:9 widescreen from the elevated Nat Bailey stands by Aaron Peng, this five-frame sequence moves across every zone of the ballpark: a loaded home-plate duel in front of the grandstand, pitcher #25 and first baseman #3 tracking Tri-City runner #19 off the bag, a clean outfield relay heave across striped grass, a sharp shaft of stadium light across the pitcher’s mound, and three white-jersey Canadians outfielders leaping into a synchronized chest bump against the dark green wall.',
     ],
     pullQuote: {
-      text: 'One-run Friday baseball at The Nat—5,750 fans leaning over the backstop, striped outfield grass under the towers, and every inch fought to the final out.',
+      text: 'One-run Friday baseball at The Nat—5,750 fans leaning over the backstop, striped outfield grass, and every inch fought to the final out.',
       attribution: 'Aaron Peng · Aug 14 at Nat Bailey Stadium',
     },
     galleryFrames: [
@@ -2902,7 +2902,7 @@ const RAW_ARTICLES: RawArticle[] = [
       {
         id: 'vc-aug14-mound-dusk',
         imageUrl: IMG.vcAug14MoundDusk,
-        caption: 'Command at dusk: a shaft of stadium light cuts across the green turf toward the dirt mound as the Canadians starter checks his sign.',
+        caption: 'Command on the mound: a bright shaft of light cuts across the green turf toward the dirt mound as the Canadians starter checks his sign.',
         photographer: 'Aaron Peng',
         exif: 'Nat Bailey Stadium · Aug 14, 2026 · Pitching Mound',
         orientation: 'landscape',
@@ -3063,8 +3063,8 @@ const RAW_ARTICLES: RawArticle[] = [
     placement: 'channel-compact',
     body: [
       'Postseason baseball at Rogers Field at Nat Bailey Stadium carries its own unmistakable cadence: the wooden clap of a packed red-and-white grandstand, the hand-hung numbers on the dark-green outfield wall, and cream “The Nat” jerseys stitched with the ballpark’s 75th-anniversary patch. Game 1 of the 2026 Northwest League Championship Series against the Eugene Emeralds delivered all of it in a single three-hour thriller.',
-      'Eugene struck first, hanging two runs in the second inning and another in the third on the manual scoreboard to quiet the home crowd at 3–0. Vancouver stayed patient through the middle frames until the bottom of the fifth, when Austin Smith hammered a two-out, 392-foot grand slam into the September night to flip the game 5–3.',
-      'Neither side blinked. After Eugene surged back ahead 7–5 in the top of the sixth, the Canadians answered immediately in the home half—David Calabrese’s RBI triple followed by back-to-back doubles from Jaxson West and JoJo Parker tying the opener at 7–7 and bringing all of Nat Bailey to its feet.',
+      'Eugene struck first, hanging two runs in the second inning and another in the third on the manual scoreboard to quiet the home crowd at 3–0. Maddox Latta put Vancouver on the board with a bottom-of-the-third sacrifice fly (1–3), setting the stage for the bottom of the fifth, when Austin Smith hammered a two-out, 392-foot grand slam into the September night to flip the game 5–3.',
+      'Neither side blinked. After Eugene surged back ahead 7–5 in the top of the sixth, the Canadians answered immediately in the home half—David Calabrese led off with a triple, followed by back-to-back doubles from Jaxson West and JoJo Parker tying the opener at 7–7 and bringing all of Nat Bailey to its feet.',
       'In the bottom of the eighth, Ryan Sprock lifted the decisive go-ahead sacrifice fly to score West, before Bradley Wilson fanned two in a crisp ninth-inning save to seal the 8–7 Game 1 victory. From tense at-bats in front of the grandstand to the floodlit dugout roar at the final out, these three frames trace the momentum swings of opening night.',
     ],
     pullQuote: {
@@ -3215,7 +3215,7 @@ const RAW_ARTICLES: RawArticle[] = [
     categoryLabel: 'Pro Sports',
     seriesLabel: 'NWL Champions · Game 3',
     headline: 'David Calabrese’s two-out 9th-inning homer sparks Vancouver Canadians’ 9–8 12-inning comeback sweep in Eugene',
-    deck: 'Down to their final out trailing 7–5 at PK Park on September 11, David Calabrese launched a 103.3-mph, 412-foot two-run home run off Liam Simon to tie Game 3 before Ryan Sprock’s 12th-inning RBI single sealed Vancouver’s sixth Northwest League championship.',
+    deck: 'Down to their final out trailing 7–5 at PK Park on September 11, David Calabrese launched a 103.3-mph, 412-foot two-run home run off Liam Simon to tie Game 3 before Ryan Sprock’s 12th-inning RBI single sealed Vancouver’s sixth Northwest League championship since affiliating with Toronto in 2011.',
     author: 'Aaron Peng',
     authorRole: 'Baseball & Sideline Reporting · PGPA Visual Newsroom',
     minutesAgo: 92,
@@ -3224,18 +3224,18 @@ const RAW_ARTICLES: RawArticle[] = [
     imageUrl: IMG.vcG3CalabreseSwing,
     imageAlt: 'Vancouver Canadians outfielder David Calabrese swinging at a 0-1 pitch from Eugene Emeralds pitcher Liam Simon with two outs in the top of the 9th inning of Game 3 of the 2026 Northwest League Championship Series at PK Park',
     preserveAspectRatio: true,
-    photoCredit: 'Broadcast Video: MiLB.TV · Report by Aaron Peng / PGPA Visual Newsroom',
+    photoCredit: 'Broadcast Video: MiLB.TV · Report & video edits by Aaron Peng / PGPA Visual Newsroom',
     photoCaption: 'Down to the final out: David Calabrese (#24) connects on an 0–1 pitch from Eugene’s Liam Simon (#45) in the top of the 9th, sending a 103.3-mph, 412-foot shot to dead center to tie Game 3 at 7–7.',
     topics: ['Vancouver Canadians', 'Baseball'],
     placement: 'channel-compact',
     body: [
-      'After walking off Game 2 at Rogers Field at Nat Bailey Stadium to seize a 2–0 series lead, the Vancouver Canadians flew south to Eugene’s PK Park on September 11, 2026 needing one more win to claim the franchise’s sixth Northwest League championship. For seven innings, the Emeralds looked determined to force a Game 4—building a 7–3 cushion late into the Friday night air.',
+      'After walking off Game 2 at Rogers Field at Nat Bailey Stadium on Gable Mitchell’s 10th-inning sacrifice fly to seize a 2–0 series lead, the Vancouver Canadians flew south to Eugene’s PK Park on September 11, 2026 needing one more win to claim their sixth Northwest League championship since affiliating with the Toronto Blue Jays in 2011 (and second in the High-A era). For seven innings, the Emeralds looked determined to force a Game 4—building a 7–3 cushion late into the Friday night air.',
       'Vancouver refused to fold. Scratching across a run in the eighth and another in the ninth to trim the deficit to 7–5, the Canadians stood down to their final out in the top of the ninth with the tying run at the plate and a runner aboard at second base. On an 0–1 offering from Eugene right-hander Liam Simon (#45), Canadian-born outfielder David Calabrese (#24) turned on the pitch—crushing a 103.3-mph drive 412 feet over center fielder Jose Ortiz and beyond the yellow wall to deadlock the game at 7–7.',
       'Captured in the two MiLB.TV broadcast clips above, the comeback hinged on back-to-back clutch swings across three extra-inning frames. In Clip 1 (0:25), Calabrese pointed skyward rounding first base as the Vancouver dugout erupted along the railing before slapping hands with his teammate at home plate to tie the night at 7–7.',
       'The drama reached its peak in extras. After both clubs traded a run in the 10th and pitched a scoreless 11th, Clip 2 (0:19) captures Ryan Sprock ambushing the very first pitch of the top of the 12th from Nabholz, rifling a clean RBI single up the middle into center field. Center fielder Jose Ortiz fired home, but ghost runner JoJo Parker (#13) dove headfirst just ahead of the tag to put Vancouver up 9–8 before Jack Eshleman locked down the bottom half to complete a 3–0 sweep and claim the 2026 Northwest League championship.',
     ],
     pullQuote: {
-      text: '103.3 off the bat to tie it in the ninth, and a first-pitch laser up the middle in the twelfth—two unforgettable swings sealed Vancouver’s sixth Northwest League championship in Eugene.',
+      text: '103.3 off the bat to tie it in the ninth, and a first-pitch laser up the middle in the twelfth—two unforgettable swings sealed Vancouver’s sixth Northwest League title since 2011 in Eugene.',
       attribution: 'PGPA Baseball Desk · Sep 11 at PK Park',
     },
     videoMeta: {
@@ -3743,7 +3743,12 @@ export const ARTICLES: Article[] = RAW_ARTICLES.map((article) => {
     sources: meta?.sources,
     correction: meta?.correctionEn,
     relatedArticleIds: meta?.relatedArticleIds,
-    photographers: framePhotographers.length > 0 ? framePhotographers : [article.author],
+    photographers:
+      meta?.photographers !== undefined
+        ? meta.photographers
+        : framePhotographers.length > 0
+          ? framePhotographers
+          : [article.author],
     galleryFrames: article.galleryFrames?.map((frame) => ({
       ...frame,
       alt: frame.alt ?? frame.caption,

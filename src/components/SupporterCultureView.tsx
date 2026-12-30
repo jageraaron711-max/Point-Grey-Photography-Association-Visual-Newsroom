@@ -22,6 +22,7 @@ import {
   getSupporterFeatureHref,
   getSupporterTopicHref,
 } from '../utils/router';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { EditorialImage } from './EditorialImage';
 
 interface SupporterCultureViewProps {
@@ -60,30 +61,7 @@ export function SupporterCultureView({
       typeof window !== 'undefined' && window.location.origin
         ? `${window.location.origin}${path}`
         : path;
-    let ok = false;
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(absoluteUrl);
-        ok = true;
-      }
-    } catch {
-      // Fallback below
-    }
-    if (!ok) {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = absoluteUrl;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        ok = document.execCommand('copy');
-        document.body.removeChild(textarea);
-      } catch {
-        ok = false;
-      }
-    }
+    const ok = await copyTextToClipboard(absoluteUrl);
     if (ok) {
       setCopiedFeatureUrl(true);
       window.setTimeout(() => setCopiedFeatureUrl(false), 2200);

@@ -87,7 +87,69 @@ export const CONTACT_TOPICS: ContactTopicMeta[] = [
 
 export const LEGACY_SUBSCRIBERS_STORAGE_KEY = 'pg_visual_newsroom_subscribers_v1';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Strict single-recipient email check (rejects header injection chars, schemes, commas, semicolons, spaces)
+const SINGLE_EMAIL_PATTERN = /^[^\s@,;:<>?"'\r\n]+@[^\s@,;:<>?"'\r\n]+\.[^\s@,;:<>?"'\r\n]{2,}$/;
+
+export function isValidSingleEmail(value: string | null | undefined): boolean {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed || trimmed.length > 254) return false;
+  if (/[\r\n,;:<>?]/.test(trimmed)) return false;
+  return SINGLE_EMAIL_PATTERN.test(trimmed);
+}
+
+export function isSafeHttpUrl(value: string | null | undefined): boolean {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function parseStrictPositiveInt(value: string | number | null | undefined): number | undefined {
+  if (typeof value === 'number') {
+    return Number.isInteger(value) && value >= 1 ? value : undefined;
+  }
+  const trimmed = (value ?? '').trim();
+  if (!/^\d+$/.test(trimmed)) return undefined;
+  const num = Number.parseInt(trimmed, 10);
+  return Number.isSafeInteger(num) && num >= 1 ? num : undefined;
+}
+
+/**
+ * Synchronizes ?frame=N inside an HTTP(S) reference URL with the Frame # field so the URL
+ * and the Frame line inside generated templates never contradict each other.
+ */
+export function syncFrameInReferenceUrl(rawUrl: string, frameNumber?: number): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || !isSafeHttpUrl(trimmed)) return rawUrl;
+  try {
+    const url = new URL(trimmed);
+    // Do not inject ?frame into video clip URLs or poster URLs unless already using frame
+    if (url.searchParams.has('clip')) return trimmed;
+    if (frameNumber && frameNumber >= 1) {
+      url.searchParams.set('frame', String(frameNumber));
+    } else {
+      url.searchParams.delete('frame');
+    }
+    return url.toString();
+  } catch {
+    return rawUrl;
+  }
+}
+
+export function extractFrameFromReferenceUrl(rawUrl: string): number | undefined {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || !isSafeHttpUrl(trimmed)) return undefined;
+  try {
+    const url = new URL(trimmed);
+    return parseStrictPositiveInt(url.searchParams.get('frame'));
+  } catch {
+    return undefined;
+  }
+}
 
 export function getPublicEditorialEmail(override?: string): string | null {
   const raw =
@@ -99,10 +161,26 @@ export function getPublicEditorialEmail(override?: string): string | null {
         : '';
 
   const trimmed = (raw ?? '').trim();
-  if (!trimmed || !EMAIL_PATTERN.test(trimmed)) {
+  if (!isValidSingleEmail(trimmed)) {
     return null;
   }
   return trimmed;
+}
+
+/**
+ * Optional compliance switch for public builds: when VITE_HIDE_UNVERIFIED_BROADCAST_MEDIA=true,
+ * embedded third-party broadcast video players are hidden while keeping text dispatches and
+ * official MiLB links intact. Defaults to false.
+ */
+export function isBroadcastMediaHidden(override?: string): boolean {
+  const raw =
+    override !== undefined
+      ? override
+      : (typeof import.meta !== 'undefined'
+          ? (import.meta as { env?: Record<string, string | undefined> }).env
+              ?.VITE_HIDE_UNVERIFIED_BROADCAST_MEDIA
+          : undefined) ?? '';
+  return raw.trim().toLowerCase() === 'true';
 }
 
 export function isValidContactTopic(value: string | null | undefined): value is ContactTopicId {
@@ -113,13 +191,20 @@ export function buildContactHref(options: {
   topic?: ContactTopicId;
   url?: string;
   frame?: number;
+  clip?: number;
   locale?: Locale;
 }): string {
   const base = options.locale === 'zh' ? '/zh/contact' : '/contact';
   const params = new URLSearchParams();
   if (options.topic) params.set('topic', options.topic);
-  if (options.url?.trim()) params.set('url', options.url.trim());
-  if (options.frame && options.frame >= 1) params.set('frame', String(options.frame));
+  if (options.url?.trim() && isSafeHttpUrl(options.url.trim())) {
+    params.set('url', options.url.trim());
+  }
+  if (options.clip && options.clip >= 1) {
+    params.set('clip', String(options.clip));
+  } else if (options.frame && options.frame >= 1) {
+    params.set('frame', String(options.frame));
+  }
   const qs = params.toString();
   return qs ? `${base}?${qs}` : base;
 }
@@ -129,6 +214,8 @@ export interface InquiryTemplateOptions {
   locale: Locale;
   referenceUrl?: string;
   frameNumber?: number;
+  clipNumber?: number;
+  note?: string;
 }
 
 export function buildInquirySubject(topic: ContactTopicId, locale: Locale): string {
@@ -137,18 +224,27 @@ export function buildInquirySubject(topic: ContactTopicId, locale: Locale): stri
 }
 
 export function buildInquiryBody(options: InquiryTemplateOptions): string {
-  const { topic, locale, referenceUrl, frameNumber } = options;
+  const { topic, locale, referenceUrl, frameNumber, clipNumber, note } = options;
+  const trimmedRef = referenceUrl?.trim() ?? '';
+  const safeRef = trimmedRef && isSafeHttpUrl(trimmedRef) ? trimmedRef : '';
   const refLine =
-    referenceUrl?.trim() ||
+    safeRef ||
     (locale === 'zh' ? '（请粘贴报道或海报链接）' : '(paste article or poster URL)');
-  const frameLine =
-    frameNumber && frameNumber >= 1
+
+  const mediaLine =
+    clipNumber && clipNumber >= 1
       ? locale === 'zh'
-        ? `第 ${frameNumber} 帧`
-        : `Frame ${frameNumber}`
-      : locale === 'zh'
-        ? '（如适用，请注明图片序号或海报编号）'
-        : '(frame number or poster code, if applicable)';
+        ? `视频片段 ${clipNumber}`
+        : `Video Clip ${clipNumber}`
+      : frameNumber && frameNumber >= 1
+        ? locale === 'zh'
+          ? `第 ${frameNumber} 帧`
+          : `Frame ${frameNumber}`
+        : locale === 'zh'
+          ? '（如适用，请注明图片序号、视频片段或海报编号）'
+          : '(frame number, video clip, or poster code, if applicable)';
+
+  const cleanNote = note?.trim() ?? '';
 
   if (locale === 'zh') {
     const detailPrompt: Record<ContactTopicId, string> = {
@@ -163,11 +259,20 @@ export function buildInquiryBody(options: InquiryTemplateOptions): string {
     };
 
     const lines = [`主题：${buildInquirySubject(topic, 'zh')}`];
-    if (topic === 'correction' || topic === 'licensing' || topic === 'removal' || topic === 'media-verification') {
+    if (
+      topic === 'correction' ||
+      topic === 'licensing' ||
+      topic === 'removal' ||
+      topic === 'media-verification'
+    ) {
       lines.push(`相关链接：${refLine}`);
-      lines.push(`涉及图片/帧号：${frameLine}`);
+      lines.push(`涉及图片/帧号/片段：${mediaLine}`);
     }
-    lines.push(detailPrompt[topic], '', '回复联系邮箱或姓名（选填）：');
+    lines.push(detailPrompt[topic]);
+    if (cleanNote) {
+      lines.push(cleanNote);
+    }
+    lines.push('', '回复联系邮箱或姓名（选填）：');
     return lines.join('\n');
   }
 
@@ -183,11 +288,20 @@ export function buildInquiryBody(options: InquiryTemplateOptions): string {
   };
 
   const lines = [`Subject: ${buildInquirySubject(topic, 'en')}`];
-  if (topic === 'correction' || topic === 'licensing' || topic === 'removal' || topic === 'media-verification') {
+  if (
+    topic === 'correction' ||
+    topic === 'licensing' ||
+    topic === 'removal' ||
+    topic === 'media-verification'
+  ) {
     lines.push(`Reference URL: ${refLine}`);
-    lines.push(`Frame / Poster Code: ${frameLine}`);
+    lines.push(`Frame / Clip / Poster Code: ${mediaLine}`);
   }
-  lines.push(detailPrompt[topic], '', 'Preferred reply contact (optional):');
+  lines.push(detailPrompt[topic]);
+  if (cleanNote) {
+    lines.push(cleanNote);
+  }
+  lines.push('', 'Preferred reply contact (optional):');
   return lines.join('\n');
 }
 
@@ -195,9 +309,10 @@ export function buildEditorialMailto(
   email: string,
   options: InquiryTemplateOptions,
 ): string {
+  const safeEmail = isValidSingleEmail(email) ? email.trim() : '';
   const subject = encodeURIComponent(buildInquirySubject(options.topic, options.locale));
   const body = encodeURIComponent(buildInquiryBody(options));
-  return `mailto:${email}?subject=${subject}&body=${body}`;
+  return `mailto:${safeEmail}?subject=${subject}&body=${body}`;
 }
 
 export interface ContributorApplicationInput {
@@ -248,13 +363,14 @@ export function buildContributorMailto(
   input: ContributorApplicationInput,
   locale: Locale,
 ): string {
+  const safeEmail = isValidSingleEmail(email) ? email.trim() : '';
   const subject = encodeURIComponent(
     locale === 'zh'
       ? `[PGPA 学生摄影师申请] ${input.school.trim() || 'Vancouver'} — ${input.preferredName.trim() || '申请人'}`
       : `[PGPA Student Photographer Network] ${input.school.trim() || 'Vancouver'} — ${input.preferredName.trim() || 'Applicant'}`,
   );
   const body = encodeURIComponent(buildContributorApplicationBody(input, locale));
-  return `mailto:${email}?subject=${subject}&body=${body}`;
+  return `mailto:${safeEmail}?subject=${subject}&body=${body}`;
 }
 
 export interface StorageLike {

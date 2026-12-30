@@ -1,7 +1,9 @@
 import type { Article, Locale, PosterEdition } from '../types/editorial';
+import { IMAGE_MANIFEST } from '../data/imageManifest';
 import {
   getAllAuthors,
   getArticleCanonicalPath,
+  getAuthorHref,
   getContributeHref,
   getLocalizedPath,
   getPosterCanonicalPath,
@@ -33,7 +35,12 @@ export const HOME_META_DESCRIPTION_EN =
 export const HOME_META_DESCRIPTION_ZH =
   '独立视觉新闻出版物，记录大温哥华地区的职业体育、大学体育、校园活动与社区故事。';
 
-const DEFAULT_OG_IMAGE = '/assets/aistudio/b4df300e7e1f79812ec1845d957f863b_b3800a46.jpg';
+export const DEFAULT_OG_IMAGE = '/assets/pgpa-share-card.png';
+export const DEFAULT_OG_IMAGE_WIDTH = 1200;
+export const DEFAULT_OG_IMAGE_HEIGHT = 630;
+export const DEFAULT_OG_IMAGE_ALT_EN =
+  'PGPA Visual Newsroom — Youth-led visual journalism across Metro Vancouver';
+export const DEFAULT_OG_IMAGE_ALT_ZH = 'PGPA 视觉新闻社 — 大温哥华青年视觉新闻出版物';
 const OFFICIAL_LOGO_PATH = '/favicon-192x192.png';
 
 export type RobotsDirective = 'index, follow' | 'noindex, follow' | 'noindex, nofollow';
@@ -47,6 +54,10 @@ export interface PageSeoMeta {
   ogSiteName: string;
   ogLocale: 'en_CA' | 'zh_CN';
   ogImage: string;
+  ogImageAlt: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageType?: string;
   ogType: 'website' | 'article';
   robots: RobotsDirective;
   jsonLd: Record<string, unknown>;
@@ -57,7 +68,9 @@ export interface PageSeoMeta {
  * are treated as thin archive pages: kept accessible with rel="follow" so
  * crawlers discover the full story, while marked noindex and excluded from the sitemap.
  */
-export function isAuthorProfileIndexable(author: Pick<AuthorProfile, 'articles' | 'posters'>): boolean {
+export function isAuthorProfileIndexable(
+  author: Pick<AuthorProfile, 'articles' | 'posters'>,
+): boolean {
   return author.articles.length + author.posters.length >= 2;
 }
 
@@ -66,6 +79,79 @@ function toAbsoluteUrl(pathOrUrl: string, origin: string): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
   const cleanPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
   return `${cleanOrigin}${cleanPath}`;
+}
+
+function inferImageMimeType(pathOrUrl: string): string {
+  const lower = pathOrUrl.toLowerCase();
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  return 'image/jpeg';
+}
+
+function resolveOgImageMeta(
+  imagePath: string | undefined,
+  alt: string | undefined,
+  locale: Locale,
+  origin: string,
+): {
+  ogImage: string;
+  ogImageAlt: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageType: string;
+} {
+  const chosenPath = imagePath?.trim() || DEFAULT_OG_IMAGE;
+  const isDefault = chosenPath === DEFAULT_OG_IMAGE;
+  const manifestEntry = IMAGE_MANIFEST[chosenPath];
+  const fallbackAlt = locale === 'zh' ? DEFAULT_OG_IMAGE_ALT_ZH : DEFAULT_OG_IMAGE_ALT_EN;
+
+  return {
+    ogImage: toAbsoluteUrl(chosenPath, origin),
+    ogImageAlt: (alt?.trim() || fallbackAlt).slice(0, 220),
+    ogImageWidth: isDefault ? DEFAULT_OG_IMAGE_WIDTH : manifestEntry?.width,
+    ogImageHeight: isDefault ? DEFAULT_OG_IMAGE_HEIGHT : manifestEntry?.height,
+    ogImageType: inferImageMimeType(chosenPath),
+  };
+}
+
+/**
+ * Keeps HTML <title> concise for SERP display without modifying visible article headlines.
+ */
+export function formatSeoTitle(primary: string, brand: string, locale: Locale): string {
+  const cleanPrimary = primary.trim();
+  const suffix = ` — ${brand}`;
+  const maxTotal = locale === 'zh' ? 46 : 78;
+  if (cleanPrimary.length + suffix.length <= maxTotal) {
+    return `${cleanPrimary}${suffix}`;
+  }
+  const budget = Math.max(24, maxTotal - suffix.length - 1);
+  if (locale === 'zh') {
+    return `${cleanPrimary.slice(0, budget).replace(/[，、：；\s]+$/, '')}…${suffix}`;
+  }
+  const sliced = cleanPrimary.slice(0, budget);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace > 18 ? sliced.slice(0, lastSpace) : sliced;
+  return `${trimmed.replace(/[,:;—–-\s]+$/, '')}…${suffix}`;
+}
+
+/**
+ * Keeps meta descriptions within search-snippet bounds without hard mid-word truncation.
+ */
+export function formatSeoDescription(raw: string, locale: Locale): string {
+  const clean = raw.replace(/\s+/g, ' ').trim();
+  const maxLen = locale === 'zh' ? 115 : 165;
+  if (clean.length <= maxLen) return clean;
+  if (locale === 'zh') {
+    return `${clean.slice(0, maxLen - 1).replace(/[，、：；\s]+$/, '')}…`;
+  }
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace > 60 ? sliced.slice(0, lastSpace) : sliced;
+  return `${trimmed.replace(/[,:;—–-\s]+$/, '')}…`;
+}
+
+function getArticleSchemaType(article: Article): 'NewsArticle' | 'Article' {
+  return article.contentType === 'match-report' ? 'NewsArticle' : 'Article';
 }
 
 function buildAuthorDescription(
@@ -163,6 +249,7 @@ export function computePageSeoMeta(params: {
   const defaultDesc = isZh ? HOME_META_DESCRIPTION_ZH : HOME_META_DESCRIPTION_EN;
   const localizedArticles = isZh ? articlesZh : articlesEn;
   const localizedPosters = isZh ? postersZh : postersEn;
+  const defaultOgMeta = resolveOgImageMeta(DEFAULT_OG_IMAGE, undefined, locale, origin);
 
   const publisherOrg = {
     '@type': 'Organization',
@@ -204,14 +291,16 @@ export function computePageSeoMeta(params: {
       const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
       const alternateEnUrl = toAbsoluteUrl(enPath, origin);
       const alternateZhUrl = toAbsoluteUrl(zhPath, origin);
-      const ogImage = toAbsoluteUrl(article.imageUrl, origin);
+      const ogMeta = resolveOgImageMeta(article.imageUrl, article.imageAlt, locale, origin);
+      const authorUrl = toAbsoluteUrl(getAuthorHref(article.author, locale), origin);
+      const seoDescription = formatSeoDescription(article.deck, locale);
 
       const jsonLd: Record<string, unknown> = {
         '@context': 'https://schema.org',
-        '@type': 'NewsArticle',
+        '@type': getArticleSchemaType(article),
         headline: article.headline,
-        description: article.deck,
-        image: [ogImage],
+        description: seoDescription,
+        image: [ogMeta.ogImage],
         url: canonicalUrl,
         mainEntityOfPage: {
           '@type': 'WebPage',
@@ -221,6 +310,7 @@ export function computePageSeoMeta(params: {
         author: {
           '@type': 'Person',
           name: article.author,
+          url: authorUrl,
         },
         publisher: publisherOrg,
         inLanguage: isZh ? 'zh-CN' : 'en-CA',
@@ -241,14 +331,14 @@ export function computePageSeoMeta(params: {
       }
 
       return {
-        title: `${article.headline} — ${siteTitleBrand}`,
-        description: article.deck,
+        title: formatSeoTitle(article.headline, siteTitleBrand, locale),
+        description: seoDescription,
         canonicalUrl,
         alternateEnUrl,
         alternateZhUrl,
         ogSiteName: PREFERRED_SITE_NAME,
         ogLocale,
-        ogImage,
+        ...ogMeta,
         ogType: 'article',
         robots: 'index, follow',
         jsonLd,
@@ -262,30 +352,34 @@ export function computePageSeoMeta(params: {
       const enPath = getPosterCanonicalPath(poster, 'en');
       const zhPath = getPosterCanonicalPath(poster, 'zh');
       const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
-      const ogImage = toAbsoluteUrl(poster.imageUrl, origin);
+      const ogMeta = resolveOgImageMeta(poster.imageUrl, poster.imageAlt, locale, origin);
+      const creatorName = poster.photographer || poster.designer || PREFERRED_SITE_NAME;
+      const creatorUrl = toAbsoluteUrl(getAuthorHref(creatorName, locale), origin);
+      const seoDescription = formatSeoDescription(poster.subtitle, locale);
 
       return {
-        title: `${poster.editionCode} · ${poster.title} — STORMFRAME — ${siteTitleBrand}`,
-        description: poster.subtitle,
+        title: formatSeoTitle(`${poster.editionCode} · ${poster.title}`, siteTitleBrand, locale),
+        description: seoDescription,
         canonicalUrl,
         alternateEnUrl: toAbsoluteUrl(enPath, origin),
         alternateZhUrl: toAbsoluteUrl(zhPath, origin),
         ogSiteName: PREFERRED_SITE_NAME,
         ogLocale,
-        ogImage,
+        ...ogMeta,
         ogType: 'article',
         robots: 'index, follow',
         jsonLd: {
           '@context': 'https://schema.org',
           '@type': 'VisualArtwork',
           name: `${poster.editionCode} — ${poster.title}`,
-          description: poster.subtitle,
-          image: ogImage,
+          description: seoDescription,
+          image: ogMeta.ogImage,
           url: canonicalUrl,
           isPartOf: websiteReference,
           creator: {
             '@type': 'Person',
             name: poster.photographer,
+            url: creatorUrl,
           },
           publisher: publisherOrg,
         },
@@ -302,20 +396,20 @@ export function computePageSeoMeta(params: {
       : 'About Point Grey Photography Association (PGPA), our independent youth-led visual journalism mission, editorial standards, contributors and corrections policy.';
     return {
       title: isZh ? `关于我们 — ${siteTitleBrand}` : `About Us — ${PREFERRED_SITE_NAME}`,
-      description,
+      description: formatSeoDescription(description, locale),
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
       ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+      ...defaultOgMeta,
       ogType: 'website',
       robots: 'index, follow',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'AboutPage',
         name: isZh ? `关于我们 — ${siteTitleBrand}` : `About Us — ${PREFERRED_SITE_NAME}`,
-        description,
+        description: formatSeoDescription(description, locale),
         url: canonicalUrl,
         isPartOf: websiteReference,
       },
@@ -331,20 +425,20 @@ export function computePageSeoMeta(params: {
       : 'Contact PGPA Visual Newsroom for general inquiries, media verification, coverage requests, student photographer applications, photo licensing, factual corrections and image removal requests.';
     return {
       title: isZh ? `联系我们 — ${siteTitleBrand}` : `Contact — ${PREFERRED_SITE_NAME}`,
-      description,
+      description: formatSeoDescription(description, locale),
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
       ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+      ...defaultOgMeta,
       ogType: 'website',
       robots: 'index, follow',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'ContactPage',
         name: isZh ? `联系我们 — ${siteTitleBrand}` : `Contact — ${PREFERRED_SITE_NAME}`,
-        description,
+        description: formatSeoDescription(description, locale),
         url: canonicalUrl,
         isPartOf: websiteReference,
       },
@@ -362,13 +456,13 @@ export function computePageSeoMeta(params: {
       title: isZh
         ? `加入学生摄影师网络 — ${siteTitleBrand}`
         : `Contribute · Student Photographer Network — ${PREFERRED_SITE_NAME}`,
-      description,
+      description: formatSeoDescription(description, locale),
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
       ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+      ...defaultOgMeta,
       ogType: 'website',
       robots: 'index, follow',
       jsonLd: {
@@ -377,7 +471,7 @@ export function computePageSeoMeta(params: {
         name: isZh
           ? `PGPA 学生摄影师网络 — ${siteTitleBrand}`
           : `PGPA Student Photographer Network — ${PREFERRED_SITE_NAME}`,
-        description,
+        description: formatSeoDescription(description, locale),
         url: canonicalUrl,
         isPartOf: websiteReference,
       },
@@ -389,24 +483,24 @@ export function computePageSeoMeta(params: {
     const zhPath = '/zh/selected-coverage';
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     const description = isZh
-      ? 'PGPA 视觉新闻社精选原创体育与现场报道合集，明确区分赛场摄影与赛前球迷文化纪实。'
+      ? 'PGPA 视觉新闻社代表作精选：按赛场摄影与赛前球迷文化分类整理，附完整摄影署名与永久链接。'
       : 'Selected original sports and supporter-culture coverage by PGPA Visual Newsroom photographers across Metro Vancouver.';
     return {
-      title: isZh ? `精选报道 — ${siteTitleBrand}` : `Selected Coverage — ${PREFERRED_SITE_NAME}`,
-      description,
+      title: isZh ? `代表作精选 — ${siteTitleBrand}` : `Selected Coverage — ${PREFERRED_SITE_NAME}`,
+      description: formatSeoDescription(description, locale),
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
       ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+      ...defaultOgMeta,
       ogType: 'website',
       robots: 'index, follow',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: isZh ? `精选报道 — ${siteTitleBrand}` : `Selected Coverage — ${PREFERRED_SITE_NAME}`,
-        description,
+        name: isZh ? `代表作精选 — ${siteTitleBrand}` : `Selected Coverage — ${PREFERRED_SITE_NAME}`,
+        description: formatSeoDescription(description, locale),
         url: canonicalUrl,
         isPartOf: websiteReference,
       },
@@ -420,21 +514,21 @@ export function computePageSeoMeta(params: {
     const zhPath = `/zh/authors/${route.authorSlug}`;
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     const authorName = author?.name ?? route.authorSlug;
-    const description = buildAuthorDescription(author, authorName, locale);
+    const description = formatSeoDescription(buildAuthorDescription(author, authorName, locale), locale);
     const indexable = author ? isAuthorProfileIndexable(author) : false;
+    const leadImage = author?.articles[0]?.imageUrl ?? author?.posters[0]?.imageUrl;
+    const leadAlt = author?.articles[0]?.imageAlt ?? author?.posters[0]?.imageAlt;
+    const ogMeta = resolveOgImageMeta(leadImage, leadAlt, locale, origin);
 
     return {
-      title: `${authorName} — ${siteTitleBrand}`,
+      title: formatSeoTitle(authorName, siteTitleBrand, locale),
       description,
       canonicalUrl,
       alternateEnUrl: toAbsoluteUrl(enPath, origin),
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
       ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(
-        author?.articles[0]?.imageUrl ?? author?.posters[0]?.imageUrl ?? DEFAULT_OG_IMAGE,
-        origin,
-      ),
+      ...ogMeta,
       ogType: 'website',
       robots: indexable ? 'index, follow' : 'noindex, follow',
       jsonLd: {
@@ -447,6 +541,7 @@ export function computePageSeoMeta(params: {
         mainEntity: {
           '@type': 'Person',
           name: authorName,
+          url: canonicalUrl,
         },
       },
     };
@@ -461,9 +556,12 @@ export function computePageSeoMeta(params: {
         const zhPath = getSupporterFeatureHref(feature.slug, 'zh');
         const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
         const title = isZh
-          ? `${feature.nameZh} — ${siteTitleBrand}`
-          : `${feature.nameEn} — ${PREFERRED_SITE_NAME}`;
-        const description = isZh ? feature.descriptionZh : feature.descriptionEn;
+          ? `${feature.nameZh} 专题 — ${siteTitleBrand}`
+          : `${feature.nameEn} Feature — ${PREFERRED_SITE_NAME}`;
+        const description = formatSeoDescription(
+          isZh ? feature.descriptionZh : feature.descriptionEn,
+          locale,
+        );
         return {
           title,
           description,
@@ -472,7 +570,7 @@ export function computePageSeoMeta(params: {
           alternateZhUrl: toAbsoluteUrl(zhPath, origin),
           ogSiteName: PREFERRED_SITE_NAME,
           ogLocale,
-          ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+          ...defaultOgMeta,
           ogType: 'website',
           robots: 'index, follow',
           jsonLd: {
@@ -495,7 +593,13 @@ export function computePageSeoMeta(params: {
         const zhPath = `/zh/sports?team=${encodeURIComponent(team.id)}`;
         const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
         const teamArticles = getProSportsArticles(localizedArticles, team.id);
-        const description = buildTeamDescription(team, teamArticles, locale);
+        const description = formatSeoDescription(buildTeamDescription(team, teamArticles, locale), locale);
+        const ogMeta = resolveOgImageMeta(
+          teamArticles[0]?.imageUrl,
+          teamArticles[0]?.imageAlt,
+          locale,
+          origin,
+        );
         return {
           title: isZh
             ? `${team.nameZh} · 职业体育 — ${siteTitleBrand}`
@@ -506,7 +610,7 @@ export function computePageSeoMeta(params: {
           alternateZhUrl: toAbsoluteUrl(zhPath, origin),
           ogSiteName: PREFERRED_SITE_NAME,
           ogLocale,
-          ogImage: toAbsoluteUrl(teamArticles[0]?.imageUrl ?? DEFAULT_OG_IMAGE, origin),
+          ...ogMeta,
           ogType: 'website',
           robots: teamArticles.length > 0 ? 'index, follow' : 'noindex, follow',
           jsonLd: {
@@ -521,7 +625,7 @@ export function computePageSeoMeta(params: {
       }
     }
 
-    // Dedicated VSSAA school page (e.g. /vssaa/point-grey, /vssaa/magee)
+    // Dedicated VSSAA school page
     if (route.section === 'vssaa' && route.vssaaSchoolSlug) {
       const school = getSchoolBySlug(route.vssaaSchoolSlug);
       if (school) {
@@ -531,9 +635,18 @@ export function computePageSeoMeta(params: {
         const schoolArticles = getVssaaArticlesForSchool(localizedArticles, school.slug);
         const isActive = school.enabled && schoolArticles.length > 0;
         const schoolName = isZh ? school.nameZh : school.nameEn;
-        const description = isZh
-          ? `PGPA 视觉新闻社独立学生摄影师拍摄的 ${school.nameZh} VSSAA 中学体育赛事报道与赛场图集（共 ${schoolArticles.length} 篇）。`
-          : `Independent student-led VSSAA high school sports photography and match coverage featuring ${school.nameEn} by PGPA Visual Newsroom.`;
+        const description = formatSeoDescription(
+          isZh
+            ? `PGPA 视觉新闻社独立学生摄影师拍摄的 ${school.nameZh} VSSAA 中学体育赛事报道与赛场图集（共 ${schoolArticles.length} 篇）。`
+            : `Independent student-led VSSAA high school sports photography and match coverage featuring ${school.nameEn} by PGPA Visual Newsroom.`,
+          locale,
+        );
+        const ogMeta = resolveOgImageMeta(
+          schoolArticles[0]?.imageUrl,
+          schoolArticles[0]?.imageAlt,
+          locale,
+          origin,
+        );
         return {
           title: isZh
             ? `${schoolName} · VSSAA 中学体育 — ${siteTitleBrand}`
@@ -544,7 +657,7 @@ export function computePageSeoMeta(params: {
           alternateZhUrl: toAbsoluteUrl(zhPath, origin),
           ogSiteName: PREFERRED_SITE_NAME,
           ogLocale,
-          ogImage: toAbsoluteUrl(schoolArticles[0]?.imageUrl ?? DEFAULT_OG_IMAGE, origin),
+          ...ogMeta,
           ogType: 'website',
           robots: isActive ? 'index, follow' : 'noindex, follow',
           jsonLd: {
@@ -559,7 +672,7 @@ export function computePageSeoMeta(params: {
       }
     }
 
-    // Dedicated School Life school page (e.g. /school-life/point-grey, /school-life/magee)
+    // Dedicated School Life school page
     if (route.section === 'campus' && route.schoolLifeSchoolSlug) {
       const school = getSchoolBySlug(route.schoolLifeSchoolSlug);
       if (school) {
@@ -569,9 +682,18 @@ export function computePageSeoMeta(params: {
         const schoolArticles = getSchoolLifeArticlesForSchool(localizedArticles, school.slug);
         const isActive = school.enabled && schoolArticles.length > 0;
         const schoolName = isZh ? school.nameZh : school.nameEn;
-        const description = isZh
-          ? `PGPA 视觉新闻社独立学生摄影师拍摄的 ${school.nameZh} 校园生活、学生社团与校园活动纪实报道（共 ${schoolArticles.length} 篇）。`
-          : `Independent student-led school life photography, clubs and campus events featuring ${school.nameEn} by PGPA Visual Newsroom.`;
+        const description = formatSeoDescription(
+          isZh
+            ? `PGPA 视觉新闻社独立学生摄影师拍摄的 ${school.nameZh} 校园生活、学生社团与校园活动纪实报道（共 ${schoolArticles.length} 篇）。`
+            : `Independent student-led school life photography, clubs and campus events featuring ${school.nameEn} by PGPA Visual Newsroom.`,
+          locale,
+        );
+        const ogMeta = resolveOgImageMeta(
+          schoolArticles[0]?.imageUrl,
+          schoolArticles[0]?.imageAlt,
+          locale,
+          origin,
+        );
         return {
           title: isZh
             ? `${schoolName} · 校园生活 — ${siteTitleBrand}`
@@ -582,7 +704,7 @@ export function computePageSeoMeta(params: {
           alternateZhUrl: toAbsoluteUrl(zhPath, origin),
           ogSiteName: PREFERRED_SITE_NAME,
           ogLocale,
-          ogImage: toAbsoluteUrl(schoolArticles[0]?.imageUrl ?? DEFAULT_OG_IMAGE, origin),
+          ...ogMeta,
           ogType: 'website',
           robots: isActive ? 'index, follow' : 'noindex, follow',
           jsonLd: {
@@ -632,11 +754,11 @@ export function computePageSeoMeta(params: {
         descZh: 'UBC 雷鸟队 Canada West 大学体育原创赛场摄影与战报。',
       },
       'supporter-culture': {
-        en: 'Vancouver Southsiders',
-        zh: 'Vancouver Southsiders',
+        en: 'Supporter Culture',
+        zh: '球迷文化总览',
         descEn:
-          'Independent PGPA street photography covering Vancouver Southsiders, matchday marches and supporter life across downtown Vancouver.',
-        descZh: 'PGPA 独立记录 Vancouver Southsiders 赛前游行、看台氛围与温哥华街头球迷文化。',
+          'Independent street and matchday-culture photography documenting Vancouver supporter groups, marches to BC Place and community rituals.',
+        descZh: 'PGPA 独立记录大温哥华球迷组织、赛前街头游行与看台文化专题总览。',
       },
       latest: {
         en: 'Chronological Archive',
@@ -651,7 +773,7 @@ export function computePageSeoMeta(params: {
         zh: '城市景观',
         descEn:
           'Photo essays and cityscape photography documenting Metro Vancouver, alpine landscapes and urban architecture through single-frame visual storytelling.',
-        descZh: '大温哥华、海岸山脉、西雅图、北京与上海的城市景观与自然风光摄影作品集。',
+        descZh: '大温哥华、海岸山脉、西雅图、北京、上海与长沙的城市景观及自然风光摄影作品集。',
       },
       posters: {
         en: 'STORMFRAME Poster Folio',
@@ -667,7 +789,7 @@ export function computePageSeoMeta(params: {
     const zhPath = getSectionHref(route.section, 'zh');
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
     if (meta) {
-      const description = isZh ? meta.descZh : meta.descEn;
+      const description = formatSeoDescription(isZh ? meta.descZh : meta.descEn, locale);
       return {
         title: `${isZh ? meta.zh : meta.en} — ${siteTitleBrand}`,
         description,
@@ -676,7 +798,7 @@ export function computePageSeoMeta(params: {
         alternateZhUrl: toAbsoluteUrl(zhPath, origin),
         ogSiteName: PREFERRED_SITE_NAME,
         ogLocale,
-        ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+        ...defaultOgMeta,
         ogType: 'website',
         robots: meta.robots ?? 'index, follow',
         jsonLd: {
@@ -714,7 +836,7 @@ export function computePageSeoMeta(params: {
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
       ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+      ...defaultOgMeta,
       ogType: 'website',
       robots: 'noindex, follow',
       jsonLd: {
@@ -731,7 +853,9 @@ export function computePageSeoMeta(params: {
     const enPath = '/saved';
     const zhPath = '/zh/saved';
     const canonicalUrl = toAbsoluteUrl(isZh ? zhPath : enPath, origin);
-    const title = isZh ? `本地收藏列表 — ${siteTitleBrand}` : `Saved Reading List — ${PREFERRED_SITE_NAME}`;
+    const title = isZh
+      ? `本地收藏列表 — ${siteTitleBrand}`
+      : `Saved Reading List — ${PREFERRED_SITE_NAME}`;
     const description = isZh
       ? '当前浏览器本地保存的 PGPA 视觉新闻社报道收藏列表。'
       : 'Browser-local saved reading list for PGPA Visual Newsroom articles.';
@@ -743,7 +867,7 @@ export function computePageSeoMeta(params: {
       alternateZhUrl: toAbsoluteUrl(zhPath, origin),
       ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+      ...defaultOgMeta,
       ogType: 'website',
       robots: 'noindex, follow',
       jsonLd: {
@@ -758,7 +882,9 @@ export function computePageSeoMeta(params: {
 
   if (route.kind === 'not-found') {
     const canonicalUrl = toAbsoluteUrl(route.pathname || '/404', origin);
-    const title = isZh ? `页面未找到 (404) — ${siteTitleBrand}` : `Page Not Found (404) — ${PREFERRED_SITE_NAME}`;
+    const title = isZh
+      ? `页面未找到 (404) — ${siteTitleBrand}`
+      : `Page Not Found (404) — ${PREFERRED_SITE_NAME}`;
     return {
       title,
       description: defaultDesc,
@@ -767,7 +893,7 @@ export function computePageSeoMeta(params: {
       alternateZhUrl: toAbsoluteUrl('/zh', origin),
       ogSiteName: PREFERRED_SITE_NAME,
       ogLocale,
-      ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+      ...defaultOgMeta,
       ogType: 'website',
       robots: 'noindex, nofollow',
       jsonLd: {
@@ -789,14 +915,14 @@ export function computePageSeoMeta(params: {
     alternateZhUrl: toAbsoluteUrl('/zh', origin),
     ogSiteName: PREFERRED_SITE_NAME,
     ogLocale,
-    ogImage: toAbsoluteUrl(DEFAULT_OG_IMAGE, origin),
+    ...defaultOgMeta,
     ogType: 'website',
     robots: 'index, follow',
     jsonLd: homeWebsiteJsonLd,
   };
 }
 
-function escapeHtmlAttr(value: string): string {
+export function escapeHtmlAttr(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')
@@ -804,7 +930,7 @@ function escapeHtmlAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-function escapeHtmlText(value: string): string {
+export function escapeHtmlText(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -815,10 +941,133 @@ function escapeJsonLd(obj: Record<string, unknown>): string {
   return JSON.stringify(obj).replace(/</g, '\\u003c');
 }
 
+/**
+ * Generates clean semantic fallback HTML placed inside <div id="root"> at build time so search
+ * crawlers and non-JS browsers can read headings, copy, credits, and internal links immediately.
+ * React's createRoot(rootEl).render(<App />) replaces it seamlessly on mount without hydration errors.
+ */
+export function buildPrerenderedRootHtml(params: {
+  route: ParsedRoute;
+  seo: PageSeoMeta;
+  articles: Article[];
+  posters: PosterEdition[];
+  locale: Locale;
+}): string {
+  const { route, seo, articles, posters, locale } = params;
+  const isZh = locale === 'zh';
+  const navLinks: Array<{ href: string; label: string }> = [
+    { href: getLocalizedPath('/', locale), label: isZh ? '首页' : 'Front Page' },
+    { href: getSectionHref('pro-sports', locale), label: isZh ? '职业体育' : 'Pro Sports' },
+    { href: getSectionHref('ubc', locale), label: isZh ? 'UBC 雷鸟队' : 'UBC' },
+    { href: getSectionHref('vssaa', locale), label: 'VSSAA' },
+    { href: getSectionHref('campus', locale), label: isZh ? '校园生活' : 'School Life' },
+    { href: getSectionHref('supporter-culture', locale), label: 'Southsiders' },
+    { href: getSectionHref('cityscapes', locale), label: isZh ? '城市景观' : 'Cityscapes' },
+    { href: getSectionHref('posters', locale), label: isZh ? '海报' : 'Posters' },
+    { href: getLocalizedPath('/selected-coverage', locale), label: isZh ? '代表作精选' : 'Selected Coverage' },
+    { href: getSectionHref('about', locale), label: isZh ? '关于我们' : 'About' },
+    { href: getSectionHref('contact', locale), label: isZh ? '联系与更正' : 'Contact' },
+  ];
+
+  const navHtml = `<nav aria-label="${isZh ? '主栏目导航' : 'Primary navigation'}">${navLinks
+    .map((item) => `<a href="${escapeHtmlAttr(item.href)}">${escapeHtmlText(item.label)}</a>`)
+    .join(' · ')}</nav>`;
+
+  let mainBody = '';
+
+  if (route.kind === 'article' && route.articleId) {
+    const article = articles.find((a) => a.id === route.articleId);
+    if (article) {
+      const authorHref = getAuthorHref(article.author, locale);
+      const paragraphs = article.body
+        .map((p) => `<p>${escapeHtmlText(p)}</p>`)
+        .join('');
+      const metaBits = [
+        article.categoryLabel,
+        article.eventDate,
+        article.venue,
+      ]
+        .filter(Boolean)
+        .map((b) => escapeHtmlText(b!))
+        .join(' · ');
+      mainBody = [
+        `<article>`,
+        metaBits ? `<p>${metaBits}</p>` : '',
+        `<h1>${escapeHtmlText(article.headline)}</h1>`,
+        `<p>${escapeHtmlText(article.deck)}</p>`,
+        `<p><a href="${escapeHtmlAttr(authorHref)}">${escapeHtmlText(article.author)}</a></p>`,
+        `<figure><img src="${escapeHtmlAttr(article.imageUrl)}" alt="${escapeHtmlAttr(article.imageAlt)}" /><figcaption>${escapeHtmlText(article.photoCaption)} ${escapeHtmlText(article.photoCredit)}</figcaption></figure>`,
+        paragraphs,
+        `</article>`,
+      ].join('');
+    }
+  } else if (route.kind === 'poster' && route.posterId) {
+    const poster = posters.find((p) => p.id === route.posterId);
+    if (poster) {
+      mainBody = [
+        `<article>`,
+        `<p>STORMFRAME · ${escapeHtmlText(poster.editionCode)}</p>`,
+        `<h1>${escapeHtmlText(poster.title)}</h1>`,
+        `<p>${escapeHtmlText(poster.subtitle)}</p>`,
+        `<figure><img src="${escapeHtmlAttr(poster.imageUrl)}" alt="${escapeHtmlAttr(poster.imageAlt)}" /><figcaption>${escapeHtmlText(poster.cameraSpec ?? poster.photographer)}</figcaption></figure>`,
+        ...poster.backgroundStory.map((p) => `<p>${escapeHtmlText(p)}</p>`),
+        `</article>`,
+      ].join('');
+    }
+  } else if (route.kind === 'author' && route.authorSlug) {
+    const author = getAllAuthors(articles, posters).find((a) => a.slug === route.authorSlug);
+    const listItems = (author?.articles ?? [])
+      .map(
+        (a) =>
+          `<li><a href="${escapeHtmlAttr(getArticleCanonicalPath(a, locale))}">${escapeHtmlText(a.headline)}</a></li>`,
+      )
+      .join('');
+    mainBody = [
+      `<h1>${escapeHtmlText(author?.name ?? route.authorSlug)}</h1>`,
+      `<p>${escapeHtmlText(seo.description)}</p>`,
+      listItems ? `<ul>${listItems}</ul>` : '',
+    ].join('');
+  } else {
+    const matchingArticles =
+      route.kind === 'section' && route.section === 'pro-sports'
+        ? articles.filter((a) => a.primarySection === 'pro-sports')
+        : route.kind === 'section' && route.section === 'ubc'
+          ? articles.filter((a) => a.primarySection === 'ubc')
+          : route.kind === 'section' && route.section === 'vssaa'
+            ? articles.filter((a) => a.primarySection === 'vssaa')
+            : route.kind === 'section' && route.section === 'campus'
+              ? articles.filter((a) => a.primarySection === 'campus')
+              : route.kind === 'section' && route.section === 'supporter-culture'
+                ? articles.filter((a) => a.primarySection === 'supporter-culture')
+                : route.kind === 'section' && route.section === 'cityscapes'
+                  ? articles.filter((a) => a.primarySection === 'photo-essays')
+                  : route.kind === 'selected-coverage'
+                    ? articles.filter((a) => a.isSelectedCoverage)
+                    : articles.slice(0, 16);
+
+    const listItems = matchingArticles
+      .slice(0, 24)
+      .map(
+        (a) =>
+          `<li><a href="${escapeHtmlAttr(getArticleCanonicalPath(a, locale))}">${escapeHtmlText(a.headline)}</a></li>`,
+      )
+      .join('');
+
+    mainBody = [
+      `<h1>${escapeHtmlText(seo.title.replace(/\s+—\s+(PGPA Visual Newsroom|PGPA 视觉新闻社)$/, ''))}</h1>`,
+      `<p>${escapeHtmlText(seo.description)}</p>`,
+      listItems ? `<ul>${listItems}</ul>` : '',
+    ].join('');
+  }
+
+  return `<div data-pgpa-prerender="true" style="max-width:960px;margin:0 auto;padding:24px;font-family:system-ui,-apple-system,sans-serif"><header><a href="${escapeHtmlAttr(getLocalizedPath('/', locale))}">${escapeHtmlText(isZh ? 'PGPA 视觉新闻社' : PREFERRED_SITE_NAME)}</a>${navHtml}</header><main>${mainBody}</main></div>`;
+}
+
 export function injectSeoIntoHtml(
   htmlTemplate: string,
   meta: PageSeoMeta,
   lang: 'en' | 'zh-CN' = 'en',
+  prerenderedRootHtml?: string,
 ): string {
   let html = htmlTemplate;
 
@@ -839,6 +1088,14 @@ export function injectSeoIntoHtml(
     }
   };
 
+  const removeMeta = (attrName: 'name' | 'property', key: string) => {
+    const regex = new RegExp(
+      `\\s*<meta\\s+${attrName}="${key}"\\s+content="[^"]*"\\s*\\/?>`,
+      'gi',
+    );
+    html = html.replace(regex, '');
+  };
+
   replaceOrInsertMeta('name', 'robots', meta.robots);
   replaceOrInsertMeta('name', 'description', meta.description);
   replaceOrInsertMeta('property', 'og:site_name', meta.ogSiteName);
@@ -847,6 +1104,22 @@ export function injectSeoIntoHtml(
   replaceOrInsertMeta('property', 'og:type', meta.ogType);
   replaceOrInsertMeta('property', 'og:url', meta.canonicalUrl);
   replaceOrInsertMeta('property', 'og:image', meta.ogImage);
+  replaceOrInsertMeta('property', 'og:image:alt', meta.ogImageAlt);
+  if (meta.ogImageWidth) {
+    replaceOrInsertMeta('property', 'og:image:width', String(meta.ogImageWidth));
+  } else {
+    removeMeta('property', 'og:image:width');
+  }
+  if (meta.ogImageHeight) {
+    replaceOrInsertMeta('property', 'og:image:height', String(meta.ogImageHeight));
+  } else {
+    removeMeta('property', 'og:image:height');
+  }
+  if (meta.ogImageType) {
+    replaceOrInsertMeta('property', 'og:image:type', meta.ogImageType);
+  } else {
+    removeMeta('property', 'og:image:type');
+  }
   replaceOrInsertMeta('property', 'og:locale', meta.ogLocale);
   replaceOrInsertMeta(
     'property',
@@ -857,6 +1130,7 @@ export function injectSeoIntoHtml(
   replaceOrInsertMeta('name', 'twitter:title', meta.title);
   replaceOrInsertMeta('name', 'twitter:description', meta.description);
   replaceOrInsertMeta('name', 'twitter:image', meta.ogImage);
+  replaceOrInsertMeta('name', 'twitter:image:alt', meta.ogImageAlt);
 
   const canonicalTag = `<link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`;
   if (/<link\s+rel="canonical"[^>]*>/i.test(html)) {
@@ -887,6 +1161,13 @@ export function injectSeoIntoHtml(
   html = html.replace(/\s*<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '');
   const jsonLdScript = `<script id="pgpa-jsonld" type="application/ld+json">${escapeJsonLd(meta.jsonLd)}</script>`;
   html = html.replace('</head>', `    ${jsonLdScript}\n  </head>`);
+
+  if (prerenderedRootHtml) {
+    html = html.replace(
+      /<div id="root">[\s\S]*?<\/div>/i,
+      `<div id="root">${prerenderedRootHtml}</div>`,
+    );
+  }
 
   return html;
 }

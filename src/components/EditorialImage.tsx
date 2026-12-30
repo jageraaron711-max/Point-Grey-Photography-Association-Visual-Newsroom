@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { IMAGE_MANIFEST } from '../data/imageManifest';
 
@@ -24,10 +24,17 @@ export function EditorialImage({
   fit = 'cover',
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [disableSrcSet, setDisableSrcSet] = useState(false);
+
+  // Reset image error and srcSet fallback cleanly whenever `src` changes
+  useEffect(() => {
+    setHasError(false);
+    setDisableSrcSet(false);
+  }, [src]);
 
   const manifestEntry = IMAGE_MANIFEST[src];
   const srcSet =
-    manifestEntry && manifestEntry.variants.length > 0
+    !disableSrcSet && manifestEntry && manifestEntry.variants.length > 0
       ? [
           ...manifestEntry.variants.map((v) => `${v.src} ${v.width}w`),
           `${src} ${manifestEntry.width}w`,
@@ -46,6 +53,15 @@ export function EditorialImage({
       ? 'h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.015]'
       : 'h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.015]';
 
+  const handleImageError = () => {
+    if (srcSet && !disableSrcSet) {
+      // Retry once with the original asset URL without responsive srcSet before giving up
+      setDisableSrcSet(true);
+      return;
+    }
+    setHasError(true);
+  };
+
   return (
     <div
       className={`relative w-full overflow-hidden bg-[var(--bg-subtle)] rounded-none ${aspectClass} ${className}`}
@@ -62,7 +78,7 @@ export function EditorialImage({
           fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setHasError(true)}
+          onError={handleImageError}
           className={imgClassName}
         />
       ) : (

@@ -12,7 +12,11 @@ import type {
   VssaaFilterState,
   VssaaGenderCategory,
 } from '../types/editorial';
-import { isValidContactTopic, type ContactTopicId } from '../config/siteConfig';
+import {
+  isValidContactTopic,
+  parseStrictPositiveInt,
+  type ContactTopicId,
+} from '../config/siteConfig';
 import {
   getProTeamById,
   getSchoolBySlug,
@@ -58,16 +62,19 @@ export interface ParsedRoute {
   articleId?: string;
   posterId?: string;
   frameIndex?: number;
+  clipIndex?: number;
   authorSlug?: string;
   searchQuery?: string;
   searchType?: 'all' | 'articles' | 'posters';
   topic?: string;
   langParam?: Locale;
+  hasExplicitLangQuery?: boolean;
   isChinesePath?: boolean;
   isLegacyArticleParam?: boolean;
   contactTopic?: ContactTopicId;
   contactRefUrl?: string;
   contactFrame?: number;
+  contactClip?: number;
 }
 
 export interface AuthorProfile {
@@ -75,7 +82,11 @@ export interface AuthorProfile {
   name: string;
   roles: string[];
   articleCount: number;
+  photographyCount: number;
+  reportingCount: number;
   posterCount: number;
+  posterDesignCount: number;
+  posterPhotoCount: number;
   articles: Article[];
   posters: PosterEdition[];
 }
@@ -327,7 +338,11 @@ export function getAllAuthors(articles: Article[], posters: PosterEdition[]): Au
         name,
         roles: [],
         articleCount: 0,
+        photographyCount: 0,
+        reportingCount: 0,
         posterCount: 0,
+        posterDesignCount: 0,
+        posterPhotoCount: 0,
         articles: [],
         posters: [],
       };
@@ -337,11 +352,42 @@ export function getAllAuthors(articles: Article[], posters: PosterEdition[]): Au
   };
 
   for (const article of articles) {
-    const entry = ensureAuthor(article.author);
-    entry.articles.push(article);
-    entry.articleCount = entry.articles.length;
-    if (!entry.roles.includes('Photographer / Reporter')) {
-      entry.roles.push('Photographer / Reporter');
+    const hasExplicitPhotographers = Array.isArray(article.photographers);
+    const photographerNames = hasExplicitPhotographers
+      ? article.photographers!
+      : [article.author];
+
+    const authorEntry = ensureAuthor(article.author);
+    if (!authorEntry.articles.some((a) => a.id === article.id)) {
+      authorEntry.articles.push(article);
+      authorEntry.articleCount = authorEntry.articles.length;
+    }
+
+    const authorIsPhotographer = photographerNames.includes(article.author);
+    if (authorIsPhotographer) {
+      authorEntry.photographyCount += 1;
+      if (!authorEntry.roles.includes('Photography')) {
+        authorEntry.roles.push('Photography');
+      }
+    } else {
+      authorEntry.reportingCount += 1;
+      const roleLabel = article.videoMeta ? 'Reporting & Video Editing' : 'Reporting';
+      if (!authorEntry.roles.includes(roleLabel)) {
+        authorEntry.roles.push(roleLabel);
+      }
+    }
+
+    for (const photog of photographerNames) {
+      if (photog === article.author) continue;
+      const pEntry = ensureAuthor(photog);
+      if (!pEntry.articles.some((a) => a.id === article.id)) {
+        pEntry.articles.push(article);
+        pEntry.articleCount = pEntry.articles.length;
+      }
+      pEntry.photographyCount += 1;
+      if (!pEntry.roles.includes('Photography')) {
+        pEntry.roles.push('Photography');
+      }
     }
   }
 
@@ -352,6 +398,7 @@ export function getAllAuthors(articles: Article[], posters: PosterEdition[]): Au
         photoAuthor.posters.push(poster);
         photoAuthor.posterCount = photoAuthor.posters.length;
       }
+      photoAuthor.posterPhotoCount += 1;
       if (!photoAuthor.roles.includes('Photography')) {
         photoAuthor.roles.push('Photography');
       }
@@ -362,6 +409,7 @@ export function getAllAuthors(articles: Article[], posters: PosterEdition[]): Au
         designAuthor.posters.push(poster);
         designAuthor.posterCount = designAuthor.posters.length;
       }
+      designAuthor.posterDesignCount += 1;
       if (!designAuthor.roles.includes('Poster Design')) {
         designAuthor.roles.push('Poster Design');
       }
@@ -428,11 +476,13 @@ export function parseRoute(
   const langRaw = params.get('lang');
   const explicitLang: Locale | undefined =
     langRaw === 'zh' || langRaw === 'en' ? langRaw : undefined;
-  const langParam: Locale | undefined = explicitLang ?? (isChinesePath ? 'zh' : undefined);
+  const hasExplicitLangQuery = Boolean(explicitLang);
+  const langParam: Locale = explicitLang ?? (isChinesePath ? 'zh' : 'en');
 
-  const frameRaw = params.get('frame');
-  const parsedFrame = frameRaw ? Number.parseInt(frameRaw, 10) : NaN;
-  const frameIndex = Number.isFinite(parsedFrame) && parsedFrame >= 1 ? parsedFrame - 1 : undefined;
+  const parsedFrame = parseStrictPositiveInt(params.get('frame'));
+  const frameIndex = parsedFrame !== undefined ? parsedFrame - 1 : undefined;
+  const parsedClip = parseStrictPositiveInt(params.get('clip'));
+  const clipIndex = parsedClip !== undefined ? parsedClip - 1 : undefined;
 
   // Backward compatibility: support all legacy /?article=<id> URLs anywhere
   const legacyArticleId = params.get('article')?.trim();
@@ -445,7 +495,9 @@ export function parseRoute(
         articleId: matched.id,
         section: getSectionForArticle(matched),
         frameIndex,
+        clipIndex,
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
         isLegacyArticleParam: true,
       };
@@ -454,21 +506,36 @@ export function parseRoute(
       kind: 'not-found',
       pathname: originalPath,
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
 
   // Root front page
   if (rawPath === '/') {
-    return { kind: 'home', pathname: originalPath, langParam, isChinesePath };
+    return { kind: 'home', pathname: originalPath, langParam, hasExplicitLangQuery, isChinesePath };
   }
 
   // Static pages
   if (rawPath === '/latest') {
-    return { kind: 'section', pathname: originalPath, section: 'latest', langParam, isChinesePath };
+    return {
+      kind: 'section',
+      pathname: originalPath,
+      section: 'latest',
+      langParam,
+      hasExplicitLangQuery,
+      isChinesePath,
+    };
   }
   if (rawPath === '/about') {
-    return { kind: 'about', pathname: originalPath, section: 'about', langParam, isChinesePath };
+    return {
+      kind: 'about',
+      pathname: originalPath,
+      section: 'about',
+      langParam,
+      hasExplicitLangQuery,
+      isChinesePath,
+    };
   }
   if (rawPath === '/contribute') {
     return {
@@ -476,6 +543,7 @@ export function parseRoute(
       pathname: originalPath,
       section: 'contribute',
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -483,23 +551,30 @@ export function parseRoute(
     const topicRaw = params.get('topic');
     const contactTopic = isValidContactTopic(topicRaw) ? topicRaw : undefined;
     const contactRefUrl = params.get('url')?.trim() || undefined;
-    const contactFrame = Number.isFinite(parsedFrame) && parsedFrame >= 1 ? parsedFrame : undefined;
     return {
       kind: 'contact',
       pathname: originalPath,
       section: 'contact',
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
       contactTopic,
       contactRefUrl,
-      contactFrame,
+      contactFrame: parsedFrame,
+      contactClip: parsedClip,
     };
   }
   if (rawPath === '/selected-coverage') {
-    return { kind: 'selected-coverage', pathname: originalPath, langParam, isChinesePath };
+    return {
+      kind: 'selected-coverage',
+      pathname: originalPath,
+      langParam,
+      hasExplicitLangQuery,
+      isChinesePath,
+    };
   }
   if (rawPath === '/saved') {
-    return { kind: 'saved', pathname: originalPath, langParam, isChinesePath };
+    return { kind: 'saved', pathname: originalPath, langParam, hasExplicitLangQuery, isChinesePath };
   }
   if (rawPath === '/search') {
     const typeRaw = params.get('type');
@@ -511,6 +586,7 @@ export function parseRoute(
       topic: params.get('topic') ?? '',
       searchType,
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -523,6 +599,7 @@ export function parseRoute(
       section: 'vssaa',
       vssaaFilters: parseVssaaQueryFilters(params),
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -537,6 +614,7 @@ export function parseRoute(
         vssaaSchoolSlug: matchedSchool.slug,
         vssaaFilters: parseVssaaQueryFilters(params, matchedSchool.slug),
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
@@ -549,11 +627,19 @@ export function parseRoute(
         articleId: matchedArticle.id,
         section: getSectionForArticle(matchedArticle),
         frameIndex,
+        clipIndex,
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
-    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
+    return {
+      kind: 'not-found',
+      pathname: originalPath,
+      langParam,
+      hasExplicitLangQuery,
+      isChinesePath,
+    };
   }
 
   // UBC primary section (/ubc) + legacy /sports/ubc and /sports?division=ubc-thunderbirds
@@ -571,6 +657,7 @@ export function parseRoute(
       section: 'ubc',
       ubcSportId: validSport,
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -586,6 +673,7 @@ export function parseRoute(
       sportsDivision: 'pro-sports',
       proTeamId: matchedTeam?.id,
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -601,6 +689,7 @@ export function parseRoute(
       section: 'supporter-culture',
       supporterTopicId: validTopic,
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -618,6 +707,7 @@ export function parseRoute(
         supporterFeatureSlug: matchedFeature.slug,
         supporterTopicId: validTopic,
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
@@ -631,11 +721,19 @@ export function parseRoute(
         articleId: matchedArticle.id,
         section: getSectionForArticle(matchedArticle),
         frameIndex,
+        clipIndex,
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
-    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
+    return {
+      kind: 'not-found',
+      pathname: originalPath,
+      langParam,
+      hasExplicitLangQuery,
+      isChinesePath,
+    };
   }
 
   // School Life primary section (/school-life & backward-compatible aliases /campus, /campus-life)
@@ -649,6 +747,7 @@ export function parseRoute(
         section: 'vssaa',
         vssaaFilters: {},
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
@@ -663,6 +762,7 @@ export function parseRoute(
       schoolLifeCategory: matchedCategory ?? 'all',
       campusDivision,
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -679,6 +779,7 @@ export function parseRoute(
         schoolLifeSchoolSlug: matchedSchool.slug,
         schoolLifeCategory: matchedCategory ?? 'all',
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
@@ -690,11 +791,19 @@ export function parseRoute(
         articleId: matchedArticle.id,
         section: getSectionForArticle(matchedArticle),
         frameIndex,
+        clipIndex,
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
-    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
+    return {
+      kind: 'not-found',
+      pathname: originalPath,
+      langParam,
+      hasExplicitLangQuery,
+      isChinesePath,
+    };
   }
 
   // Photo Essays / Cityscapes section
@@ -708,6 +817,7 @@ export function parseRoute(
       section: 'cityscapes',
       essayCategory,
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -719,6 +829,7 @@ export function parseRoute(
       pathname: originalPath,
       section: 'posters',
       langParam,
+      hasExplicitLangQuery,
       isChinesePath,
     };
   }
@@ -736,10 +847,17 @@ export function parseRoute(
         section: 'posters',
         posterId: matchedPoster.id,
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
-    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
+    return {
+      kind: 'not-found',
+      pathname: originalPath,
+      langParam,
+      hasExplicitLangQuery,
+      isChinesePath,
+    };
   }
 
   // Author pages (/authors/aaron-peng)
@@ -752,10 +870,17 @@ export function parseRoute(
         pathname: originalPath,
         authorSlug: slug,
         langParam,
+        hasExplicitLangQuery,
         isChinesePath,
       };
     }
-    return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
+    return {
+      kind: 'not-found',
+      pathname: originalPath,
+      langParam,
+      hasExplicitLangQuery,
+      isChinesePath,
+    };
   }
 
   // Canonical article routes: /<segment>/<slug>
@@ -784,12 +909,14 @@ export function parseRoute(
           articleId: matched.id,
           section: getSectionForArticle(matched),
           frameIndex,
+          clipIndex,
           langParam,
+          hasExplicitLangQuery,
           isChinesePath,
         };
       }
     }
   }
 
-  return { kind: 'not-found', pathname: originalPath, langParam, isChinesePath };
+  return { kind: 'not-found', pathname: originalPath, langParam, hasExplicitLangQuery, isChinesePath };
 }

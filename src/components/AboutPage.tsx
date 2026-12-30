@@ -53,8 +53,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             </p>
             <p>
               {isZh
-                ? 'PGPA 视觉新闻社作为协会的独立数字发布平台运作，承担稿件编审、摄影署名、事实核对与更正责任。本站刊登的全部照片、赛报与 STORMFRAME 海报均由具名创作者独立完成，各篇报道与代表作目录均如实注明拍摄地点与报道范围。'
-                : 'PGPA Visual Newsroom serves as the association’s independent digital newsroom, responsible for editing, photography credits, fact-checking and corrections. Every photograph, match report and STORMFRAME poster edition is credited directly to its contributor, with shooting location and coverage scope stated clearly on each dispatch.'}
+                ? 'PGPA 视觉新闻社作为协会的独立数字发布平台运作，承担稿件编审、摄影署名、事实核对与更正责任。本站刊登的照片、赛报与 STORMFRAME 海报均注明具名创作者，各篇报道与代表作目录均如实标明现场拍摄地点、赛外街拍界定或转播整理来源。'
+                : 'PGPA Visual Newsroom serves as the association’s independent digital newsroom, responsible for editing, photography credits, fact-checking and corrections. Every photograph, match report and STORMFRAME poster edition credits its contributors directly, with on-site venue scope, outside-stadium street photography or broadcast recap sources clearly distinguished on each dispatch.'}
             </p>
           </div>
         </section>
@@ -127,13 +127,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           <div className="md:col-span-8 space-y-4">
             <p>
               {isZh
-                ? '体育板块记录大温哥华职业赛事（BC Lions、Vancouver FC、Vancouver Canadians、Vancouver Rise FC）、赛前场外球迷文化（Vancouver Whitecaps FC 街头游行）以及 UBC Thunderbirds Canada West 高校比赛。校园板块聚焦 Point Grey 中学校队赛事与学生活动；城市景观收录城市、航拍与自然风光作品。'
-                : 'Sports coverage documents Metro Vancouver professional matches (BC Lions, Vancouver FC, Vancouver Canadians, Vancouver Rise FC), pre-match street supporter culture outside stadium gates (Vancouver Whitecaps FC marches), and UBC Thunderbirds Canada West fixtures. Campus covers Point Grey Secondary athletics and student life, while Cityscapes presents urban, aerial and landscape photography.'}
+                ? '体育板块记录大温哥华职业赛事（BC Lions、Vancouver FC、Vancouver Canadians、Vancouver Rise FC）、赛前场外球迷文化（Vancouver Whitecaps FC 街头游行）以及 UBC Thunderbirds Canada West 高校比赛；部分客场战报会在报道范围中明确注明基于官方转播与赛报整理。校园板块聚焦温哥华中学体育（VSSAA）与校园生活；城市景观收录城市、航拍与自然风光作品。'
+                : 'Sports coverage documents Metro Vancouver professional fixtures (BC Lions, Vancouver FC, Vancouver Canadians, Vancouver Rise FC), pre-match street supporter culture outside stadium gates (Vancouver Whitecaps FC marches), and UBC Thunderbirds Canada West games; away-game recaps compiled from official broadcasts are explicitly labeled in the coverage scope. Campus covers VSSAA high school athletics and school life, while Cityscapes presents urban, aerial and landscape photography.'}
             </p>
             <p>
               {isZh
-                ? '场内赛日摄影与场外街头球迷游行纪实（以及双重曝光视觉创作）在每篇稿件与代表作精选页中均明确区分标注，便于读者和球队媒体部门准确了解每组影像的拍摄范围。'
-                : 'Matchday photography is separated clearly from pre-match street supporter culture and creative double-exposure work, both inside individual dispatches and on our Selected Coverage page.'}
+                ? '场内赛日摄影、场外街头球迷游行纪实、转播战报整理与双重曝光视觉创作在每篇稿件与代表作精选页中均明确区分标注，便于读者和球队媒体部门准确核实每组影像的拍摄范围。'
+                : 'On-site matchday photography is separated clearly from pre-match street supporter culture, broadcast-sourced game recaps and creative double-exposure work, both inside individual dispatches and on our Selected Coverage page.'}
             </p>
             <div className="pt-2">
               <a
@@ -172,8 +172,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </h3>
               <p>
                 {isZh
-                  ? '本站所有新闻照片与 STORMFRAME 海报版面的版权均归署名摄影师、设计师及 PGPA 视觉新闻社所有。球队、球员、学校社团或媒体如需转载或申请授权，请保留完整署名并通过联系页面说明用途。'
-                  : 'All photographs and STORMFRAME poster editions remain the copyright of their credited photographers, designers and PGPA Visual Newsroom. Clubs, student-athletes, schools and media outlets seeking permission or archival copies can contact the desk.'}
+                  ? '本站原创照片的著作权归署名摄影师所有，并经创作者授权由 PGPA 视觉新闻社署名发布；STORMFRAME 海报版面同时保留摄影师与设计师署名。球队、球员、学校社团或媒体如需转载或申请授权，请通过联系页面说明用途。'
+                  : 'Original photographs remain the copyright of their credited photographers and are published with permission by PGPA Visual Newsroom; STORMFRAME poster editions credit both photography and layout design. Clubs, student-athletes, schools and media outlets seeking permission or archival copies can contact the desk.'}
               </p>
             </div>
             <div>
@@ -182,8 +182,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </h3>
               <p>
                 {isZh
-                  ? '本站不投放追踪广告；收藏列表、语言与主题偏好仅存储在您的本机浏览器中。学生、家长或教职工如申请修改或下架校园照片，仅需提供报道链接、帧号及简要原因，无需提供学生证号等敏感信息。经核实确认下架的影像，我们将从主图、响应式缩略图、分享预览图、直接文件链接及托管缓存中同步清理。'
-                  : 'We do not run advertising trackers; saved articles, language and theme preferences stay locally in your browser. Students, families or staff requesting edits or removal of a campus photograph only need to share the article URL, frame number and a brief reason—never student IDs or sensitive personal data. Approved removals cover the primary image, responsive thumbnails, social preview image, direct file URL and CDN cache.'}
+                  ? '本站不投放广告或第三方分析追踪脚本；收藏列表、语言偏好与深浅主题设置仅保存在您当前设备的浏览器本地存储（localStorage）中，页面排版字体由 Google Fonts 加载。学生、家长或教职工如申请修改或下架校园照片，仅需提供报道链接、帧号及简要原因，无需提供学生证号等敏感信息。经核实确认下架的影像，我们将从主图、响应式缩略图、分享预览图、直接文件链接及托管缓存中同步清理。'
+                  : 'We do not run advertising or third-party analytics trackers; saved articles, language preference and theme mode stay locally in your browser (localStorage), and web typography loads from Google Fonts. Students, families or staff requesting edits or removal of a campus photograph only need to share the article URL, frame number and a brief reason—never student IDs or sensitive personal data. Approved removals cover the primary image, responsive thumbnails, social preview image, direct file URL and CDN cache.'}
               </p>
             </div>
             <div className="pt-2">

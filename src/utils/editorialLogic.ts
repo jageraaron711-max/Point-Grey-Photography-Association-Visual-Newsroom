@@ -222,6 +222,8 @@ function expandBilingualTerms(rawQuery: string): string[] {
 export interface UnifiedSearchResult {
   articles: Article[];
   posters: PosterEdition[];
+  totalArticlesCount: number;
+  totalPostersCount: number;
 }
 
 export interface UnifiedSearchOptions {
@@ -266,133 +268,133 @@ export function searchNewsroom(
   const matchedArticles: Article[] = [];
   const seenArticleIds = new Set<string>();
 
-  if (type === 'all' || type === 'articles') {
-    for (const enArticle of articlesEn) {
-      if (seenArticleIds.has(enArticle.id)) continue;
-      const zhArticle = zhArticleMap.get(enArticle.id);
+  for (const enArticle of articlesEn) {
+    if (seenArticleIds.has(enArticle.id)) continue;
+    const zhArticle = zhArticleMap.get(enArticle.id);
 
-      if (rawTopic) {
-        const allTopics = [
-          ...enArticle.topics,
-          ...(enArticle.supporterGroups ?? []),
-          ...(enArticle.schools ?? []),
-          ...(zhArticle?.topics ?? []),
-        ].map((t) => t.toLowerCase());
-        if (!allTopics.some((t) => t === rawTopic || t.includes(rawTopic))) {
-          continue;
-        }
+    if (rawTopic) {
+      const allTopics = [
+        ...enArticle.topics,
+        ...(enArticle.supporterGroups ?? []),
+        ...(enArticle.schools ?? []),
+        ...(zhArticle?.topics ?? []),
+      ].map((t) => t.toLowerCase());
+      if (!allTopics.some((t) => t === rawTopic || t.includes(rawTopic))) {
+        continue;
       }
-
-      if (expandedTerms.length > 0) {
-        const schoolLabels = (enArticle.schools ?? []).map(
-          (slug) => `${slug} ${SCHOOL_SEARCH_LABELS[slug] ?? ''}`,
-        );
-        const combinedHaystack = [
-          enArticle.id,
-          enArticle.slug,
-          enArticle.primarySection,
-          enArticle.teamId ?? '',
-          enArticle.competition ?? '',
-          enArticle.competition === 'VSSAA'
-            ? 'vancouver secondary schools athletic association high school sports 中学体育'
-            : '',
-          enArticle.primarySection === 'campus' ? 'school life 校园生活' : '',
-          enArticle.sport ?? '',
-          enArticle.division ?? '',
-          enArticle.divisionZh ?? '',
-          enArticle.ageLevel ?? '',
-          enArticle.genderCategory ?? '',
-          enArticle.season ?? '',
-          enArticle.schoolLifeCategory ?? '',
-          ...schoolLabels,
-          enArticle.headline,
-          enArticle.deck,
-          enArticle.author,
-          enArticle.venue ?? '',
-          enArticle.eventDate ?? '',
-          enArticle.categoryLabel,
-          enArticle.seriesLabel ?? '',
-          enArticle.coverageScope ?? '',
-          ...enArticle.topics,
-          ...(enArticle.supporterGroups ?? []),
-          ...(enArticle.supporterFeatureIds ?? []),
-          ...(enArticle.photographers ?? []),
-          zhArticle?.headline ?? '',
-          zhArticle?.deck ?? '',
-          zhArticle?.venue ?? '',
-          zhArticle?.categoryLabel ?? '',
-          zhArticle?.seriesLabel ?? '',
-          ...(zhArticle?.topics ?? []),
-        ]
-          .join(' ')
-          .toLowerCase();
-
-        const matches = expandedTerms.some((term) => combinedHaystack.includes(term));
-        if (!matches) continue;
-      }
-
-      seenArticleIds.add(enArticle.id);
-      matchedArticles.push(displayLocale === 'zh' && zhArticle ? zhArticle : enArticle);
     }
+
+    if (expandedTerms.length > 0) {
+      const schoolLabels = (enArticle.schools ?? []).map(
+        (slug) => `${slug} ${SCHOOL_SEARCH_LABELS[slug] ?? ''}`,
+      );
+      const combinedHaystack = [
+        enArticle.id,
+        enArticle.slug,
+        enArticle.primarySection,
+        enArticle.teamId ?? '',
+        enArticle.competition ?? '',
+        enArticle.competition === 'VSSAA'
+          ? 'vancouver secondary schools athletic association high school sports 中学体育'
+          : '',
+        enArticle.primarySection === 'campus' ? 'school life 校园生活' : '',
+        enArticle.sport ?? '',
+        enArticle.division ?? '',
+        enArticle.divisionZh ?? '',
+        enArticle.ageLevel ?? '',
+        enArticle.genderCategory ?? '',
+        enArticle.season ?? '',
+        enArticle.schoolLifeCategory ?? '',
+        ...schoolLabels,
+        enArticle.headline,
+        enArticle.deck,
+        enArticle.author,
+        enArticle.venue ?? '',
+        enArticle.eventDate ?? '',
+        enArticle.categoryLabel,
+        enArticle.seriesLabel ?? '',
+        enArticle.coverageScope ?? '',
+        ...enArticle.topics,
+        ...(enArticle.supporterGroups ?? []),
+        ...(enArticle.supporterFeatureIds ?? []),
+        ...(enArticle.photographers ?? []),
+        zhArticle?.headline ?? '',
+        zhArticle?.deck ?? '',
+        zhArticle?.venue ?? '',
+        zhArticle?.categoryLabel ?? '',
+        zhArticle?.seriesLabel ?? '',
+        ...(zhArticle?.topics ?? []),
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      const matches = expandedTerms.some((term) => combinedHaystack.includes(term));
+      if (!matches) continue;
+    }
+
+    seenArticleIds.add(enArticle.id);
+    matchedArticles.push(displayLocale === 'zh' && zhArticle ? zhArticle : enArticle);
   }
 
   const matchedPosters: PosterEdition[] = [];
   const seenPosterIds = new Set<string>();
 
-  if (type === 'all' || type === 'posters') {
-    for (const enPoster of postersEn) {
-      if (seenPosterIds.has(enPoster.id)) continue;
-      const zhPoster = zhPosterMap.get(enPoster.id);
+  for (const enPoster of postersEn) {
+    if (seenPosterIds.has(enPoster.id)) continue;
+    const zhPoster = zhPosterMap.get(enPoster.id);
 
-      if (rawTopic && !rawQuery) {
-        const topicHaystack = [
-          enPoster.category,
-          enPoster.title,
-          enPoster.editionRun,
-          zhPoster?.category ?? '',
-          zhPoster?.title ?? '',
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!topicHaystack.includes(rawTopic)) continue;
-      }
-
-      if (expandedTerms.length > 0) {
-        const combinedHaystack = [
-          'stormframe',
-          'poster',
-          '海报',
-          enPoster.id,
-          enPoster.editionCode,
-          enPoster.title,
-          enPoster.subtitle,
-          enPoster.category,
-          enPoster.photographer,
-          enPoster.designer ?? '',
-          enPoster.location,
-          enPoster.year,
-          enPoster.editionRun,
-          zhPoster?.title ?? '',
-          zhPoster?.subtitle ?? '',
-          zhPoster?.category ?? '',
-          zhPoster?.location ?? '',
-          zhPoster?.editionRun ?? '',
-        ]
-          .join(' ')
-          .toLowerCase();
-
-        const matches = expandedTerms.some((term) => combinedHaystack.includes(term));
-        if (!matches) continue;
-      }
-
-      seenPosterIds.add(enPoster.id);
-      matchedPosters.push(displayLocale === 'zh' && zhPoster ? zhPoster : enPoster);
+    if (rawTopic && !rawQuery) {
+      const topicHaystack = [
+        enPoster.category,
+        enPoster.title,
+        enPoster.editionRun,
+        zhPoster?.category ?? '',
+        zhPoster?.title ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!topicHaystack.includes(rawTopic)) continue;
     }
+
+    if (expandedTerms.length > 0) {
+      const combinedHaystack = [
+        'stormframe',
+        'poster',
+        '海报',
+        enPoster.id,
+        enPoster.editionCode,
+        enPoster.title,
+        enPoster.subtitle,
+        enPoster.category,
+        enPoster.photographer,
+        enPoster.designer ?? '',
+        enPoster.location,
+        enPoster.year,
+        enPoster.editionRun,
+        zhPoster?.title ?? '',
+        zhPoster?.subtitle ?? '',
+        zhPoster?.category ?? '',
+        zhPoster?.location ?? '',
+        zhPoster?.editionRun ?? '',
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      const matches = expandedTerms.some((term) => combinedHaystack.includes(term));
+      if (!matches) continue;
+    }
+
+    seenPosterIds.add(enPoster.id);
+    matchedPosters.push(displayLocale === 'zh' && zhPoster ? zhPoster : enPoster);
   }
 
+  const sortedArticles = sortArticlesByDateDesc(matchedArticles);
+
   return {
-    articles: sortArticlesByDateDesc(matchedArticles),
-    posters: matchedPosters,
+    articles: type === 'posters' ? [] : sortedArticles,
+    posters: type === 'articles' ? [] : matchedPosters,
+    totalArticlesCount: sortedArticles.length,
+    totalPostersCount: matchedPosters.length,
   };
 }
 
@@ -660,6 +662,7 @@ export function buildArticleShareUrl(
   articleOrId: string | Pick<Article, 'id' | 'slug' | 'channel'>,
   frameNumber?: number,
   locale: Locale = 'en',
+  clipNumber?: number,
 ): string {
   try {
     const parsed = new URL(baseUrl);
@@ -681,13 +684,20 @@ export function buildArticleShareUrl(
     if (frameNumber && frameNumber >= 1) {
       parsed.searchParams.set('frame', String(frameNumber));
     }
+    if (clipNumber && clipNumber >= 1) {
+      parsed.searchParams.set('clip', String(clipNumber));
+    }
     return parsed.toString();
   } catch {
     if (typeof articleOrId === 'string') {
       return articleOrId ? `?article=${encodeURIComponent(articleOrId)}` : baseUrl;
     }
     const base = getArticleCanonicalPath(articleOrId, locale);
-    return frameNumber && frameNumber >= 1 ? `${base}?frame=${frameNumber}` : base;
+    const params = new URLSearchParams();
+    if (frameNumber && frameNumber >= 1) params.set('frame', String(frameNumber));
+    if (clipNumber && clipNumber >= 1) params.set('clip', String(clipNumber));
+    const qs = params.toString();
+    return qs ? `${base}?${qs}` : base;
   }
 }
 
@@ -706,11 +716,12 @@ export function buildArticleSharePayload(
   baseUrl: string,
   frameNumber?: number,
   locale: Locale = 'en',
+  clipNumber?: number,
 ): ArticleSharePayload {
   const siteSuffix = locale === 'zh' ? 'PGPA 视觉新闻社' : 'PGPA Visual Newsroom';
   return {
     title: `${article.headline} — ${siteSuffix}`,
     text: article.deck,
-    url: buildArticleShareUrl(baseUrl, article, frameNumber, locale),
+    url: buildArticleShareUrl(baseUrl, article, frameNumber, locale, clipNumber),
   };
 }

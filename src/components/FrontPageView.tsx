@@ -10,7 +10,11 @@ import {
   buildFrontPageModel,
   getArticlePhotoCount,
 } from '../utils/frontPageLayout';
-import { formatEditorialKicker } from '../utils/vssaaLogic';
+import {
+  formatEditorialKicker,
+  getActiveSchoolLifeSchools,
+  getSchoolLifeArticles,
+} from '../utils/vssaaLogic';
 import { formatVancouverDate } from '../utils/editorialLogic';
 import {
   getArticleCanonicalPath,
@@ -52,6 +56,11 @@ export function FrontPageView({
   const southsidersHref = getSupporterFeatureHref('vancouver-southsiders', locale);
   const essaysHref = getSectionHref('cityscapes', locale);
   const postersHref = getSectionHref('posters', locale);
+  const latestHref = getSectionHref('latest', locale);
+
+  const publishedSchoolLifeSchools = getActiveSchoolLifeSchools(articles).filter(
+    (school) => getSchoolLifeArticles(articles, 'all', school.slug).length > 0,
+  );
 
   const lead = model.featuredLead;
   const leadKicker = lead ? formatEditorialKicker(lead, locale) : null;
@@ -62,21 +71,31 @@ export function FrontPageView({
   return (
     <div
       data-testid="front-page-view"
-      className="py-5 sm:py-7 lg:py-8 space-y-9 lg:space-y-12"
+      className="py-5 sm:py-7 lg:py-8 space-y-7 sm:space-y-9 lg:space-y-12"
     >
       <h1 className="sr-only">
         {isZh ? 'PGPA 视觉新闻社首页' : 'PGPA Visual Newsroom Front Page'}
       </h1>
 
       {/* ================================================================
-          SECTION 1: FEATURED COVERAGE (1 Large Photo Left + 2 Supporting Right)
+          SECTION 1: EDITOR'S PICKS (1 Large Photo Left + 2 Supporting Right)
          ================================================================ */}
       {lead && (
         <section
-          aria-label={isZh ? '头条精选' : 'Featured Coverage'}
+          aria-label={isZh ? '编辑精选' : "Editor's Picks"}
           data-testid="front-featured-coverage"
-          className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-0 border-b border-[var(--border-hairline)] pb-7 lg:pb-10"
+          className="border-b border-[var(--border-hairline)] pb-7 lg:pb-10"
         >
+          <div className="mb-3.5 flex items-baseline justify-between gap-2 border-t-2 border-[var(--accent-rule)] pt-2">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-blue)]">
+              {isZh ? '编辑精选 · 头版特写' : "Editor's Picks · Front Page Lead"}
+            </span>
+            <span className="hidden sm:inline font-mono text-[10.5px] text-[var(--text-muted)]">
+              {isZh ? '编辑部遴选代表报道' : 'Curated newsroom highlights'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-0">
           {/* Left Dominant Lead (7 cols) */}
           <article className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-[var(--border-hairline)]">
             <a
@@ -216,6 +235,7 @@ export function FrontPageView({
               })}
             </div>
           )}
+          </div>
         </section>
       )}
 
@@ -224,19 +244,33 @@ export function FrontPageView({
          ================================================================ */}
       {model.latestCoverage.length > 0 && (
         <section
-          aria-label={isZh ? '最新报道' : 'Latest Coverage'}
+          aria-label={isZh ? '近期赛事与报道' : 'Latest Coverage'}
           data-testid="front-latest-coverage"
           className="border-b border-[var(--border-hairline)] pb-8 lg:pb-10"
         >
-          <div className="mb-4 flex items-baseline justify-between border-t-2 border-[var(--accent-rule)] pt-2.5">
-            <div>
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-t-2 border-[var(--accent-rule)] pt-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 className="font-serif text-[21px] sm:text-[23px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                {isZh ? '最新报道' : 'Latest Coverage'}
+                <a
+                  href={latestHref}
+                  onClick={(e) => onNavigate(latestHref, e)}
+                  className="hover:text-[var(--accent-blue)] transition-colors"
+                >
+                  {isZh ? '近期赛事与报道' : 'Latest Coverage'}
+                </a>
               </h2>
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                {isZh ? '按已核实赛日与发布时间排序' : 'Ordered by verified event & publication dates'}
+              </span>
             </div>
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">
-              {isZh ? '按已核实赛日与发布时间排序' : 'Ordered by verified event & publication dates'}
-            </span>
+            <a
+              href={latestHref}
+              onClick={(e) => onNavigate(latestHref, e)}
+              className="inline-flex items-center gap-1 font-mono text-[11.5px] font-semibold text-[var(--accent-blue)] hover:underline underline-offset-4"
+            >
+              <span>{isZh ? '查看全部报道' : 'All Dispatches'}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -633,27 +667,24 @@ export function FrontPageView({
                       {isZh ? '校园生活' : 'School Life'}
                     </a>
                   </h2>
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
-                    <a
-                      href={getSchoolLifeSchoolHref('point-grey', locale)}
-                      onClick={(e) =>
-                        onNavigate(getSchoolLifeSchoolHref('point-grey', locale), e)
-                      }
-                      className="hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
-                    >
-                      Point Grey
-                    </a>
-                    <span aria-hidden="true">·</span>
-                    <a
-                      href={getSchoolLifeSchoolHref('magee', locale)}
-                      onClick={(e) =>
-                        onNavigate(getSchoolLifeSchoolHref('magee', locale), e)
-                      }
-                      className="hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
-                    >
-                      Magee
-                    </a>
-                  </div>
+                  {publishedSchoolLifeSchools.length > 0 && (
+                    <div className="flex items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                      {publishedSchoolLifeSchools.map((school, idx) => (
+                        <React.Fragment key={school.slug}>
+                          {idx > 0 && <span aria-hidden="true">·</span>}
+                          <a
+                            href={getSchoolLifeSchoolHref(school.slug, locale)}
+                            onClick={(e) =>
+                              onNavigate(getSchoolLifeSchoolHref(school.slug, locale), e)
+                            }
+                            className="hover:text-[var(--accent-blue)] hover:underline underline-offset-4"
+                          >
+                            {isZh ? school.shortNameZh : school.shortNameEn}
+                          </a>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <a
                   href={schoolLifeHref}

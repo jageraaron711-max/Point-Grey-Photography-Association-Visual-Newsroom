@@ -16,6 +16,11 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
+export interface FocusTrapOptions {
+  isSuspended?: () => boolean;
+  skipInitialFocus?: boolean;
+}
+
 /**
  * Traps Tab / Shift+Tab focus inside `container`, moves initial focus inside,
  * and returns a cleanup function that restores focus to the previously active element.
@@ -23,23 +28,28 @@ export function getFocusableElements(container: HTMLElement): HTMLElement[] {
 export function attachFocusTrap(
   container: HTMLElement,
   initialFocusEl?: HTMLElement | null,
+  options?: FocusTrapOptions,
 ): () => void {
   const previouslyFocused =
     document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
-  const focusables = getFocusableElements(container);
-  const target = initialFocusEl ?? focusables[0] ?? container;
-  if (target) {
-    if (!target.hasAttribute('tabindex') && target === container) {
-      target.setAttribute('tabindex', '-1');
+  if (!options?.skipInitialFocus) {
+    const focusables = getFocusableElements(container);
+    const target = initialFocusEl ?? focusables[0] ?? container;
+    if (target) {
+      if (!target.hasAttribute('tabindex') && target === container) {
+        target.setAttribute('tabindex', '-1');
+      }
+      window.requestAnimationFrame(() => {
+        if (!options?.isSuspended?.()) {
+          target.focus({ preventScroll: true });
+        }
+      });
     }
-    window.requestAnimationFrame(() => {
-      target.focus({ preventScroll: true });
-    });
   }
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Tab') return;
+    if (event.key !== 'Tab' || options?.isSuspended?.()) return;
     const currentFocusables = getFocusableElements(container);
     if (currentFocusables.length === 0) {
       event.preventDefault();

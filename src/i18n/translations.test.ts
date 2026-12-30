@@ -301,7 +301,11 @@ test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce
     assert.ok(en.photoCredit.includes(expected), `EN photoCredit mismatch for ${en.id}`);
     assert.ok(zh.photoCredit.includes(expected), `ZH photoCredit mismatch for ${en.id}`);
     assert.equal(en.footerByline, `by ${expected}`, `EN footerByline mismatch for ${en.id}`);
-    assert.equal(zh.footerByline, `摄影与报道：${expected}`, `ZH footerByline mismatch for ${en.id}`);
+    const expectedZhFooter =
+      en.id === 'pro-vancouver-canadians-g3'
+        ? `报道与视频剪辑：${expected}`
+        : `摄影与报道：${expected}`;
+    assert.equal(zh.footerByline, expectedZhFooter, `ZH footerByline mismatch for ${en.id}`);
 
     for (const frame of en.galleryFrames ?? []) {
       assert.equal(frame.photographer, expected, `EN gallery photographer mismatch for ${en.id}/${frame.id}`);

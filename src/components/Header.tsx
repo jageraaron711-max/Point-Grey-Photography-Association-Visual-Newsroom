@@ -75,10 +75,22 @@ export function Header({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const desktopNavRef = useRef<HTMLDivElement>(null);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
+  const proTeamsBarRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setDraftQuery(searchQuery);
   }, [searchQuery]);
+
+  // Keep active horizontal nav item scrolled into view on narrow mobile screens
+  useEffect(() => {
+    const scrollActiveIntoView = (container: HTMLElement | null) => {
+      const activeEl = container?.querySelector<HTMLElement>('[aria-current="page"]');
+      activeEl?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+    };
+    scrollActiveIntoView(mobileBarRef.current);
+    scrollActiveIntoView(proTeamsBarRef.current);
+  }, [activeSection, activeProTeamId]);
 
   useEffect(() => {
     if (searchBarOpen) {
@@ -561,6 +573,9 @@ export function Header({
               />
               <span className="font-masthead flex items-baseline gap-1 text-[15px] sm:text-[18px] font-extrabold tracking-[0.025em] leading-none truncate">
                 <span className="text-[var(--accent-blue)]">PGPA</span>
+                <span className="inline min-[380px]:hidden text-[var(--text-primary)] text-[11px] font-bold tracking-[0.04em]">
+                  {isZh ? '新闻社' : 'NEWSROOM'}
+                </span>
                 <span className="hidden min-[380px]:inline text-[var(--text-primary)] text-[12px] sm:text-[17px]">
                   VISUAL NEWSROOM
                 </span>
@@ -609,9 +624,12 @@ export function Header({
           data-nosnippet=""
           data-testid="mobile-primary-bar"
           aria-label={t.primarySectionsAria}
-          className="lg:hidden bg-[#0B2341] dark:bg-[#0D1D36] text-white"
+          className="relative lg:hidden bg-[#0B2341] dark:bg-[#0D1D36] text-white"
         >
-          <div className="mx-auto flex h-11 max-w-[1360px] items-center justify-between gap-4 overflow-x-auto px-3.5 sm:px-5 no-scrollbar">
+          <div
+            ref={mobileBarRef}
+            className="mx-auto flex h-11 max-w-[1360px] items-center justify-between gap-4 overflow-x-auto px-3.5 sm:px-5 no-scrollbar"
+          >
             {mobileNavItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -631,6 +649,10 @@ export function Header({
               );
             })}
           </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-[#0B2341] dark:from-[#0D1D36] to-transparent sm:hidden"
+          />
         </nav>
 
         {/* Contextual Professional Sports Team Sub-Bar (shown below main nav when Professional Sports is open) */}
@@ -638,11 +660,12 @@ export function Header({
           <div
             data-nosnippet=""
             data-testid="header-pro-teams-bar"
-            className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+            className="relative border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
           >
             <nav
+              ref={proTeamsBarRef}
               aria-label={isZh ? '职业体育球队筛选' : 'Professional Sports teams'}
-              className="mx-auto flex h-10 max-w-[1360px] items-center gap-5 sm:gap-7 overflow-x-auto px-4 sm:px-6 lg:px-8 no-scrollbar"
+              className="mx-auto flex h-10 max-w-[1360px] items-center gap-5 sm:gap-7 overflow-x-auto px-4 pr-8 sm:px-6 lg:px-8 no-scrollbar"
             >
               <a
                 href={proAllHref}
@@ -676,6 +699,10 @@ export function Header({
                 );
               })}
             </nav>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[var(--bg-subtle)] to-transparent md:hidden"
+            />
           </div>
         )}
 

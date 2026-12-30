@@ -19,25 +19,22 @@ const LocaleContext = createContext<LocaleContextValue>({
   t: UI_STRINGS.en,
 });
 
-function loadLocaleFromStorage(): Locale {
-  if (typeof window === 'undefined') return 'en';
+export function resolveLocaleFromUrl(pathname: string, search: string = ''): Locale {
   try {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(search);
     const urlLang = params.get('lang');
     if (urlLang === 'en' || urlLang === 'zh') {
       return urlLang;
     }
-    if (stripLocalePrefix(window.location.pathname).isChinesePath) {
-      return 'zh';
-    }
-    const raw = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (raw === 'en' || raw === 'zh') {
-      return raw;
-    }
   } catch {
-    // Ignore storage errors.
+    // Ignore malformed query strings.
   }
-  return 'en';
+  return stripLocalePrefix(pathname).isChinesePath ? 'zh' : 'en';
+}
+
+function loadLocaleFromStorage(): Locale {
+  if (typeof window === 'undefined') return 'en';
+  return resolveLocaleFromUrl(window.location.pathname, window.location.search);
 }
 
 export function LocaleProvider({ children }: { children: ReactNode }) {

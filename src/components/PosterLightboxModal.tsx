@@ -5,6 +5,7 @@ import { useLocale } from '../i18n/LocaleContext';
 import { localizePosterMeta } from '../i18n/translations';
 import { getAuthorHref, getPosterCanonicalPath } from '../utils/router';
 import { buildContactHref } from '../config/siteConfig';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { attachFocusTrap } from '../utils/focusTrap';
 import { EditorialImage } from './EditorialImage';
 
@@ -14,6 +15,7 @@ interface PosterLightboxModalProps {
   totalCount: number;
   onNavigate: (direction: 'prev' | 'next') => void;
   onNavigateUrl?: (href: string, event?: React.MouseEvent) => void;
+  onToggleLocale?: () => void;
   onClose: () => void;
 }
 
@@ -23,19 +25,26 @@ export function PosterLightboxModal({
   totalCount,
   onNavigate,
   onNavigateUrl,
+  onToggleLocale,
   onClose,
 }: PosterLightboxModalProps) {
   const { locale, t } = useLocale();
   const isZh = locale === 'zh';
   const archiveMeta = localizePosterMeta(locale);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [liveStatus, setLiveStatus] = useState('');
 
   const dialogRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const touchStartXRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setLinkCopied(false);
+    setLiveStatus('');
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
   }, [poster?.id]);
 
   useEffect(() => {
@@ -81,14 +90,17 @@ export function PosterLightboxModal({
   });
 
   const handleCopyPosterLink = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(posterCanonicalUrl);
-        setLinkCopied(true);
-        window.setTimeout(() => setLinkCopied(false), 2200);
-      }
-    } catch {
-      // Ignore clipboard failure
+    const copied = await copyTextToClipboard(posterCanonicalUrl);
+    if (copied) {
+      setLinkCopied(true);
+      setLiveStatus(t.posterLinkCopiedLabel);
+      window.setTimeout(() => setLinkCopied(false), 2200);
+    } else {
+      setLiveStatus(
+        isZh
+          ? '复制失败，请手动复制浏览器地址栏链接。'
+          : 'Could not copy automatically. Copy the URL from your address bar.',
+      );
     }
   };
 
@@ -106,18 +118,26 @@ export function PosterLightboxModal({
         className="flex h-full w-full max-w-[1140px] flex-col overflow-hidden border border-[var(--accent-rule)] bg-[var(--bg-elevated)] sm:h-auto sm:max-h-[92vh]"
         onClick={(event) => event.stopPropagation()}
         onTouchStart={(e) => {
-          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+          const touch = e.touches[0];
+          touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
         }}
         onTouchEnd={(e) => {
-          if (totalCount <= 1 || touchStartXRef.current === null) return;
-          const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
-          const delta = endX - touchStartXRef.current;
-          touchStartXRef.current = null;
-          if (Math.abs(delta) > 45) {
-            onNavigate(delta < 0 ? 'next' : 'prev');
+          if (totalCount <= 1 || !touchStartRef.current) return;
+          const touch = e.changedTouches[0];
+          const start = touchStartRef.current;
+          touchStartRef.current = null;
+          if (!touch) return;
+          const dx = touch.clientX - start.x;
+          const dy = touch.clientY - start.y;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            onNavigate(dx < 0 ? 'next' : 'prev');
           }
         }}
       >
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {liveStatus}
+        </div>
+
         {/* Zero-Bleed Modal Header */}
         <div className="shrink-0 flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-5 py-3.5 sm:px-7">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em]">
@@ -132,9 +152,23 @@ export function PosterLightboxModal({
           </div>
 
           <div className="flex items-center gap-2">
+            {onToggleLocale && (
+              <button
+                type="button"
+                onClick={onToggleLocale}
+                aria-label={isZh ? 'Switch to English' : '切换到中文'}
+                data-testid="poster-modal-locale-toggle"
+                className="inline-flex h-8 items-center justify-center border border-[var(--border-hairline)] px-2 font-mono text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
+              >
+                {isZh ? 'EN' : '中文'}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleCopyPosterLink}
+              aria-label={linkCopied ? t.posterLinkCopiedLabel : t.copyPosterLinkLabel}
+              title={linkCopied ? t.posterLinkCopiedLabel : t.copyPosterLinkLabel}
               className="inline-flex h-8 items-center gap-1.5 border border-[var(--border-hairline)] px-2.5 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
             >
               {linkCopied ? (
@@ -155,7 +189,7 @@ export function PosterLightboxModal({
                   aria-label={t.prevPosterAria}
                   className="inline-flex h-8 w-8 items-center justify-center border-r border-[var(--border-hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -163,7 +197,7 @@ export function PosterLightboxModal({
                   aria-label={t.nextPosterAria}
                   className="inline-flex h-8 w-8 items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-blue)] cursor-pointer"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -173,15 +207,16 @@ export function PosterLightboxModal({
               type="button"
               onClick={onClose}
               aria-label={t.closePosterAria}
+              data-testid="poster-modal-close"
               className="inline-flex h-8 w-8 items-center justify-center border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] cursor-pointer"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
         {/* Scrollable Two-Column Inspector */}
-        <div className="flex-1 overflow-y-auto">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Full-Scale Poster Plate */}
             <div className="flex items-start justify-center border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-6 sm:p-8 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-9">
@@ -252,7 +287,7 @@ export function PosterLightboxModal({
                 </p>
               </div>
 
-              {/* Clean Archival Spec Sheet Separating Digital Preview vs Print Spec */}
+              {/* Clean Archival Spec Sheet */}
               <dl className="mt-6 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-[12.5px]">
                 {poster.designer && (
                   <div className="grid grid-cols-3 gap-3 py-2.5">
@@ -278,7 +313,9 @@ export function PosterLightboxModal({
                     <dd className="col-span-2 font-medium text-[var(--text-primary)]">
                       <a
                         href={getAuthorHref(poster.photographer, locale)}
-                        onClick={(e) => onNavigateUrl?.(getAuthorHref(poster.photographer!, locale), e)}
+                        onClick={(e) =>
+                          onNavigateUrl?.(getAuthorHref(poster.photographer!, locale), e)
+                        }
                         className="hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
                       >
                         {poster.photographer}

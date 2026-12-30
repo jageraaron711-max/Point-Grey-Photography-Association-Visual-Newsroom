@@ -189,7 +189,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     topics: ['温哥华 Rise FC', 'NSL 季后赛'],
     body: [
       '当十一月的暮色落在伯纳比斯旺加德体育场上空，西侧边线外的北岸山脉渐隐于青灰色雾霭之中，球场泛光灯骤然点亮草坪。在 2026 赛季北部超级联赛（NSL）季后赛半决赛首回合，温哥华 Rise FC 坐镇主场迎战蒙特利尔 Roses FC，整座球场在淘汰赛的紧张气压下沸腾起来。',
-      '客队蒙特利尔凭借高效的反击转换率先掌控局面：伊莉丝·贝内特（Elyse Bennett）在第 12 分钟打破僵局，玛丽-亚斯明·阿利杜（Marie-Yasmine Alidou）在半小时节点扩大领先，第 73 分钟丽莎·佩切尔斯基（Lisa Pechersky）再入一球，帮助客队带走 3–0 的首回合优势。',
+      '客队蒙特利尔凭借高效的反击转换率先掌控局面：据北美北部超级联赛（NSL）官方赛事记录，伊莉丝·贝内特（Elyse Bennett）在第 11 分钟打破僵局，玛丽-亚斯明·阿利杜（Marie-Yasmine Alidou）在第 30 分钟扩大领先，第 72 分钟丽莎·佩切尔斯基（Lisa Pechersky，温哥华 Rise 赛报记为第 73 分钟）再入一球，帮助客队带走 3–0 的首回合优势。',
       '但单看比分远不足以概括场边贴地视角的真实对抗。九十分钟里，温哥华 Rise FC 寸土必争——在“Stronger by Nature”边线挡板前全力飞铲解围，中场核心妮基·斯坦顿（Nikki Stanton，7 号）肩并肩硬扛拼抢，在夜幕下的伯纳比一次次腾空争顶。',
       '从温柔的海岸黄昏一路拍到凌厉的夜间泛光灯，这组四帧边线视觉纪实记录了温哥华 Rise FC 半决赛之夜的沉着、血性与高强度对抗。',
     ],
@@ -792,7 +792,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
   'pro-vancouver-canadians-g2': {
     categoryLabel: '职业体育',
     seriesLabel: 'NWL 季后赛 · 第二场',
-    headline: '纳特球场灯光下的再见安打：温哥华加拿大人队十局 5–4 险胜尤金夺下第二战',
+    headline: '纳特球场灯光下的再见高飞牺牲打：温哥华加拿大人队十局 5–4 险胜尤金夺下第二战',
     deck: '9 月 9 日在 Nat Bailey 球场的赛季主场收官夜，温哥华队在一垒与本垒接连上演毫米级攻防，并在十局延长赛再见对手，将系列赛大比分改写为 2–0。',
     authorRole: '棒球与场边摄影 · PGPA 视觉新闻社',
     photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Nat Bailey 球场',
@@ -971,20 +971,20 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
 
   'pro-vancouver-canadians-aug14': {
     categoryLabel: '职业体育',
-    seriesLabel: 'NWL · 8 月 14 日夜赛',
+    seriesLabel: 'NWL · 8 月 14 日常规赛',
     headline: '纳特球场激战至最后一刻：5,750 名观众见证温哥华加拿大人队 4–5 惜败三城尘魔队',
-    deck: '在大胜 14–4 后的次日周五夜（8 月 14 日），温哥华加拿大人队在 Nat Bailey 球场灯火下顽强反扑至最后一局，最终 4–5 惜败三城尘魔队——摄影：Aaron Peng。',
+    deck: '在大胜 14–4 后的次日周五（8 月 14 日），Jean Joseph 第六局轰出两分炮助温哥华短暂领先，但三城尘魔队随后反扑以 5–4 险胜——摄影：Aaron Peng。',
     authorRole: '棒球与场边摄影 · PGPA 视觉新闻社',
     photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · Nat Bailey 球场',
-    photoCaption: '周五夜灯火下的纳特球场：8 月 14 日对阵三城尘魔队的 4–5 焦灼之战中，温哥华加拿大人队击球员在 5,750 名观众注视下站上本垒。',
+    photoCaption: '周五的纳特球场：8 月 14 日对阵三城尘魔队的 4–5 焦灼之战中，温哥华加拿大人队击球员在 5,750 名观众注视下站上本垒。',
     topics: ['温哥华加拿大人队', '棒球'],
     body: [
-      '在单场狂轰 14 分大胜后的 24 小时，温哥华加拿大人队于 2026 年 8 月 14 日周五夜重返 Nat Bailey 球场，在 5,750 名热情球迷的助威声中与三城尘魔队（Tri-City Dust Devils）展开了一场悬念拉满的一分之差拉锯战。',
-      '与前一晚的末局狂潮不同，本场比赛的每一次投打与跑垒都扣人心弦。三城队凭借 Jean Joseph 第六局的两分炮与全场三分打点占据先机，而温哥华在安打数上与对手战成 7–7 并在中后局持续追分，可惜最终在三城牛棚关门下以 4–5 惜败。',
-      '由 Aaron Peng 从纳特球场高处看台以 16:9 宽画幅定格的这五帧影像，完整串联起赛场各个角落：满座看台前的本垒对决、佩戴亮青色手套的 25 号投手与一垒手 3 号紧盯启动离垒的三城 19 号跑者、外野手在条纹绿茵上挥臂长传回防、暮色球场光束直切红土投手丘的静谧一瞬，以及三位身着白色“The Nat”球衣的外野手在深绿外野墙前凌空撞胸的默契瞬间。',
+      '在单场狂轰 14 分大胜后的 24 小时，温哥华加拿大人队于 2026 年 8 月 14 日周五重返 Nat Bailey 球场，在 5,750 名热情球迷的助威声中与三城尘魔队（Tri-City Dust Devils）展开了一场悬念拉满的一分之差拉锯战。',
+      '与前一晚的末局狂潮不同，本场比赛的每一次投打与跑垒都扣人心弦。第六局温哥华队凭借 Jean Joseph 轰出的两分全垒打（全场贡献三分打点）以 2–1 取得领先，并在安打数上与对手战成 7–7；但三城尘魔队随后展开反击，并在牛棚守成下以 5–4 险胜温哥华。',
+      '由 Aaron Peng 从纳特球场高处看台以 16:9 宽画幅定格的这五帧影像，完整串联起赛场各个角落：满座看台前的本垒对决、佩戴亮青色手套的 25 号投手与一垒手 3 号紧盯启动离垒的三城 19 号跑者、外野手在条纹绿茵上挥臂长传回防、明晰光束斜切红土投手丘的静谧一瞬，以及三位身着白色“The Nat”球衣的外野手在深绿外野墙前凌空撞胸的默契瞬间。',
     ],
     pullQuote: {
-      text: '周五夜纳特球场的一分之争——5,750 名观众屏息凝望本垒，灯塔照亮条纹外野草皮，每一寸垒包都拼至最后一个出局数。',
+      text: '周五纳特球场的一分之争——5,750 名观众屏息凝望本垒，条纹外野草皮铺展眼前，每一寸垒包都拼至最后一个出局数。',
       attribution: 'Aaron Peng · 8 月 14 日 Nat Bailey 球场',
     },
     galleryFrames: {
@@ -1004,7 +1004,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
         photographer: 'Aaron Peng',
       },
       'vc-aug14-mound-dusk': {
-        caption: '暮色投手丘：一束球场灯光斜切绿茵直指红土丘，温哥华先发投手收拢手套确认暗号。',
+        caption: '投手丘专注瞬间：一束光线斜切绿茵直指红土丘，温哥华先发投手收拢手套确认暗号。',
         exif: 'Nat Bailey 球场 · 2026 年 8 月 14 日 · 投手丘',
         photographer: 'Aaron Peng',
       },
@@ -1184,8 +1184,8 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     topics: ['温哥华加拿大人队', '棒球'],
     body: [
       'Nat Bailey 球场的季后赛棒球总有着无可替代的韵律：满座红白看台的木质拍手声、深绿外野墙上手工悬挂的比分牌，以及缝有球场 75 周年徽章的奶油色“The Nat”球衣。2026 西北联盟冠军系列赛首战对阵尤金翡翠队，在三小时内把所有经典元素演绎到极致。',
-      '尤金队开局反客为主，第二、三局接连得分在手动记分牌上挂出 3–0 领先。温哥华耐心周旋至第五局下半，Austin Smith 在两出局时轰出一记 392 英尺满贯全垒打，瞬间将局势反超为 5–3。',
-      '双方互不相让。第六局上半尤金以 7–5 夺回领先，加拿大人队下半局立刻还以颜色——David Calabrese 击出打点三垒安打，随后 Jaxson West 与 JoJo Parker 背靠背二垒安打追成 7–7，全场彻底沸腾。',
+      '尤金队开局反客为主，第二、三局接连得分在手动记分牌上挂出 3–0 领先。第三局下半 Maddox Latta 击出高飞牺牲打为温哥华追回一分（1–3）；第五局下半两出局时，Austin Smith 轰出一记 392 英尺满贯全垒打，瞬间将局势反超为 5–3。',
+      '双方互不相让。第六局上半尤金以 7–5 夺回领先，加拿大人队下半局立刻还以颜色——David Calabrese 率先敲出三垒安打，随后 Jaxson West 与 JoJo Parker 背靠背二垒安打追成 7–7，全场彻底沸腾。',
       '第八局下半 Ryan Sprock 击出制胜高飞牺牲打送回 West，第九局 Bradley Wilson 连飙两次三振干脆关门，锁定 8–7 首战胜利。',
     ],
     pullQuote: {
@@ -1213,19 +1213,19 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     categoryLabel: '职业体育',
     seriesLabel: 'NWL 总冠军 · 第三场',
     headline: '第九局两出局轰出追平两分炮！温哥华加拿大人队十二局 9–8 客场逆转横扫尤金，夺得 2026 西北联盟总冠军',
-    deck: '9 月 11 日客战尤金 PK Park 球场，温哥华队在第九局上半落后 5–7 且仅剩最后一个出局数的绝境下，由 David Calabrese 轰出 103.3 英里初速、412 英尺中左外野追平两分全垒打，最终凭借 Ryan Sprock 第十二局超前安打 9–8 逆转夺得队史第六座西北联盟总冠军。',
+    deck: '9 月 11 日客战尤金 PK Park 球场，温哥华队在第九局上半落后 5–7 且仅剩最后一个出局数的绝境下，由 David Calabrese 轰出 103.3 英里初速、412 英尺中外野追平两分全垒打，最终凭借 Ryan Sprock 第十二局超前安打 9–8 逆转夺得自 2011 年隶属蓝鸟队以来的第六座西北联盟总冠军。',
     authorRole: '棒球与赛场报道 · PGPA 视觉新闻社',
-    photoCredit: '比赛视频来源：MiLB.TV · 报道：Aaron Peng / PGPA 视觉新闻社',
+    photoCredit: '比赛视频来源：MiLB.TV · 报道与视频剪辑：Aaron Peng / PGPA 视觉新闻社',
     photoCaption: '绝境一击：第九局上半两出局落后两分，温哥华加拿大人队 24 号 David Calabrese 抓住尤金投手 Liam Simon（45 号）0–1 球数挥棒，轰出 103.3 英里初速、412 英尺中坚全垒打追平比分。',
     topics: ['温哥华加拿大人队', '棒球'],
     body: [
-      '在 Nat Bailey 球场以十局再见安打惊险拿下第二战、大比分 2–0 拿到赛点之后，温哥华加拿大人队于 2026 年 9 月 11 日飞赴美国俄勒冈州尤金市 PK Park 球场，力争一举横扫夺得队史第六座西北联盟（Northwest League）总冠军。然而前七局战罢，背水一战的尤金翡翠队一路建立起 7–3 的四分优势，眼看就要把系列赛拖入第四场。',
+      '在 Nat Bailey 球场凭借 Gable Mitchell 第十局再见高飞牺牲打惊险拿下第二战、大比分 2–0 拿到赛点之后，温哥华加拿大人队于 2026 年 9 月 11 日飞赴美国俄勒冈州尤金市 PK Park 球场，力争一举横扫夺得自 2011 年与多伦多蓝鸟队建立隶属关系以来的第六座西北联盟（Northwest League）总冠军（亦为 High-A 时代第二冠）。然而前七局战罢，背水一战的尤金翡翠队一路建立起 7–3 的四分优势，眼看就要把系列赛拖入第四场。',
       '逆风之下的温哥华没有放弃：球队先在第八局追回一分、第九局再添一分将分差迫近至 5–7，随后在第九局上半两出局、二垒有人的最后关头把希望交到了加拿大籍外野手 David Calabrese（24 号）手中。面对尤金右投 Liam Simon（45 号）投出的 0–1 球数，Calabrese 果断挥棒，一记出棒初速高达 103.3 英里/小时、飞行距离 412 英尺的深远飞球越过中外野手 Jose Ortiz 与黄色全垒打墙，硬生生将比分扳成 7–7 平！',
       '上方两段 MiLB.TV 现场转播视频完整记录了这场载入队史的逆转时刻：在第一段视频（0:25）中，小白球刚飞越全垒打墙，Calabrese 绕过一垒便高举右手指天庆祝，温哥华板凳席全体冲到栏杆前振臂欢呼，随后他在本垒与队友紧紧相拥，将比分扳成 7–7 平。',
       '进入延长赛后悬念拉满：双方在第十局各得一分战成 8–8，第十一局互交白卷。在第二段视频（0:19）中，第十二局上半 Ryan Sprock 果断攻击尤金投手 Nabholz 的首球，敲出穿越中线的关键一垒安打；中外野手 Jose Ortiz 奋力回传本垒，但二垒跑者 JoJo Parker（13 号）以一记干脆利落的头部扑垒率先触垒得分，帮助温哥华 9–8 反超！下半局 Jack Eshleman 稳稳守住最后三个出局数，温哥华加拿大人队在客场完成荡气回肠的 3–0 横扫，成功捧起 2026 赛季西北联盟总冠军奖杯！',
     ],
     pullQuote: {
-      text: '九局两出局 412 英尺追平两分炮，十二局首球穿越中线制胜安打——两记荡气回肠的挥棒，为温哥华加拿大人队带回队史第六座西北联盟总冠军。',
+      text: '九局两出局 412 英尺追平两分炮，十二局首球穿越中线制胜安打——两记荡气回肠的挥棒，为温哥华加拿大人队带回自 2011 年隶属蓝鸟以来的第六座西北联盟总冠军。',
       attribution: 'PGPA 棒球新闻组 · 9 月 11 日尤金 PK Park 球场',
     },
     videoChapters: {
@@ -1245,7 +1245,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
         '0:14': '温哥华休息区沸腾庆祝制胜超前分',
       },
     },
-    footerByline: '摄影与报道：Aaron Peng',
+    footerByline: '报道与视频剪辑：Aaron Peng',
   },
 
   'city-lead': {
@@ -2089,7 +2089,7 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     topics: ['VSSAA', '足球', 'Point Grey 中学'],
     body: [
       '2025 年 11 月 6 日周四，温哥华 Jericho 球场在十一月骤雨与斜阳交织的戏剧天气中迎来 VSSAA 高年级男子足球总决赛——2A 级别 Point Grey 中学越级挑战 3A 劲旅 Killarney Cougars，灰狗队在雨战中通过一记任意球攻破对手球门，最终以 1–2 遗憾惜败。',
-      '面对高一级别的 3A 对手与倾盆太阳雨，Point Grey 全场寸土不让，在边线贴身拼抢中展现顽强斗志，并凭借定位球机会扳回一城。尽管 VSSAA 联赛归档页面误将比分记为 0–2，场边实地记录确认本场实际比分为 1–2。',
+      '面对高一级别的 3A 对手与倾盆太阳雨，Point Grey 全场寸土不让，在边线贴身拼抢中展现顽强斗志，并凭借定位球机会扳回一城。VSSAA 联赛归档页面记录为 0–2，而场边实地记录为 1–2（含 Point Grey 任意球破门），两项记录并列保留待进一步核对官方比赛记录表。',
       '三帧现场影像完整定格了这场总决赛的起伏瞬间：逆光太阳雨中与 Killarney 23 号在边线的激烈身体纠缠、雨幕下 Killarney 队员高举冠军奖杯沿边线致意，以及夜幕初降时 Point Grey 全队在 Jericho 球场明亮灯光下昂首并肩的动人合影。',
     ],
     galleryFrames: {

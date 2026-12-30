@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Copy, Mail, Trash2 } from 'lucide-react';
 import { useLocale } from '../i18n/LocaleContext';
 import {
@@ -7,16 +7,22 @@ import {
   buildInquirySubject,
   clearLegacySubscriberStorage,
   CONTACT_TOPICS,
+  extractFrameFromReferenceUrl,
   getPublicEditorialEmail,
   hasLegacySubscriberStorage,
+  isSafeHttpUrl,
+  parseStrictPositiveInt,
+  syncFrameInReferenceUrl,
   type ContactTopicId,
 } from '../config/siteConfig';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { getContributeHref, getLocalizedPath } from '../utils/router';
 
 interface ContactPageProps {
   initialTopic?: ContactTopicId;
   initialReferenceUrl?: string;
   initialFrame?: number;
+  initialClip?: number;
   onNavigate: (href: string, event?: React.MouseEvent) => void;
 }
 
@@ -24,6 +30,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   initialTopic,
   initialReferenceUrl,
   initialFrame,
+  initialClip,
   onNavigate,
 }) => {
   const { locale } = useLocale();
@@ -37,22 +44,36 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const [frameNumberInput, setFrameNumberInput] = useState<string>(
     initialFrame && initialFrame >= 1 ? String(initialFrame) : '',
   );
+  const [clipNumber, setClipNumber] = useState<number | undefined>(
+    initialClip && initialClip >= 1 ? initialClip : undefined,
+  );
+  // Strictly in-memory note — never serialized to URL, localStorage, or telemetry
+  const [briefNote, setBriefNote] = useState<string>('');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedTemplate, setCopiedTemplate] = useState(false);
+  const [copyErrorText, setCopyErrorText] = useState<string | null>(null);
+  const [statusAnnouncement, setStatusAnnouncement] = useState<string>('');
   const [hasLegacySub, setHasLegacySub] = useState(false);
   const [legacyCleared, setLegacyCleared] = useState(false);
+  const topicRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const fallbackTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
+  // Sync or reset prefill state whenever route query props change (prevents stale prefill on plain /contact)
   useEffect(() => {
-    if (initialTopic) setSelectedTopic(initialTopic);
+    setSelectedTopic(initialTopic ?? 'general');
   }, [initialTopic]);
 
   useEffect(() => {
-    if (initialReferenceUrl !== undefined) setReferenceUrl(initialReferenceUrl);
+    setReferenceUrl(initialReferenceUrl ?? '');
   }, [initialReferenceUrl]);
 
   useEffect(() => {
-    if (initialFrame && initialFrame >= 1) setFrameNumberInput(String(initialFrame));
+    setFrameNumberInput(initialFrame && initialFrame >= 1 ? String(initialFrame) : '');
   }, [initialFrame]);
+
+  useEffect(() => {
+    setClipNumber(initialClip && initialClip >= 1 ? initialClip : undefined);
+  }, [initialClip]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -60,60 +81,106 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     }
   }, []);
 
-  const parsedFrame = Number.parseInt(frameNumberInput, 10);
-  const validFrame = Number.isFinite(parsedFrame) && parsedFrame >= 1 ? parsedFrame : undefined;
+  const validFrame = parseStrictPositiveInt(frameNumberInput);
+  const hasInvalidFrameInput =
+    frameNumberInput.trim().length > 0 && validFrame === undefined;
+  const hasInvalidUrlInput =
+    referenceUrl.trim().length > 0 && !isSafeHttpUrl(referenceUrl.trim());
+
+  const handleReferenceUrlChange = (nextUrl: string) => {
+    setReferenceUrl(nextUrl);
+    const extracted = extractFrameFromReferenceUrl(nextUrl);
+    if (extracted !== undefined) {
+      setFrameNumberInput(String(extracted));
+      setClipNumber(undefined);
+    }
+  };
+
+  const handleFrameNumberChange = (nextValue: string) => {
+    setFrameNumberInput(nextValue);
+    setClipNumber(undefined);
+    const parsed = parseStrictPositiveInt(nextValue);
+    if (referenceUrl.trim() && isSafeHttpUrl(referenceUrl.trim())) {
+      if (nextValue.trim() === '') {
+        setReferenceUrl((prev) => syncFrameInReferenceUrl(prev, undefined));
+      } else if (parsed !== undefined) {
+        setReferenceUrl((prev) => syncFrameInReferenceUrl(prev, parsed));
+      }
+    }
+  };
 
   const templateOptions = {
     topic: selectedTopic,
     locale,
-    referenceUrl,
+    referenceUrl: hasInvalidUrlInput ? '' : referenceUrl,
     frameNumber: validFrame,
+    clipNumber,
+    note: briefNote,
   };
 
   const subjectPreview = buildInquirySubject(selectedTopic, locale);
   const bodyPreview = buildInquiryBody(templateOptions);
   const mailtoHref = publicEmail ? buildEditorialMailto(publicEmail, templateOptions) : null;
 
-  const copyToClipboard = async (text: string): Promise<boolean> => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-    } catch {
-      // Fallback below
-    }
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      const ok = document.execCommand('copy');
-      document.body.removeChild(textarea);
-      return ok;
-    } catch {
-      return false;
-    }
-  };
+  const fullCopyableTemplate = publicEmail
+    ? `${isZh ? '收件人' : 'To'}: ${publicEmail}\n${bodyPreview}`
+    : bodyPreview;
 
   const handleCopyEmail = async () => {
     if (!publicEmail) return;
-    if (await copyToClipboard(publicEmail)) {
+    const ok = await copyTextToClipboard(publicEmail);
+    if (ok) {
+      setCopyErrorText(null);
       setCopiedEmail(true);
+      setStatusAnnouncement(isZh ? '已复制编辑部邮箱地址。' : 'Editorial email address copied.');
       window.setTimeout(() => setCopiedEmail(false), 2200);
+    } else {
+      setCopyErrorText(publicEmail);
+      setStatusAnnouncement(
+        isZh
+          ? '浏览器拦截了自动复制，请手动选择下方文本复制。'
+          : 'Automatic clipboard copy was blocked; select the text below to copy manually.',
+      );
     }
   };
 
   const handleCopyTemplate = async () => {
-    const fullText = publicEmail
-      ? `${isZh ? '收件人' : 'To'}: ${publicEmail}\n${bodyPreview}`
-      : bodyPreview;
-    if (await copyToClipboard(fullText)) {
+    const ok = await copyTextToClipboard(fullCopyableTemplate);
+    if (ok) {
+      setCopyErrorText(null);
       setCopiedTemplate(true);
+      setStatusAnnouncement(isZh ? '已复制完整请求模板。' : 'Prefilled request text copied.');
       window.setTimeout(() => setCopiedTemplate(false), 2200);
+    } else {
+      setCopyErrorText(fullCopyableTemplate);
+      setStatusAnnouncement(
+        isZh
+          ? '浏览器拦截了自动复制，请在下方文本框手动全选复制。'
+          : 'Clipboard copy was blocked; select and copy the text from the box below.',
+      );
+      window.setTimeout(() => {
+        fallbackTextareaRef.current?.focus();
+        fallbackTextareaRef.current?.select();
+      }, 20);
+    }
+  };
+
+  const handleTopicKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const total = CONTACT_TOPICS.length;
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      nextIdx = (index + 1) % total;
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      nextIdx = (index - 1 + total) % total;
+    } else if (e.key === 'Home') {
+      nextIdx = 0;
+    } else if (e.key === 'End') {
+      nextIdx = total - 1;
+    }
+    if (nextIdx !== null) {
+      e.preventDefault();
+      setSelectedTopic(CONTACT_TOPICS[nextIdx].id);
+      topicRefs.current[nextIdx]?.focus();
     }
   };
 
@@ -131,12 +198,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const homeHref = getLocalizedPath('/', locale);
 
   return (
-    <article className="py-10 sm:py-14 max-w-[920px]">
+    <article className="py-10 sm:py-14 w-full min-w-0 max-w-[920px] overflow-x-clip">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {statusAnnouncement}
+      </div>
+
       <header className="border-b-2 border-[var(--rule-strong)] pb-6 mb-10">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-text)] mb-2">
           {isZh ? '编辑部联络 · 核验与更正' : 'Editorial Desk & Reader Requests'}
         </p>
-        <h1 className="font-serif text-[32px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
+        <h1 className="font-serif text-[30px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
           {isZh ? '联系编辑部与更正入口' : 'Contact & Editorial Desk'}
         </h1>
         <p className="mt-4 text-[16px] leading-[1.65] text-[var(--text-secondary)] max-w-2xl">
@@ -146,23 +217,23 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         </p>
       </header>
 
-      <div className="space-y-10 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
+      <div className="space-y-10 min-w-0 max-w-full text-[15px] leading-[1.7] text-[var(--text-secondary)]">
         {/* Public Editorial Inbox Status (Configurable via VITE_PUBLIC_EDITORIAL_EMAIL; never fabricated) */}
         <section
           data-testid="editorial-inbox-box"
-          className="bg-[var(--bg-surface)] border border-[var(--rule-subtle)] p-6 sm:p-8"
+          className="min-w-0 max-w-full bg-[var(--bg-surface)] border border-[var(--rule-subtle)] p-5 sm:p-8"
         >
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent-text)] mb-2">
             {isZh ? '编辑部公共联系邮箱' : 'Public Editorial Inbox'}
           </p>
 
           {publicEmail ? (
-            <div className="space-y-4">
+            <div className="space-y-4 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <a
                   href={`mailto:${publicEmail}`}
                   data-testid="editorial-email-link"
-                  className="font-serif text-[22px] sm:text-[26px] font-bold text-[var(--text-primary)] hover:text-[var(--accent-text)] underline decoration-[var(--border-strong)] underline-offset-4 break-all"
+                  className="font-serif text-[20px] sm:text-[26px] font-bold text-[var(--text-primary)] hover:text-[var(--accent-text)] underline decoration-[var(--border-strong)] underline-offset-4 break-all"
                 >
                   {publicEmail}
                 </a>
@@ -194,7 +265,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 min-w-0">
               <h2 className="font-serif text-[21px] font-bold text-[var(--text-primary)]">
                 {isZh
                   ? '公开编辑部邮箱尚未配置完成'
@@ -209,10 +280,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({
           )}
         </section>
 
-        {/* 4 Structured Inquiry Templates (Media Verification, Correction, Licensing, Removal) */}
+        {/* Structured Inquiry Templates */}
         <section
           aria-labelledby="structured-request-heading"
-          className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 sm:p-8"
+          className="min-w-0 max-w-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 sm:p-8"
         >
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent-text)] mb-1.5">
             {isZh ? '规范请求模板 · 无需填写敏感个人信息' : 'Structured Request Builder'}
@@ -229,22 +300,27 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               : 'Only the article URL, frame number (if applicable) and a brief note are needed. Please do not include student IDs or sensitive personal information.'}
           </p>
 
-          {/* 7 Topic Selectors */}
+          {/* 7 Topic Selectors with roving tabIndex & Arrow-key support */}
           <div
             role="radiogroup"
             aria-label={isZh ? '请求类型' : 'Inquiry category'}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6"
           >
-            {CONTACT_TOPICS.map((topic) => {
+            {CONTACT_TOPICS.map((topic, index) => {
               const active = selectedTopic === topic.id;
               return (
                 <button
                   key={topic.id}
+                  ref={(el) => {
+                    topicRefs.current[index] = el;
+                  }}
                   type="button"
                   role="radio"
                   aria-checked={active}
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setSelectedTopic(topic.id)}
-                  className={`text-left border p-3.5 transition-colors cursor-pointer ${
+                  onKeyDown={(e) => handleTopicKeyDown(e, index)}
+                  className={`min-w-0 text-left border p-3.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)] ${
                     active
                       ? 'border-[var(--accent-blue)] bg-[var(--bg-subtle)]'
                       : 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]'
@@ -279,9 +355,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
             </div>
           )}
 
-          {/* Prefilled / Editable Reference URL & Frame Number (Never stored or transmitted) */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-5">
-            <div className="sm:col-span-9">
+          {/* Prefilled / Editable Reference URL & Frame Number (Synced, never persisted) */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-4">
+            <div className="sm:col-span-9 min-w-0">
               <label
                 htmlFor="contact-ref-url"
                 className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5"
@@ -292,42 +368,110 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 id="contact-ref-url"
                 type="url"
                 value={referenceUrl}
-                onChange={(e) => setReferenceUrl(e.target.value)}
+                onChange={(e) => handleReferenceUrlChange(e.target.value)}
+                aria-invalid={hasInvalidUrlInput || undefined}
                 placeholder="https://pgpavisualnewsroom.netlify.app/sports/..."
                 className="w-full h-10 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-blue)] focus:outline-none"
               />
+              {hasInvalidUrlInput && (
+                <p role="alert" className="mt-1 text-xs text-[#B91C1C] dark:text-[#FCA5A5]">
+                  {isZh
+                    ? '请输入以 https:// 或 http:// 开头的有效链接。'
+                    : 'Enter a valid link starting with https:// or http://.'}
+                </p>
+              )}
             </div>
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-3 min-w-0">
               <label
                 htmlFor="contact-ref-frame"
                 className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5"
               >
-                {isZh ? '图片帧号（选填）' : 'Frame # (Optional)'}
+                {clipNumber
+                  ? isZh
+                    ? `视频片段 #${clipNumber}`
+                    : `Video Clip #${clipNumber}`
+                  : isZh
+                    ? '图片帧号（选填）'
+                    : 'Frame # (Optional)'}
               </label>
               <input
                 id="contact-ref-frame"
-                type="number"
-                min={1}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 value={frameNumberInput}
-                onChange={(e) => setFrameNumberInput(e.target.value)}
+                onChange={(e) => handleFrameNumberChange(e.target.value)}
+                aria-invalid={hasInvalidFrameInput || undefined}
                 placeholder={isZh ? '如 2' : 'e.g. 2'}
                 className="w-full h-10 border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-blue)] focus:outline-none"
               />
+              {hasInvalidFrameInput && (
+                <p role="alert" className="mt-1 text-xs text-[#B91C1C] dark:text-[#FCA5A5]">
+                  {isZh ? '请输入大于等于 1 的正整数。' : 'Enter a whole number (1 or higher).'}
+                </p>
+              )}
             </div>
           </div>
 
-          {/* Live Structured Preview */}
-          <div className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
-            <p className="font-mono text-[11px] text-[var(--accent-text)] mb-2">
+          {/* Optional Brief Note (Strictly in-memory only) */}
+          <div className="mb-5">
+            <label
+              htmlFor="contact-brief-note"
+              className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5"
+            >
+              {isZh
+                ? '简要说明（选填 · 仅本地页面内存预览，不保存不上传）'
+                : 'Brief Note / Reason (Optional · stays in browser memory only)'}
+            </label>
+            <textarea
+              id="contact-brief-note"
+              rows={3}
+              value={briefNote}
+              onChange={(e) => setBriefNote(e.target.value)}
+              placeholder={
+                isZh
+                  ? '简述需要更正的细节、核验事项或照片移除原因（请勿填写学生证号等敏感信息）'
+                  : 'Briefly describe the factual correction, verification question, or photo request (no student IDs or sensitive personal details).'
+              }
+              className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-blue)] focus:outline-none"
+            />
+          </div>
+
+          {/* Live Structured Preview — strictly wrapped to prevent horizontal overflow on 320–390px */}
+          <div className="min-w-0 max-w-full overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+            <p className="min-w-0 max-w-full break-words [overflow-wrap:anywhere] font-mono text-[11px] text-[var(--accent-text)] mb-2">
               {subjectPreview}
             </p>
             <pre
               data-testid="contact-template-preview"
-              className="whitespace-pre-wrap font-mono text-[12px] leading-relaxed text-[var(--text-secondary)]"
+              className="min-w-0 max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere] font-mono text-[12px] leading-relaxed text-[var(--text-secondary)]"
             >
               {bodyPreview}
             </pre>
           </div>
+
+          {/* Manual-copy fallback shown only if browser clipboard API & execCommand both fail */}
+          {copyErrorText && (
+            <div
+              role="alert"
+              data-testid="contact-manual-copy-fallback"
+              className="mt-4 border border-[var(--accent-blue)] bg-[var(--bg-subtle)] p-3.5 space-y-2"
+            >
+              <p className="text-xs font-medium text-[var(--text-primary)]">
+                {isZh
+                  ? '当前浏览器限制了自动写入剪贴板，请直接全选并复制下方内容：'
+                  : 'Your browser blocked automatic clipboard access. Select and copy the text below manually:'}
+              </p>
+              <textarea
+                ref={fallbackTextareaRef}
+                readOnly
+                rows={5}
+                value={copyErrorText}
+                onFocus={(e) => e.currentTarget.select()}
+                className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-2.5 font-mono text-xs text-[var(--text-primary)]"
+              />
+            </div>
+          )}
 
           {/* Action Row: Open Mailto (only when real email configured) + Copy Template (always available) */}
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -384,7 +528,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[var(--accent-text)] hover:underline underline-offset-4"
             >
               <span>{isZh ? '查看代表作精选（Selected Coverage）' : 'View Selected Coverage'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
 

@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowRight, Check, Copy, Mail } from 'lucide-react';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   buildContributorApplicationBody,
   buildContributorMailto,
   getPublicEditorialEmail,
+  isSafeHttpUrl,
+  isValidSingleEmail,
 } from '../config/siteConfig';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { getLocalizedPath, getSectionHref, getVssaaSchoolHref } from '../utils/router';
 
 interface ContributePageProps {
@@ -43,6 +46,8 @@ const ROLES = [
   },
 ] as const;
 
+type RoleId = (typeof ROLES)[number]['id'];
+
 export function ContributePage({ onNavigate }: ContributePageProps) {
   const { locale } = useLocale();
   const isZh = locale === 'zh';
@@ -51,18 +56,24 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
   const [preferredName, setPreferredName] = useState('');
   const [school, setSchool] = useState('');
   const [email, setEmail] = useState('');
-  const [preferredRole, setPreferredRole] = useState<string>(ROLES[1].en);
+  const [selectedRoleId, setSelectedRoleId] = useState<RoleId>('sports-photographer');
   const [portfolioUrl, setPortfolioUrl] = useState('');
   const [preferredSports, setPreferredSports] = useState('');
   const [introduction, setIntroduction] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [manualCopyText, setManualCopyText] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState('');
+  const manualTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const activeRole = ROLES.find((role) => role.id === selectedRoleId) ?? ROLES[1];
+  const preferredRoleLabel = isZh ? activeRole.zh : activeRole.en;
 
   const formInput = {
     preferredName,
     school,
     email,
-    preferredRole,
+    preferredRole: preferredRoleLabel,
     portfolioUrl,
     preferredSports,
     introduction,
@@ -79,11 +90,19 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
       );
       return false;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+    if (!isValidSingleEmail(email.trim())) {
       setValidationError(
         isZh
           ? '请输入有效的电子邮箱地址。'
           : 'Please enter a valid email address.',
+      );
+      return false;
+    }
+    if (portfolioUrl.trim() && !isSafeHttpUrl(portfolioUrl.trim())) {
+      setValidationError(
+        isZh
+          ? '作品集链接必须以 https:// 或 http:// 开头。'
+          : 'Portfolio URL must start with https:// or http://.',
       );
       return false;
     }
@@ -96,30 +115,25 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
     const text = publicEmail
       ? `${isZh ? '收件人' : 'To'}: ${publicEmail}\n\n${applicationPreview}`
       : applicationPreview;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 2400);
-        return;
-      }
-    } catch {
-      // fallback
-    }
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
+
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setManualCopyText(null);
       setCopied(true);
+      setStatusMessage(isZh ? '已复制规范申请正文。' : 'Prepared application text copied.');
       window.setTimeout(() => setCopied(false), 2400);
-    } catch {
-      // ignore
+    } else {
+      setCopied(false);
+      setManualCopyText(text);
+      setStatusMessage(
+        isZh
+          ? '自动复制受限，请手动选择下方申请正文复制。'
+          : 'Automatic clipboard copy failed; select and copy the application text below.',
+      );
+      window.setTimeout(() => {
+        manualTextareaRef.current?.focus();
+        manualTextareaRef.current?.select();
+      }, 20);
     }
   };
 
@@ -139,18 +153,22 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
     : null;
 
   return (
-    <article data-testid="contribute-page" className="py-10 sm:py-14 max-w-[920px]">
+    <article data-testid="contribute-page" className="py-10 sm:py-14 w-full min-w-0 max-w-[920px]">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {statusMessage}
+      </div>
+
       <header className="border-b-2 border-[var(--rule-strong)] pb-6 mb-10">
         <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-blue)] mb-2">
           {isZh ? '加入编辑部 · 温哥华中学网络' : 'STUDENT CONTRIBUTORS · VANCOUVER'}
         </p>
-        <h1 className="font-serif text-[32px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
+        <h1 className="font-serif text-[30px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[var(--text-primary)]">
           {isZh ? 'PGPA 学生摄影师网络' : 'PGPA Student Photographer Network'}
         </h1>
         <p className="mt-4 text-[16px] leading-[1.65] text-[var(--text-secondary)] max-w-2xl">
           {isZh
             ? '加入 PGPA 不断成长的温哥华学生摄影师网络，用镜头记录中学体育与校园故事。代表你的学校、建立个人作品集，并以完整署名发表原创摄影作品。'
-            : 'Join PGPA’s growing network of student photographers documenting high school sports across Vancouver. Represent your school, build your portfolio and publish your work with full photography credits.'}
+            : 'Join PGPA’s growing network of student photographers documenting high school sports and school life across Vancouver. Represent your school, build your portfolio and publish your work with full photography credits.'}
         </p>
       </header>
 
@@ -191,8 +209,8 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
             </h2>
             <p className="text-[14px]">
               {isZh
-                ? '每一位供稿摄影师均保留其原始摄影作品的著作权。所有发表的图集、战报及海报作品均标注完整摄影师署名，并自动归档至个人作者专页，方便申请院校或媒体作品集展示。'
-                : 'Contributors retain ownership of their original photographs. Every published gallery, report and poster carries full photographer credit and appears on an indexable contributor profile page.'}
+                ? '每一位供稿摄影师与设计师均保留其原始作品的著作权，PGPA 在获得创作者许可并标注完整署名的前提下刊发作品，并汇总至可分享的个人作者专页，方便申请院校或媒体作品集展示。'
+                : 'Contributors retain copyright in their original photographs and designs. PGPA publishes work with contributor permission and full credit on a shareable contributor profile page.'}
             </p>
           </div>
 
@@ -214,7 +232,7 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
         {/* Safe Application Builder */}
         <section
           aria-labelledby="apply-form-heading"
-          className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 sm:p-8"
+          className="border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 sm:p-8"
         >
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--accent-blue)] mb-1.5">
             {isZh ? '如何加入 · 作品集提交' : 'How to Apply · Portfolio Submission'}
@@ -225,11 +243,33 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
           >
             {isZh ? '填写申请信息' : 'Prepare Your Contributor Application'}
           </h2>
-          <p className="mt-2 text-[13.5px] text-[var(--text-secondary)]">
-            {isZh
-              ? '请勿提供学生证号、家庭住址或出生日期。您的联系信息绝不会被公开展示。'
-              : 'Do not include student ID numbers, home addresses, or date of birth. Your contact information is never publicly displayed.'}
-          </p>
+
+          {/* Upfront Delivery Notice — shown BEFORE the form so students know how submission works */}
+          <div
+            data-testid="contribute-delivery-notice"
+            className="mt-3 border-l-2 border-l-[var(--accent-blue)] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-[13.5px] text-[var(--text-secondary)]"
+          >
+            {publicEmail ? (
+              isZh ? (
+                <>
+                  填写完成后可直接通过默认邮件客户端发送至{' '}
+                  <strong className="font-mono text-[var(--text-primary)]">{publicEmail}</strong>
+                  ，或一键复制规范申请文本。请勿提供学生证号、家庭住址或出生日期。
+                </>
+              ) : (
+                <>
+                  Complete the fields below to open your email app addressed to{' '}
+                  <strong className="font-mono text-[var(--text-primary)]">{publicEmail}</strong> or
+                  copy the formatted text. Never include student IDs, home addresses, or dates of
+                  birth.
+                </>
+              )
+            ) : isZh ? (
+              '提交方式说明：本站为静态出版物，公开编辑部收件邮箱正在确认配置中，因此本页不会在线传输表单或伪造“已提交”提示。您可先在下方整理规范申请文本并一键复制，通过 PGPA 校园编辑或后续公布的官方编辑部邮箱发送。请勿填写学生证号、家庭住址或出生日期。'
+            ) : (
+              'How submission works: Because PGPA Visual Newsroom is a static publication and a public editorial inbox is still being configured, this form does not transmit online or simulate a submission. Use it to prepare and copy a clean application to share with a PGPA school editor or send once the public inbox is published. Do not include student IDs, home addresses, or dates of birth.'
+            )}
+          </div>
 
           <form
             onSubmit={(e) => e.preventDefault()}
@@ -302,12 +342,12 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
                 </label>
                 <select
                   id="contrib-role"
-                  value={preferredRole}
-                  onChange={(e) => setPreferredRole(e.target.value)}
+                  value={selectedRoleId}
+                  onChange={(e) => setSelectedRoleId(e.target.value as RoleId)}
                   className="h-10 w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent-blue)] focus:outline-none"
                 >
                   {ROLES.map((role) => (
-                    <option key={role.id} value={isZh ? role.zh : role.en}>
+                    <option key={role.id} value={role.id}>
                       {isZh ? role.zh : role.en}
                     </option>
                   ))}
@@ -321,7 +361,7 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
                   htmlFor="contrib-portfolio"
                   className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5"
                 >
-                  {isZh ? '摄影作品集链接' : 'Photography Portfolio Link'}
+                  {isZh ? '摄影作品集链接（选填）' : 'Photography Portfolio Link (Optional)'}
                 </label>
                 <input
                   id="contrib-portfolio"
@@ -338,7 +378,7 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
                   htmlFor="contrib-sports"
                   className="block font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)] mb-1.5"
                 >
-                  {isZh ? '感兴趣的项目 / 栏目' : 'Preferred Sports'}
+                  {isZh ? '感兴趣的项目 / 栏目' : 'Preferred Sports / Coverage'}
                 </label>
                 <input
                   id="contrib-sports"
@@ -378,12 +418,25 @@ export function ContributePage({ onNavigate }: ContributePageProps) {
               </p>
             )}
 
-            {/* Honest Delivery Notice & Actions (Never fakes submission) */}
-            {!publicEmail && (
-              <div className="border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-[13px] text-[var(--text-secondary)]">
-                {isZh
-                  ? '说明：本站为静态出版物且尚未配置公开编辑部收件邮箱，因此不会伪造“已提交”提示。您可以一键复制下方生成的规范申请文本，通过 PGPA 校园联系人或正式公布的编辑部邮箱发送。'
-                  : 'Note: Because PGPA Visual Newsroom is a static publication and a public editorial inbox is not yet configured in this build, this form does not transmit data or display a fake submission confirmation. Copy your prepared application below to send once the editorial inbox is published or via your PGPA school editor.'}
+            {manualCopyText && (
+              <div
+                role="alert"
+                data-testid="contribute-manual-copy-fallback"
+                className="border border-[var(--accent-blue)] bg-[var(--bg-subtle)] p-3.5 space-y-2"
+              >
+                <p className="text-xs font-medium text-[var(--text-primary)]">
+                  {isZh
+                    ? '自动复制受限，请直接全选并复制下方申请正文：'
+                    : 'Automatic copy was blocked by your browser. Select and copy the text below:'}
+                </p>
+                <textarea
+                  ref={manualTextareaRef}
+                  readOnly
+                  rows={6}
+                  value={manualCopyText}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-2.5 font-mono text-xs text-[var(--text-primary)]"
+                />
               </div>
             )}
 

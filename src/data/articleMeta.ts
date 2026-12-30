@@ -48,6 +48,8 @@ export interface ArticleEditorialMeta {
   correctionEn?: ArticleCorrection;
   correctionZh?: ArticleCorrection;
   relatedArticleIds?: string[];
+  /** Explicit override for on-site photographers (e.g. [] for broadcast-video dispatches). */
+  photographers?: string[];
 }
 
 export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
@@ -73,6 +75,14 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
         label: 'Northern Super League — Nov 1 Semifinal Match Page',
         url: 'https://www.nsl.ca/games/2026-11-01-nsl-playoffs',
       },
+      {
+        label: 'Montréal Roses FC — Official Match Coverage',
+        url: 'https://en.rosesmtl.ca/',
+      },
+      {
+        label: 'Vancouver Rise FC — Official Match Coverage',
+        url: 'https://www.vanrisefc.com/',
+      },
     ],
     relatedArticleIds: ['pro-vfc-inter-toronto-3-3', 'school-lead'],
   },
@@ -85,9 +95,11 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     sport: 'soccer',
     division: 'Men’s Soccer',
     divisionZh: '男子足球',
+    season: '2026',
     finalScore: '2–0',
     headlineEn: 'UBC Thunderbirds open Canada West home slate with 2–0 win over UFV',
     headlineZh: 'UBC 雷鸟队 Canada West 主场揭幕战 2–0 击败 UFV',
+    eventDate: '2026-08-27',
     venueEn: 'Thunderbird Stadium, UBC',
     venueZh: 'UBC 雷鸟体育场',
     contentType: 'match-report',
@@ -96,7 +108,7 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     selectedCoverageOrder: 9,
     sources: [
       {
-        label: 'UBC Thunderbirds Men’s Soccer',
+        label: 'UBC Thunderbirds — Men’s Soccer Official Match Coverage',
         url: 'https://gothunderbirds.ca/sports/mens-soccer',
       },
     ],
@@ -663,9 +675,9 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueZh: '温哥华 Jericho 球场',
     contentType: 'match-report',
     editorialNoteEn:
-      'Score note: Although the archived VSSAA league listing recorded 0–2, PGPA’s pitchside reporting confirms the actual final score was 1–2, with Point Grey scoring from a free kick.',
+      'Score verification note: PGPA’s pitchside record notes a 1–2 final with Point Grey scoring from a free kick, while the archived VSSAA league listing shows 0–2. Both records are noted here pending verification against the official match scorebook.',
     editorialNoteZh:
-      '比分说明：尽管 VSSAA 联赛归档页面误记为 0–2，据 PGPA 场边现场记录，本场实际比分为 1–2，Point Grey 通过一记任意球破门得分。',
+      '比分核实说明：PGPA 场边记录显示本场比分为 1–2（Point Grey 凭借任意球破门得分），而 VSSAA 联赛归档页面记录为 0–2。两项记录并列注明，待核对官方赛场记录表确认。',
     relatedArticleIds: ['vssaa-pg-2025-king-george-boys-soccer', 'vssaa-pg-2025-sr-boys-soccer-tryouts', 'campus-pg-magee-soccer'],
   },
 
@@ -858,12 +870,19 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     finalScore: '2–1',
     headlineEn: 'Vancouver FC closes regular-season home slate with 2–1 win over Halifax',
     headlineZh: '温哥华 FC 主场常规赛收官战 2–1 击败哈利法克斯流浪者',
+    eventDate: '2026-10-16',
     venueEn: 'Willoughby Community Park, Langley',
     venueZh: '兰里威洛比社区公园球场',
     contentType: 'match-report',
     isSelectedCoverage: true,
     selectedCoverageGroup: 'matchday',
     selectedCoverageOrder: 6,
+    sources: [
+      {
+        label: 'Canadian Premier League — Vancouver FC Official Coverage',
+        url: 'https://www.cplsoccer.com/vancouverfc',
+      },
+    ],
     relatedArticleIds: ['pro-vfc-inter-toronto-3-3', 'pro-vfc-callum-irving-retirement'],
   },
 
@@ -929,6 +948,16 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     venueEn: 'Rogers Field at Nat Bailey Stadium, Vancouver',
     venueZh: '温哥华纳特·贝利体育场（Nat Bailey Stadium）',
     contentType: 'match-report',
+    sources: [
+      {
+        label: 'MiLB — Canadians Win Streak Snapped at Six Following Back-and-Forth Defeat',
+        url: 'https://www.milb.com/news/canadians-win-streak-snapped-at-six-following-back-and-forth-defeat',
+      },
+      {
+        label: 'MiLB — Tri-City Comes Back, Hangs On to Beat Vancouver',
+        url: 'https://www.mlb.com/milb/tri-city-dust-devils/news/tri-city-comes-back-hangs-on-to-beat-vancouver',
+      },
+    ],
     relatedArticleIds: ['pro-vancouver-canadians-tricity', 'pro-vancouver-canadians-g2'],
   },
 
@@ -979,6 +1008,7 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     finalScore: '8–7',
     headlineEn: 'Vancouver Canadians edge Eugene 8–7 in Northwest League Finals Game 1',
     headlineZh: '温哥华加拿大人队 8–7 击败尤金，拿下西北联盟总决赛首战',
+    eventDate: '2026-09-08',
     venueEn: 'Rogers Field at Nat Bailey Stadium, Vancouver',
     venueZh: '温哥华纳特·贝利体育场（Nat Bailey Stadium）',
     contentType: 'match-report',
@@ -986,6 +1016,10 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     selectedCoverageGroup: 'matchday',
     selectedCoverageOrder: 8,
     sources: [
+      {
+        label: 'MiLB — Tenacious C’s Strike First With NWLCS Game 1 Win',
+        url: 'https://www.milb.com/vancouver/news/tenacious-c-s-strike-first-with-nwlcs-game-1-win',
+      },
       {
         label: 'MiLB — Vancouver Canadians Official Schedule & Results',
         url: 'https://www.milb.com/vancouver/schedule/2026-09',
@@ -1007,9 +1041,10 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     eventDate: '2026-09-11',
     venueEn: 'PK Park, Eugene, Oregon',
     venueZh: '美国俄勒冈州尤金 PK Park 球场',
-    coverageScopeEn: 'Road championship dispatch featuring MiLB.TV broadcast video clips from PK Park',
-    coverageScopeZh: '客场夺冠专题报道，附 PK Park 现场 MiLB.TV 比赛转播视频',
+    coverageScopeEn: 'Road championship report & video edit (MiLB.TV broadcast footage; not on-site PGPA photography)',
+    coverageScopeZh: '客场夺冠专题报道与视频剪辑（采用 MiLB.TV 赛事转播画面，非 PGPA 现场摄影）',
     contentType: 'match-report',
+    photographers: [],
     sources: [
       {
         label: 'MiLB — Vancouver Canadians Official Schedule & Championship Results',

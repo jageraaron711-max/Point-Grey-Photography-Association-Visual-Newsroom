@@ -778,6 +778,7 @@ const POSTER_EDITIONS_ZH: Record<
     title: string;
     subtitle: string;
     category: string;
+    imageAlt: string;
     location: string;
     dimensions: string;
     printSpec: string;
@@ -792,6 +793,8 @@ const POSTER_EDITIONS_ZH: Record<
     title: 'FOCUS — 专注传球（29.10.26）',
     subtitle: '利落的大字排版与网前举球瞬间相交，定格 Point Grey 高年级男排的专注时刻。',
     category: 'PG 高年级男排 · 赛日海报',
+    imageAlt:
+      'Point Grey 高年级男排主题海报《FOCUS — SET. (29.10.26)》，由 Thien Lieu 设计、Bela Hartmann 摄影，二传手从横向球网画面中探出双手托球，融入深蓝大字排版',
     location: '温哥华 Point Grey 中学主体育馆',
     dimensions: '数字预览：4:5（1080 × 1350 px）',
     printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
@@ -808,6 +811,8 @@ const POSTER_EDITIONS_ZH: Record<
     title: 'HOUNDS UNITED — 灰狗同心',
     subtitle: 'Point Grey 高年级男排全队合影与校徽徽章、深蓝大字及团队宣言融为一体。',
     category: 'PG 高年级男排 · 团队海报',
+    imageAlt:
+      'Point Grey 高年级男排主题海报《HOUNDS UNITED》，由 Thien Lieu 设计、Bela Hartmann 摄影，将全队深蓝球衣合影、PG 校徽、前景人物剪影与团队宣言分层排版',
     location: '温哥华 Point Grey 中学',
     dimensions: '数字预览：4:5（1080 × 1350 px）',
     printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
@@ -824,6 +829,8 @@ const POSTER_EDITIONS_ZH: Record<
     title: 'GROUNDED. — 2026 凝聚与起跳',
     subtitle: '深蓝与黑白双幅构图，将赛场欢笑围拢与地板球鞋特写并置呈现。',
     category: 'PG 高年级男排 · 视觉海报',
+    imageAlt:
+      'Point Grey 高年级男排主题海报《GROUNDED. 2026》，由 Thien Lieu 设计、Bela Hartmann 摄影，上方为深蓝衬底黑白围拢合影，下方为体育馆地板球鞋特写与穿插大字',
     location: '温哥华 Point Grey 中学',
     dimensions: '数字预览：4:5（1080 × 1350 px）',
     printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
@@ -840,6 +847,8 @@ const POSTER_EDITIONS_ZH: Record<
     title: 'ZONES DAY 1 RESULTS — 几何跃起战报',
     subtitle: '质感钴蓝弧形几何与六边形网纹交织，衬托 Point Grey 攻手腾空引臂扣杀的瞬间。',
     category: 'PG 高年级男排 · 季后赛海报',
+    imageAlt:
+      'Point Grey 高年级男排分区赛海报《ZONES DAY 1 RESULTS》，由 Thien Lieu 设计、Bela Hartmann 摄影，攻手腾空引臂扣杀，背景为钴蓝几何弧线与六边形球网纹样',
     location: '温哥华分区赛（Zones）首日',
     dimensions: '数字预览：4:5（1080 × 1350 px）',
     printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
@@ -856,6 +865,8 @@ const POSTER_EDITIONS_ZH: Record<
     title: '5TH IN CITIES — 温哥华市赛第五名',
     subtitle: '单色印刷质感海报，以跃动灰狗徽标与凌空击球剪影记录 Point Grey 高年级男排市赛第五名。',
     category: 'PG 高年级男排 · 市赛纪念海报',
+    imageAlt:
+      'Point Grey 高年级男排市赛纪念海报《5TH IN CITIES》，由 Thien Lieu 设计、Bela Hartmann 摄影，暖白底纸排布炭黑深蓝大字与灰狗标志，凌空扣球球员剪影贯穿画面',
     location: '温哥华市高中排球锦标赛',
     dimensions: '数字预览：4:5（1080 × 1350 px）',
     printSpec: '印刷版（按需印制）：4:5 裁切，300 克暖白典藏艺术纸',
@@ -872,6 +883,8 @@ const POSTER_EDITIONS_ZH: Record<
     title: 'BEYOND THE CAGE — 22 号双重曝光',
     subtitle: '高调双重曝光海报，将迈向阳光草坪的 Point Grey 女子曲棍球 22 号身影融入半透明 Mazon 门将头盔轮廓之中。',
     category: 'PG 女子曲棍球 · 视觉海报',
+    imageAlt:
+      'Point Grey 女子曲棍球双重曝光海报《BEYOND THE CAGE》，Bela Hartmann 摄影创作，白色球衣 22 号队员持杆走向阳光草坪的身影与半透明 Mazon 门将头盔叠合于纯白留白中',
     location: '温哥华 Point Grey 中学草坪球场',
     dimensions: '数字预览：4:5（1280 × 1600 px）',
     printSpec: '印刷版（按需印制）：4:5 裁切，300 克哑光艺术纯棉纸',
@@ -971,6 +984,7 @@ export function localizePosters(posters: PosterEdition[], locale: Locale): Poste
       title: tr.title,
       subtitle: tr.subtitle,
       category: tr.category,
+      imageAlt: tr.imageAlt,
       location: tr.location,
       dimensions: tr.dimensions,
       printSpec: tr.printSpec,
@@ -1024,6 +1038,7 @@ export function localizeArticle(article: Article, locale: Locale): Article {
     headline: meta?.headlineZh ?? tr?.headline ?? article.headline,
     deck: tr?.deck ?? article.deck,
     authorRole: tr?.authorRole ?? article.authorRole,
+    imageAlt: tr?.photoCaption ?? article.imageAlt,
     photoCredit: tr?.photoCredit ?? article.photoCredit,
     photoCaption: tr?.photoCaption ?? article.photoCaption,
     topics: tr?.topics ?? article.topics,

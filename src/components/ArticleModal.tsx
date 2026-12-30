@@ -8,35 +8,40 @@ import {
   ExternalLink,
   Flag,
   Link2,
+  Mail,
   Maximize2,
   Minimize2,
   Pause,
   Play,
   Share2,
+  ShieldAlert,
   X,
 } from 'lucide-react';
 import type { Article } from '../types/editorial';
-import { buildArticleSharePayload, buildArticleShareUrl, formatVancouverDate } from '../utils/editorialLogic';
+import {
+  buildArticleSharePayload,
+  buildArticleShareUrl,
+  formatVancouverDate,
+} from '../utils/editorialLogic';
 import {
   buildSearchHref,
   getArticleCanonicalPath,
   getAuthorHref,
   getProTeamHref,
+  getSchoolLifeSchoolHref,
   getSectionForArticle,
   getSectionHref,
   getVssaaSchoolHref,
 } from '../utils/router';
-import {
-  formatEditorialKicker,
-  getArticleSchoolBadges,
-} from '../utils/vssaaLogic';
+import { formatEditorialKicker, getArticleSchoolBadges } from '../utils/vssaaLogic';
 import { formatPhotoCountLabel, getProTeamById } from '../config/sections';
 import {
   clampFrameIndex,
   reduceGalleryOnEscape,
   wrapFrameIndex,
 } from '../utils/galleryZoomState';
-import { buildContactHref } from '../config/siteConfig';
+import { buildContactHref, isBroadcastMediaHidden } from '../config/siteConfig';
+import { copyTextToClipboard } from '../utils/clipboard';
 import { attachFocusTrap } from '../utils/focusTrap';
 import { useLocale } from '../i18n/LocaleContext';
 import { EditorialImage } from './EditorialImage';
@@ -49,6 +54,7 @@ interface ArticleModalProps {
   allArticles?: Article[];
   relatedArticles?: Article[];
   initialFrameIndex?: number;
+  initialClipIndex?: number;
   isSaved: boolean;
   onToggleSave: (articleId: string) => void;
   onClose: () => void;
@@ -56,6 +62,17 @@ interface ArticleModalProps {
   onSelectArticle: (article: Article, event?: React.MouseEvent) => void;
   onSelectTopic: (topic: string) => void;
   onFrameChange?: (frameIndex: number) => void;
+  onClipChange?: (clipIndex: number) => void;
+  onToggleLocale?: () => void;
+}
+
+function parseChapterSeconds(timestamp: string, explicitSeconds?: number): number {
+  if (typeof explicitSeconds === 'number' && Number.isFinite(explicitSeconds)) {
+    return explicitSeconds;
+  }
+  return timestamp
+    .split(':')
+    .reduce((acc, part) => acc * 60 + Number.parseInt(part || '0', 10), 0);
 }
 
 export function ArticleModal({
@@ -63,6 +80,7 @@ export function ArticleModal({
   allArticles = [],
   relatedArticles = [],
   initialFrameIndex = 0,
+  initialClipIndex = 0,
   isSaved,
   onToggleSave,
   onClose,
@@ -70,6 +88,8 @@ export function ArticleModal({
   onSelectArticle,
   onSelectTopic,
   onFrameChange,
+  onClipChange,
+  onToggleLocale,
 }: ArticleModalProps) {
   const { locale, t } = useLocale();
   const isZh = locale === 'zh';
@@ -82,18 +102,26 @@ export function ArticleModal({
   const [mediaMode, setMediaMode] = useState<'video' | 'stills'>('stills');
   const [shareStatus, setShareStatus] = useState<ShareStatus>('idle');
   const [frameLinkCopied, setFrameLinkCopied] = useState(false);
+  const [clipLinkCopied, setClipLinkCopied] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
   const dialogRef = useRef<HTMLDivElement>(null);
+  const articleScrollRef = useRef<HTMLElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const zoomDialogRef = useRef<HTMLDivElement>(null);
   const zoomExitBtnRef = useRef<HTMLButtonElement>(null);
   const zoomTriggerBtnRef = useRef<HTMLButtonElement>(null);
+  const zoomOpenRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const shareResetTimerRef = useRef<number | null>(null);
   const frameCopyTimerRef = useRef<number | null>(null);
-  const touchStartXRef = useRef<number | null>(null);
-  const zoomTouchStartXRef = useRef<number | null>(null);
+  const clipCopyTimerRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const zoomTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const prevArticleIdRef = useRef<string | null>(null);
+
+  zoomOpenRef.current = zoomOpen;
 
   const frames =
     article && article.galleryFrames && article.galleryFrames.length > 0
@@ -105,8 +133,12 @@ export function ArticleModal({
               imageUrl: article.imageUrl,
               alt: article.imageAlt,
               caption: article.photoCaption,
-              photographer: article.author,
+              photographer:
+                Array.isArray(article.photographers) && article.photographers.length === 0
+                  ? undefined
+                  : article.author,
               exif: '',
+              orientation: undefined as 'landscape' | 'portrait' | undefined,
             },
           ]
         : [];
@@ -115,7 +147,7 @@ export function ArticleModal({
   const safeFrameIndex = clampFrameIndex(activeFrameIndex, totalFrames);
   const currentFrame = frames[safeFrameIndex];
 
-  const videoClips = article?.videoMeta?.clips?.length
+  const rawVideoClips = article?.videoMeta?.clips?.length
     ? article.videoMeta.clips
     : article?.videoMeta?.videoUrl
       ? [
@@ -130,8 +162,20 @@ export function ArticleModal({
           },
         ]
       : [];
+
+  const isUnverifiedBroadcastClip = Boolean(
+    article &&
+      rawVideoClips.length > 0 &&
+      Array.isArray(article.photographers) &&
+      article.photographers.length === 0,
+  );
+  const hideBroadcastVideo = isUnverifiedBroadcastClip && isBroadcastMediaHidden();
+  const videoClips = hideBroadcastVideo ? [] : rawVideoClips;
   const hasPlayableVideo = videoClips.length > 0;
-  const activeClip = videoClips[activeClipIdx] ?? videoClips[0];
+  const safeClipIdx = hasPlayableVideo
+    ? Math.max(0, Math.min(activeClipIdx, videoClips.length - 1))
+    : 0;
+  const activeClip = videoClips[safeClipIdx] ?? videoClips[0];
   const activeVideoChapters = activeClip?.chapters ?? article?.videoMeta?.chapters ?? [];
 
   const selectFrame = useCallback(
@@ -144,6 +188,18 @@ export function ArticleModal({
     [totalFrames, onFrameChange],
   );
 
+  const selectClip = useCallback(
+    (nextIdx: number) => {
+      if (videoClips.length <= 0) return;
+      const clamped = Math.max(0, Math.min(nextIdx, videoClips.length - 1));
+      setActiveClipIdx(clamped);
+      setActiveChapterIdx(0);
+      setVideoPlaying(false);
+      onClipChange?.(clamped);
+    },
+    [videoClips.length, onClipChange],
+  );
+
   const scheduleShareReset = useCallback(() => {
     if (shareResetTimerRef.current !== null) {
       window.clearTimeout(shareResetTimerRef.current);
@@ -154,41 +210,25 @@ export function ArticleModal({
     }, 2400);
   }, []);
 
-  const copyText = useCallback(async (url: string): Promise<boolean> => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-        return true;
-      }
-    } catch {
-      // Fall through to execCommand fallback
-    }
-
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = url;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      const copied = document.execCommand('copy');
-      document.body.removeChild(textarea);
-      return copied;
-    } catch {
-      return false;
-    }
-  }, []);
-
   const handleShare = useCallback(async () => {
     if (!article || typeof window === 'undefined') return;
-    const frameNumber = totalFrames > 1 && safeFrameIndex > 0 ? safeFrameIndex + 1 : undefined;
-    const payload = buildArticleSharePayload(article, window.location.origin, frameNumber, locale);
+    const isVideoView = hasPlayableVideo && mediaMode === 'video';
+    const frameNumber =
+      !isVideoView && totalFrames > 1 && safeFrameIndex > 0 ? safeFrameIndex + 1 : undefined;
+    const clipNumber = isVideoView && videoClips.length > 1 ? safeClipIdx + 1 : undefined;
+    const payload = buildArticleSharePayload(
+      article,
+      window.location.origin,
+      frameNumber,
+      locale,
+      clipNumber,
+    );
 
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share(payload);
         setShareStatus('shared');
+        setLiveAnnouncement(t.sharedAria);
         scheduleShareReset();
         return;
       } catch (err) {
@@ -198,41 +238,112 @@ export function ArticleModal({
       }
     }
 
-    const copied = await copyText(payload.url);
+    const copied = await copyTextToClipboard(payload.url);
     setShareStatus(copied ? 'copied' : 'error');
+    setLiveAnnouncement(
+      copied
+        ? t.copiedAria
+        : isZh
+          ? '复制失败，请手动复制浏览器地址栏链接。'
+          : 'Could not copy automatically. Copy the URL from your browser address bar.',
+    );
     scheduleShareReset();
-  }, [article, copyText, locale, safeFrameIndex, scheduleShareReset, totalFrames]);
+  }, [
+    article,
+    hasPlayableVideo,
+    isZh,
+    locale,
+    mediaMode,
+    safeClipIdx,
+    safeFrameIndex,
+    scheduleShareReset,
+    t.copiedAria,
+    t.sharedAria,
+    totalFrames,
+    videoClips.length,
+  ]);
 
   const handleCopyFrameLink = useCallback(async () => {
     if (!article || typeof window === 'undefined') return;
     const url = buildArticleShareUrl(window.location.origin, article, safeFrameIndex + 1, locale);
-    const copied = await copyText(url);
+    const copied = await copyTextToClipboard(url);
     if (copied) {
       setFrameLinkCopied(true);
+      setLiveAnnouncement(t.frameLinkCopiedLabel);
       if (frameCopyTimerRef.current !== null) window.clearTimeout(frameCopyTimerRef.current);
       frameCopyTimerRef.current = window.setTimeout(() => {
         setFrameLinkCopied(false);
         frameCopyTimerRef.current = null;
       }, 2200);
+    } else {
+      setLiveAnnouncement(
+        isZh
+          ? '复制失败，请手动复制当前链接。'
+          : 'Copy failed. Please copy the link manually.',
+      );
     }
-  }, [article, copyText, locale, safeFrameIndex]);
+  }, [article, isZh, locale, safeFrameIndex, t.frameLinkCopiedLabel]);
 
-  // Reset full modal state ONLY when switching to a different article (never when switching frames)
+  const handleCopyClipLink = useCallback(async () => {
+    if (!article || typeof window === 'undefined') return;
+    const url = buildArticleShareUrl(
+      window.location.origin,
+      article,
+      undefined,
+      locale,
+      safeClipIdx + 1,
+    );
+    const copied = await copyTextToClipboard(url);
+    if (copied) {
+      setClipLinkCopied(true);
+      setLiveAnnouncement(isZh ? '已复制视频片段链接' : 'Clip link copied');
+      if (clipCopyTimerRef.current !== null) window.clearTimeout(clipCopyTimerRef.current);
+      clipCopyTimerRef.current = window.setTimeout(() => {
+        setClipLinkCopied(false);
+        clipCopyTimerRef.current = null;
+      }, 2200);
+    } else {
+      setLiveAnnouncement(
+        isZh
+          ? '复制失败，请手动复制当前链接。'
+          : 'Copy failed. Please copy the link manually.',
+      );
+    }
+  }, [article, isZh, locale, safeClipIdx]);
+
+  // Reset full modal state & scroll to top ONLY when switching to a different article
   useEffect(() => {
     const nextId = article?.id ?? null;
     if (prevArticleIdRef.current !== nextId) {
+      const wasOpenOnAnotherArticle = prevArticleIdRef.current !== null && nextId !== null;
       prevArticleIdRef.current = nextId;
-      const clamped = clampFrameIndex(initialFrameIndex, totalFrames);
-      setActiveFrameIndex(clamped);
+      const clampedFrame = clampFrameIndex(initialFrameIndex, totalFrames);
+      const clampedClip =
+        videoClips.length > 0 ? Math.max(0, Math.min(initialClipIndex, videoClips.length - 1)) : 0;
+      setActiveFrameIndex(clampedFrame);
       setZoomOpen(false);
       setVideoPlaying(false);
-      setActiveClipIdx(0);
+      setActiveClipIdx(clampedClip);
       setActiveChapterIdx(0);
       setMediaMode(hasPlayableVideo && initialFrameIndex === 0 ? 'video' : 'stills');
       setShareStatus('idle');
       setFrameLinkCopied(false);
+      setClipLinkCopied(false);
+      setLiveAnnouncement('');
+
+      if (articleScrollRef.current) {
+        articleScrollRef.current.scrollTop = 0;
+      }
+      if (wasOpenOnAnotherArticle) {
+        window.requestAnimationFrame(() => {
+          if (articleScrollRef.current) {
+            articleScrollRef.current.scrollTop = 0;
+          }
+          headlineRef.current?.focus({ preventScroll: true });
+        });
+      }
     }
-  }, [article?.id, hasPlayableVideo, initialFrameIndex, totalFrames]);
+  }, [article?.id, hasPlayableVideo, initialClipIndex, initialFrameIndex, totalFrames, videoClips.length]);
 
   // Sync external ?frame=N updates without ever closing full-screen zoom
   useEffect(() => {
@@ -240,17 +351,25 @@ export function ArticleModal({
     setActiveFrameIndex((prev) => (prev === clamped ? prev : clamped));
   }, [initialFrameIndex, totalFrames]);
 
+  // Sync external ?clip=N updates
+  useEffect(() => {
+    if (!hasPlayableVideo) return;
+    const clamped = Math.max(0, Math.min(initialClipIndex, videoClips.length - 1));
+    setActiveClipIdx((prev) => (prev === clamped ? prev : clamped));
+  }, [hasPlayableVideo, initialClipIndex, videoClips.length]);
+
   useEffect(() => {
     return () => {
       if (shareResetTimerRef.current !== null) window.clearTimeout(shareResetTimerRef.current);
       if (frameCopyTimerRef.current !== null) window.clearTimeout(frameCopyTimerRef.current);
+      if (clipCopyTimerRef.current !== null) window.clearTimeout(clipCopyTimerRef.current);
     };
   }, []);
 
   const exitZoom = useCallback(() => {
     setZoomOpen(false);
     window.requestAnimationFrame(() => {
-      zoomTriggerBtnRef.current?.focus();
+      zoomTriggerBtnRef.current?.focus({ preventScroll: true });
     });
   }, []);
 
@@ -270,12 +389,15 @@ export function ArticleModal({
         } else {
           exitZoom();
         }
-      } else if (totalFrames > 1 && event.key === 'ArrowLeft') {
+      } else if (
+        totalFrames > 1 &&
+        mediaMode === 'stills' &&
+        (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+      ) {
+        const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
         event.preventDefault();
-        selectFrame(safeFrameIndex - 1);
-      } else if (totalFrames > 1 && event.key === 'ArrowRight') {
-        event.preventDefault();
-        selectFrame(safeFrameIndex + 1);
+        selectFrame(event.key === 'ArrowLeft' ? safeFrameIndex - 1 : safeFrameIndex + 1);
       }
     };
 
@@ -287,19 +409,38 @@ export function ArticleModal({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [article, exitZoom, onClose, safeFrameIndex, selectFrame, totalFrames, zoomOpen]);
+  }, [article, exitZoom, mediaMode, onClose, safeFrameIndex, selectFrame, totalFrames, zoomOpen]);
 
-  // Accessible Focus Trap for Article Modal
+  // Accessible Focus Trap for Article Modal — stays attached while zoom opens/closes so closing zoom never steals focus back to Close button
   useEffect(() => {
-    if (!article || !dialogRef.current || zoomOpen) return;
-    return attachFocusTrap(dialogRef.current, closeBtnRef.current);
-  }, [article?.id, zoomOpen]);
+    if (!article || !dialogRef.current) return;
+    return attachFocusTrap(dialogRef.current, closeBtnRef.current, {
+      isSuspended: () => zoomOpenRef.current,
+    });
+  }, [article?.id]);
 
   // Dedicated Accessible Focus Trap for Full-Screen Zoom Overlay
   useEffect(() => {
     if (!zoomOpen || !zoomDialogRef.current) return;
     return attachFocusTrap(zoomDialogRef.current, zoomExitBtnRef.current);
   }, [zoomOpen]);
+
+  const handleVideoTimeUpdate = useCallback(() => {
+    const el = videoRef.current;
+    if (!el || activeVideoChapters.length === 0) return;
+    const currentSec = el.currentTime;
+    let matchedIdx = 0;
+    for (let i = 0; i < activeVideoChapters.length; i += 1) {
+      const startSec = parseChapterSeconds(
+        activeVideoChapters[i].timestamp,
+        activeVideoChapters[i].seconds,
+      );
+      if (currentSec + 0.35 >= startSec) {
+        matchedIdx = i;
+      }
+    }
+    setActiveChapterIdx((prev) => (prev === matchedIdx ? prev : matchedIdx));
+  }, [activeVideoChapters]);
 
   if (!article || !currentFrame) return null;
 
@@ -317,20 +458,34 @@ export function ArticleModal({
     typeof window !== 'undefined' && window.location.origin
       ? window.location.origin
       : 'https://pgpavisualnewsroom.netlify.app';
-  const currentFrameShareUrl = buildArticleShareUrl(
+
+  const isVideoContext = hasPlayableVideo && mediaMode === 'video';
+  const currentRefShareUrl = buildArticleShareUrl(
     currentOrigin,
     article,
-    totalFrames > 1 ? safeFrameIndex + 1 : undefined,
+    !isVideoContext && totalFrames > 1 ? safeFrameIndex + 1 : undefined,
     locale,
+    isVideoContext && videoClips.length > 1 ? safeClipIdx + 1 : undefined,
   );
-  const reportOrContactHref = buildContactHref({
-    topic: 'correction',
-    url: currentFrameShareUrl,
-    frame: safeFrameIndex + 1,
+
+  const contactContextBase = {
+    url: currentRefShareUrl,
+    frame: !isVideoContext ? safeFrameIndex + 1 : undefined,
+    clip: isVideoContext ? safeClipIdx + 1 : undefined,
     locale,
-  });
+  };
+  const correctionHref = buildContactHref({ ...contactContextBase, topic: 'correction' });
+  const removalHref = buildContactHref({ ...contactContextBase, topic: 'removal' });
+  const licensingHref = buildContactHref({ ...contactContextBase, topic: 'licensing' });
 
   const currentFrameAlt = currentFrame.alt || currentFrame.caption || article.imageAlt;
+  const currentFrameCaption =
+    currentFrame.caption && currentFrame.caption.trim()
+      ? currentFrame.caption.trim()
+      : totalFrames === 1 && article.photoCaption
+        ? article.photoCaption.trim()
+        : '';
+
   const currentFrameCredit =
     currentFrame.photographer && currentFrame.photographer !== article.author
       ? `${isZh ? '摄影：' : 'Photo by '}${currentFrame.photographer} / PGPA Visual Newsroom`
@@ -355,6 +510,10 @@ export function ArticleModal({
         ref={dialogRef}
         className="relative flex h-full w-full max-w-[920px] flex-col overflow-hidden border border-[var(--accent-rule)] bg-[var(--bg-elevated)] sm:h-auto sm:max-h-[92vh]"
       >
+        <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {liveAnnouncement}
+        </div>
+
         {/* Fixed Reader Bar */}
         <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3.5 py-3 sm:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -380,6 +539,18 @@ export function ArticleModal({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {onToggleLocale && (
+              <button
+                type="button"
+                onClick={onToggleLocale}
+                aria-label={isZh ? 'Switch to English' : '切换到中文'}
+                data-testid="article-modal-locale-toggle"
+                className="inline-flex h-8 items-center justify-center rounded-[2px] border border-[var(--border-hairline)] px-2 font-mono text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer"
+              >
+                {isZh ? 'EN' : '中文'}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleShare}
@@ -417,6 +588,7 @@ export function ArticleModal({
               type="button"
               onClick={() => onToggleSave(article.id)}
               aria-pressed={isSaved}
+              aria-label={isSaved ? t.savedLabel : t.saveLabel}
               className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-[2px] border px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-blue)] ${
                 isSaved
                   ? 'border-[var(--accent-button-bg)] bg-[var(--accent-button-bg)] text-[var(--accent-button-text)]'
@@ -445,7 +617,11 @@ export function ArticleModal({
         </div>
 
         {/* Scrollable Editorial Body */}
-        <article className="flex-1 overflow-y-auto px-5 py-7 sm:px-10 sm:py-10">
+        <article
+          ref={articleScrollRef}
+          data-testid="article-modal-scroll"
+          className="flex-1 overflow-y-auto px-5 py-7 sm:px-10 sm:py-10"
+        >
           <header className="mx-auto max-w-[740px]">
             <CategorySeriesTag
               category={kicker.primary}
@@ -455,8 +631,10 @@ export function ArticleModal({
             />
 
             <h1
+              ref={headlineRef}
               id="article-modal-headline"
-              className="mt-2.5 font-serif text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[38px]"
+              tabIndex={-1}
+              className="mt-2.5 font-serif text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[38px] focus:outline-none"
             >
               {article.headline}
             </h1>
@@ -465,12 +643,11 @@ export function ArticleModal({
               {article.deck}
             </p>
 
-            {/* Structured Newsroom Metadata Bar (Competition, Schools/Team, Dates, Venue, Score, Credit & Photo Count) */}
+            {/* Structured Newsroom Metadata Bar */}
             <div
               data-testid="article-metadata-bar"
               className="mt-5 border-y border-[var(--border-hairline)] py-3 font-mono text-[11.5px] text-[var(--text-muted)] space-y-2"
             >
-              {/* Structured Sports / School Context Row (only shown when verified fields exist) */}
               {(article.competition ||
                 schoolBadges.length > 0 ||
                 proTeam ||
@@ -498,31 +675,35 @@ export function ArticleModal({
                     <>
                       {article.competition && <span aria-hidden="true">·</span>}
                       <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                        {schoolBadges.map((school, idx) => (
-                          <React.Fragment key={school.slug}>
-                            {idx > 0 && (
-                              <span aria-hidden="true">
-                                {article.contentType === 'match-report' || article.finalScore
-                                  ? 'vs.'
-                                  : '&'}
-                              </span>
-                            )}
-                            {school.hasDedicatedPage ? (
-                              <a
-                                href={getVssaaSchoolHref(school.slug, locale)}
-                                onClick={(e) =>
-                                  onNavigate(getVssaaSchoolHref(school.slug, locale), e)
-                                }
-                                data-testid={`article-school-link-${school.slug}`}
-                                className="font-semibold text-[var(--accent-blue)] hover:underline underline-offset-2"
-                              >
-                                {school.label}
-                              </a>
-                            ) : (
-                              <span className="text-[var(--text-primary)]">{school.label}</span>
-                            )}
-                          </React.Fragment>
-                        ))}
+                        {schoolBadges.map((school, idx) => {
+                          const targetSchoolHref =
+                            article.primarySection === 'campus'
+                              ? getSchoolLifeSchoolHref(school.slug, locale)
+                              : getVssaaSchoolHref(school.slug, locale);
+                          return (
+                            <React.Fragment key={school.slug}>
+                              {idx > 0 && (
+                                <span aria-hidden="true">
+                                  {article.contentType === 'match-report' || article.finalScore
+                                    ? 'vs.'
+                                    : '&'}
+                                </span>
+                              )}
+                              {school.hasDedicatedPage ? (
+                                <a
+                                  href={targetSchoolHref}
+                                  onClick={(e) => onNavigate(targetSchoolHref, e)}
+                                  data-testid={`article-school-link-${school.slug}`}
+                                  className="font-semibold text-[var(--accent-blue)] hover:underline underline-offset-2"
+                                >
+                                  {school.label}
+                                </a>
+                              ) : (
+                                <span className="text-[var(--text-primary)]">{school.label}</span>
+                              )}
+                            </React.Fragment>
+                          );
+                        })}
                       </span>
                     </>
                   )}
@@ -543,7 +724,7 @@ export function ArticleModal({
                 </div>
               )}
 
-              {/* Author, Dates, Venue & Photo Count Row */}
+              {/* Author, Dates, Venue & Photo/Video Count Row */}
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <span>
                   {t.authorLabel}{' '}
@@ -560,10 +741,7 @@ export function ArticleModal({
                     <span aria-hidden="true">·</span>
                     <span>
                       {t.eventDateLabel}:{' '}
-                      <time
-                        dateTime={article.eventDate}
-                        className="text-[var(--text-primary)]"
-                      >
+                      <time dateTime={article.eventDate} className="text-[var(--text-primary)]">
                         {formattedEventDate}
                       </time>
                     </span>
@@ -574,10 +752,7 @@ export function ArticleModal({
                     <span aria-hidden="true">·</span>
                     <span>
                       {t.publishedLabel}:{' '}
-                      <time
-                        dateTime={article.publishedAt}
-                        className="text-[var(--text-primary)]"
-                      >
+                      <time dateTime={article.publishedAt} className="text-[var(--text-primary)]">
                         {formattedPublishedDate}
                       </time>
                     </span>
@@ -628,15 +803,35 @@ export function ArticleModal({
                 ) : (
                   <span />
                 )}
-                <a
-                  href={reportOrContactHref}
-                  onClick={(e) => onNavigate(reportOrContactHref, e)}
-                  data-testid="article-report-link"
-                  className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
-                >
-                  <Flag className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>{t.reportOrContactLabel}</span>
-                </a>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a
+                    href={correctionHref}
+                    onClick={(e) => onNavigate(correctionHref, e)}
+                    data-testid="article-report-link"
+                    className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
+                  >
+                    <Flag className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{isZh ? '事实更正' : 'Correction'}</span>
+                  </a>
+                  <a
+                    href={removalHref}
+                    onClick={(e) => onNavigate(removalHref, e)}
+                    data-testid="article-removal-link"
+                    className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
+                  >
+                    <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{isZh ? '照片下架' : 'Photo removal'}</span>
+                  </a>
+                  <a
+                    href={licensingHref}
+                    onClick={(e) => onNavigate(licensingHref, e)}
+                    data-testid="article-licensing-link"
+                    className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-blue)] hover:underline underline-offset-2"
+                  >
+                    <Mail className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>{isZh ? '图片授权' : 'Licensing'}</span>
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -657,7 +852,7 @@ export function ArticleModal({
               </aside>
             )}
 
-            {/* Editorial Verification Note (e.g. pending division confirmation) */}
+            {/* Editorial Verification Note */}
             {article.editorialNote && (
               <aside
                 aria-label={t.editorialNoteHeading}
@@ -672,8 +867,24 @@ export function ArticleModal({
             )}
           </header>
 
-          {/* Primary Visual: Native Video Player or Multi-Frame Gallery */}
+          {/* Primary Visual: Native Video Player, Broadcast-Safe Notice, or Multi-Frame Gallery */}
           <figure className="mt-7">
+            {hideBroadcastVideo && (
+              <div
+                data-testid="broadcast-media-hidden-notice"
+                className="border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-5 sm:p-6 text-sm leading-relaxed text-[var(--text-secondary)]"
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-blue)] mb-1.5">
+                  {isZh ? '第三方转播画面未在本版本嵌入' : 'Third-Party Broadcast Clips Withheld in Public Build'}
+                </p>
+                <p>
+                  {isZh
+                    ? '本篇战报基于 MiLB.TV 官方比赛转播与官方战报整理。当前公开构建未直接嵌入第三方转播视频，您可通过下方官方来源链接查阅 MiLB 官方战报与集锦。'
+                    : 'This game report is compiled from the MiLB.TV broadcast and official MiLB game recaps. Third-party broadcast video clips are withheld in this build; refer to the official MiLB source links below.'}
+                </p>
+              </div>
+            )}
+
             {hasPlayableVideo && totalFrames > 1 && (
               <div className="mb-3 flex items-center gap-5 border-b border-[var(--border-hairline)]">
                 <button
@@ -710,9 +921,7 @@ export function ArticleModal({
                       : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <span>
-                    {isZh ? `关键帧 (${totalFrames})` : `Key Frames (${totalFrames})`}
-                  </span>
+                  <span>{isZh ? `关键帧 (${totalFrames})` : `Key Frames (${totalFrames})`}</span>
                 </button>
               </div>
             )}
@@ -724,21 +933,29 @@ export function ArticleModal({
                     role="tablist"
                     aria-label={isZh ? '选择比赛视频片段' : 'Select game video clip'}
                     className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        selectClip((safeClipIdx + 1) % videoClips.length);
+                      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        selectClip((safeClipIdx - 1 + videoClips.length) % videoClips.length);
+                      }
+                    }}
                   >
                     {videoClips.map((clip, idx) => {
-                      const isCurrentClip = idx === activeClipIdx;
+                      const isCurrentClip = idx === safeClipIdx;
                       return (
                         <button
                           key={clip.id}
                           type="button"
                           role="tab"
                           aria-selected={isCurrentClip}
+                          tabIndex={isCurrentClip ? 0 : -1}
                           data-testid={`video-clip-tab-${idx}`}
                           onClick={() => {
-                            if (idx === activeClipIdx) return;
-                            setActiveClipIdx(idx);
-                            setActiveChapterIdx(0);
-                            setVideoPlaying(false);
+                            if (idx === safeClipIdx) return;
+                            selectClip(idx);
                           }}
                           className={`flex items-center justify-between gap-2.5 border px-3 py-2 text-left transition-colors cursor-pointer ${
                             isCurrentClip
@@ -778,6 +995,7 @@ export function ArticleModal({
                     onPlay={() => setVideoPlaying(true)}
                     onPause={() => setVideoPlaying(false)}
                     onEnded={() => setVideoPlaying(false)}
+                    onTimeUpdate={handleVideoTimeUpdate}
                     className="block aspect-video w-full bg-black object-contain"
                   />
                 </div>
@@ -790,36 +1008,64 @@ export function ArticleModal({
                       ? `${activeVideoChapters[activeChapterIdx].timestamp} · ${activeVideoChapters[activeChapterIdx].label}`
                       : activeClip.title}
                   </span>
-                  <span>{activeClip.credit || article.videoMeta?.credit || article.photoCredit}</span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span>{activeClip.credit || article.videoMeta?.credit || article.photoCredit}</span>
+                    {videoClips.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={handleCopyClipLink}
+                        data-testid="copy-clip-link-btn"
+                        className="inline-flex items-center gap-1 text-[var(--accent-blue)] hover:underline underline-offset-2 cursor-pointer"
+                      >
+                        <Link2 className="h-3 w-3" aria-hidden="true" />
+                        <span>
+                          {clipLinkCopied
+                            ? isZh
+                              ? '已复制片段链接'
+                              : 'Clip link copied'
+                            : isZh
+                              ? '复制片段链接'
+                              : 'Copy clip link'}
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 </figcaption>
               </>
-            ) : (
+            ) : !hideBroadcastVideo ? (
               <>
                 <div
                   className="relative select-none"
                   onTouchStart={(e) => {
-                    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                    const touch = e.touches[0];
+                    touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
                   }}
                   onTouchEnd={(e) => {
-                    if (totalFrames <= 1 || touchStartXRef.current === null) return;
-                    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
-                    const delta = endX - touchStartXRef.current;
-                    touchStartXRef.current = null;
-                    if (Math.abs(delta) > 45) {
-                      selectFrame(delta < 0 ? safeFrameIndex + 1 : safeFrameIndex - 1);
+                    if (totalFrames <= 1 || !touchStartRef.current) return;
+                    const touch = e.changedTouches[0];
+                    const start = touchStartRef.current;
+                    touchStartRef.current = null;
+                    if (!touch) return;
+                    const dx = touch.clientX - start.x;
+                    const dy = touch.clientY - start.y;
+                    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                      selectFrame(dx < 0 ? safeFrameIndex + 1 : safeFrameIndex - 1);
                     }
                   }}
                 >
                   <EditorialImage
                     src={currentFrame.imageUrl}
                     alt={currentFrameAlt}
-                    aspect={article.preserveAspectRatio || currentFrame.orientation === 'portrait' ? 'natural' : '16/9'}
+                    aspect={
+                      article.preserveAspectRatio || currentFrame.orientation === 'portrait'
+                        ? 'natural'
+                        : '16/9'
+                    }
                     constrainHeight
                     sizes="(max-width: 920px) 100vw, 840px"
                     priority
                   />
 
-                  {/* Gallery Prev/Next Controls */}
                   {totalFrames > 1 && (
                     <>
                       <button
@@ -841,7 +1087,6 @@ export function ArticleModal({
                     </>
                   )}
 
-                  {/* Full-Size Aspect-Preserving Zoom Trigger */}
                   <button
                     ref={zoomTriggerBtnRef}
                     type="button"
@@ -876,12 +1121,21 @@ export function ArticleModal({
                   )}
                 </div>
 
-                {currentFrameCredit && (
+                {(currentFrameCaption || currentFrameCredit) && (
                   <figcaption
                     data-testid="article-frame-caption"
-                    className="mt-2.5 flex justify-end border-b border-[var(--border-hairline)] pb-3 font-mono text-[11px] text-[var(--text-muted)]"
+                    className="mt-2.5 flex flex-col gap-1 border-b border-[var(--border-hairline)] pb-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
                   >
-                    <span>{currentFrameCredit}</span>
+                    {currentFrameCaption && (
+                      <p className="text-[12.5px] leading-[1.55] text-[var(--text-secondary)]">
+                        {currentFrameCaption}
+                      </p>
+                    )}
+                    {currentFrameCredit && (
+                      <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)] sm:text-right">
+                        {currentFrameCredit}
+                      </span>
+                    )}
                   </figcaption>
                 )}
 
@@ -945,10 +1199,10 @@ export function ArticleModal({
                   </div>
                 )}
               </>
-            )}
+            ) : null}
 
             {/* Video Chapter Index */}
-            {article.videoMeta && activeVideoChapters.length > 0 && (
+            {!hideBroadcastVideo && article.videoMeta && activeVideoChapters.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-3.5">
                 {activeVideoChapters.map((chapter, idx) => (
                   <button
@@ -958,12 +1212,7 @@ export function ArticleModal({
                       setActiveChapterIdx(idx);
                       if (hasPlayableVideo) {
                         setMediaMode('video');
-                        const targetSec =
-                          typeof chapter.seconds === 'number'
-                            ? chapter.seconds
-                            : chapter.timestamp
-                                .split(':')
-                                .reduce((acc, part) => acc * 60 + Number(part || 0), 0);
+                        const targetSec = parseChapterSeconds(chapter.timestamp, chapter.seconds);
                         window.requestAnimationFrame(() => {
                           const el = videoRef.current;
                           if (el) {
@@ -1006,11 +1255,19 @@ export function ArticleModal({
             ))}
 
             {article.pullQuote && (
-              <blockquote className="my-8 border-t border-b border-[var(--accent-rule)] py-6 text-center">
-                <p className="font-serif text-xl italic leading-[1.45] text-[var(--text-primary)] sm:text-2xl">
-                  “{article.pullQuote.text}”
+              <aside
+                aria-label={isZh ? '报道摘要' : 'Editorial highlight'}
+                className="my-8 border-y border-[var(--accent-rule)] bg-[var(--bg-subtle)]/60 px-5 py-5 text-center sm:px-7"
+              >
+                <p className="font-serif text-[19px] font-medium leading-[1.5] text-[var(--text-primary)] sm:text-[22px]">
+                  {article.pullQuote.text}
                 </p>
-              </blockquote>
+                {article.pullQuote.attribution && (
+                  <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                    — {article.pullQuote.attribution}
+                  </p>
+                )}
+              </aside>
             )}
 
             {article.tribute && (
@@ -1232,7 +1489,7 @@ export function ArticleModal({
         </article>
       </div>
 
-      {/* Full-Resolution Aspect-Preserving Zoom Overlay (Stays open across frame navigation) */}
+      {/* Full-Resolution Aspect-Preserving Zoom Overlay */}
       {zoomOpen && (
         <div
           ref={zoomDialogRef}
@@ -1243,15 +1500,19 @@ export function ArticleModal({
           className="fixed inset-0 z-[60] flex flex-col items-center justify-between bg-black/95 p-4 sm:p-6"
           onClick={exitZoom}
           onTouchStart={(e) => {
-            zoomTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+            const touch = e.touches[0];
+            zoomTouchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
           }}
           onTouchEnd={(e) => {
-            if (totalFrames <= 1 || zoomTouchStartXRef.current === null) return;
-            const endX = e.changedTouches[0]?.clientX ?? zoomTouchStartXRef.current;
-            const delta = endX - zoomTouchStartXRef.current;
-            zoomTouchStartXRef.current = null;
-            if (Math.abs(delta) > 45) {
-              selectFrame(delta < 0 ? safeFrameIndex + 1 : safeFrameIndex - 1);
+            if (totalFrames <= 1 || !zoomTouchStartRef.current) return;
+            const touch = e.changedTouches[0];
+            const start = zoomTouchStartRef.current;
+            zoomTouchStartRef.current = null;
+            if (!touch) return;
+            const dx = touch.clientX - start.x;
+            const dy = touch.clientY - start.y;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              selectFrame(dx < 0 ? safeFrameIndex + 1 : safeFrameIndex - 1);
             }
           }}
         >
@@ -1260,10 +1521,7 @@ export function ArticleModal({
             className="flex w-full max-w-6xl items-center justify-between gap-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <span
-              data-testid="zoom-frame-counter"
-              className="font-mono text-xs text-white/85"
-            >
+            <span data-testid="zoom-frame-counter" className="font-mono text-xs text-white/85">
               {totalFrames > 1 ? t.frameCounter(safeFrameIndex + 1, totalFrames) : article.headline}
             </span>
 
@@ -1272,6 +1530,7 @@ export function ArticleModal({
                 <button
                   type="button"
                   onClick={handleCopyFrameLink}
+                  aria-label={frameLinkCopied ? t.frameLinkCopiedLabel : t.copyFrameLinkLabel}
                   className="inline-flex items-center gap-1.5 border border-white/30 bg-black/70 px-3 py-2 font-mono text-xs text-white hover:bg-white hover:text-black transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
                 >
                   <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1295,7 +1554,7 @@ export function ArticleModal({
             </div>
           </div>
 
-          {/* Zoom Main Stage with Prev/Next Controls */}
+          {/* Zoom Main Stage */}
           <div
             className="relative flex flex-1 w-full items-center justify-center my-3"
             onClick={(e) => e.stopPropagation()}
@@ -1316,7 +1575,7 @@ export function ArticleModal({
               src={currentFrame.imageUrl}
               alt={currentFrameAlt}
               data-testid="zoom-active-image"
-              className="max-h-[78vh] max-w-[88vw] object-contain select-none"
+              className="max-h-[74vh] max-w-[88vw] object-contain select-none"
             />
 
             {totalFrames > 1 && (
@@ -1332,15 +1591,19 @@ export function ArticleModal({
             )}
           </div>
 
-          {/* Zoom Credit Footer */}
-          {currentFrameCredit && (
+          {/* Zoom Caption & Credit Footer */}
+          {(currentFrameCaption || currentFrameCredit) && (
             <div
-              className="w-full max-w-3xl text-center"
+              data-testid="zoom-frame-caption"
+              className="w-full max-w-3xl text-center space-y-1"
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="font-mono text-[11px] text-white/65">
-                {currentFrameCredit}
-              </p>
+              {currentFrameCaption && (
+                <p className="text-xs leading-relaxed text-white/90">{currentFrameCaption}</p>
+              )}
+              {currentFrameCredit && (
+                <p className="font-mono text-[11px] text-white/65">{currentFrameCredit}</p>
+              )}
             </div>
           )}
         </div>

@@ -45,7 +45,13 @@ export function SchoolLifeSectionView({
   const { locale, t } = useLocale();
   const isZh = locale === 'zh';
 
-  const activeSchools = useMemo(() => getActiveSchoolLifeSchools(articles), [articles]);
+  const activeSchools = useMemo(() => {
+    const allConfigured = getActiveSchoolLifeSchools(articles);
+    return allConfigured.filter(
+      (school) =>
+        school.slug === schoolSlug || getSchoolLifeArticles(articles, 'all', school.slug).length > 0,
+    );
+  }, [articles, schoolSlug]);
   const currentSchool = schoolSlug ? getSchoolBySlug(schoolSlug) : undefined;
 
   const availableCategories = useMemo(

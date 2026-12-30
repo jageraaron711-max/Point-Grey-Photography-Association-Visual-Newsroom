@@ -16,6 +16,7 @@ import {
 } from '../src/utils/router';
 import { getActiveSchoolLifeSchools, getActiveVssaaSchools } from '../src/utils/vssaaLogic';
 import {
+  buildPrerenderedRootHtml,
   computePageSeoMeta,
   DEFAULT_SITE_ORIGIN,
   generateRobotsTxt,
@@ -27,15 +28,53 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || DEFAULT_SITE_ORIGIN).replace(/\/+$/, '');
 
 const REQUIRED_FAVICONS = [
   'favicon.ico',
   'favicon-96x96.png',
   'favicon-192x192.png',
   'apple-touch-icon.png',
+  'assets/pgpa-share-card.png',
 ];
 
-function validateGeneratedHtml(html: string, routeLabel: string, expectWebsiteSchema: boolean) {
+const verifiedImageCache = new Set<string>();
+
+async function verifyLocalImageUrl(imageUrl: string, routeLabel: string) {
+  if (!imageUrl.startsWith(SITE_ORIGIN)) return;
+  const rel = imageUrl.slice(SITE_ORIGIN.length).replace(/^\/+/, '');
+  if (verifiedImageCache.has(rel)) return;
+
+  const absPath = path.join(DIST_DIR, rel);
+  let buf: Buffer;
+  try {
+    buf = await fs.readFile(absPath);
+  } catch {
+    throw new Error(
+      `[generate-static-seo] Missing OG/Twitter/JSON-LD image in dist/ for ${routeLabel}: /${rel}`,
+    );
+  }
+  if (buf.length < 32) {
+    throw new Error(
+      `[generate-static-seo] Image file is empty or corrupt in dist/ for ${routeLabel}: /${rel}`,
+    );
+  }
+  const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  const isJpg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  const isWebp = buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+  if (!isPng && !isJpg && !isWebp) {
+    throw new Error(
+      `[generate-static-seo] Image file has unrecognized binary signature for ${routeLabel}: /${rel}`,
+    );
+  }
+  verifiedImageCache.add(rel);
+}
+
+async function validateGeneratedHtml(
+  html: string,
+  routeLabel: string,
+  expectWebsiteSchema: boolean,
+) {
   if (!html.includes('name="google-site-verification"')) {
     throw new Error(`[generate-static-seo] Missing google-site-verification on ${routeLabel}`);
   }
@@ -48,6 +87,17 @@ function validateGeneratedHtml(html: string, routeLabel: string, expectWebsiteSc
   if (!html.includes('rel="canonical"')) {
     throw new Error(`[generate-static-seo] Missing canonical URL on ${routeLabel}`);
   }
+  if (!html.includes('data-pgpa-prerender="true"')) {
+    throw new Error(`[generate-static-seo] Missing pre-rendered semantic root HTML on ${routeLabel}`);
+  }
+
+  const ogImgMatch = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i);
+  const twImgMatch = html.match(/<meta\s+name="twitter:image"\s+content="([^"]+)"/i);
+  if (!ogImgMatch?.[1] || !twImgMatch?.[1]) {
+    throw new Error(`[generate-static-seo] Missing og:image or twitter:image on ${routeLabel}`);
+  }
+  await verifyLocalImageUrl(ogImgMatch[1], routeLabel);
+  await verifyLocalImageUrl(twImgMatch[1], routeLabel);
 
   const ldMatches = Array.from(
     html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi),
@@ -57,7 +107,10 @@ function validateGeneratedHtml(html: string, routeLabel: string, expectWebsiteSc
       `[generate-static-seo] Expected exactly 1 JSON-LD script on ${routeLabel}, found ${ldMatches.length}`,
     );
   }
-  const parsedLd = JSON.parse(ldMatches[0][1]) as { '@type'?: string };
+  const parsedLd = JSON.parse(ldMatches[0][1]) as {
+    '@type'?: string;
+    image?: string | string[];
+  };
   if (expectWebsiteSchema && parsedLd['@type'] !== 'WebSite') {
     throw new Error(
       `[generate-static-seo] Expected WebSite JSON-LD on ${routeLabel}, got ${parsedLd['@type']}`,
@@ -67,6 +120,15 @@ function validateGeneratedHtml(html: string, routeLabel: string, expectWebsiteSc
     throw new Error(
       `[generate-static-seo] Duplicate WebSite JSON-LD must not appear on inner route ${routeLabel}`,
     );
+  }
+  if (typeof parsedLd.image === 'string') {
+    await verifyLocalImageUrl(parsedLd.image, routeLabel);
+  } else if (Array.isArray(parsedLd.image)) {
+    for (const img of parsedLd.image) {
+      if (typeof img === 'string') {
+        await verifyLocalImageUrl(img, routeLabel);
+      }
+    }
   }
 }
 
@@ -85,11 +147,19 @@ async function writeRouteHtml(
     postersEn: POSTER_EDITIONS,
     postersZh,
     locale,
-    origin: DEFAULT_SITE_ORIGIN,
+    origin: SITE_ORIGIN,
   });
 
-  const html = injectSeoIntoHtml(template, seo, locale === 'zh' ? 'zh-CN' : 'en');
-  validateGeneratedHtml(html, routePath, parsed.kind === 'home');
+  const prerendered = buildPrerenderedRootHtml({
+    route: parsed,
+    seo,
+    articles: locale === 'zh' ? articlesZh : ARTICLES,
+    posters: locale === 'zh' ? postersZh : POSTER_EDITIONS,
+    locale,
+  });
+
+  const html = injectSeoIntoHtml(template, seo, locale === 'zh' ? 'zh-CN' : 'en', prerendered);
+  await validateGeneratedHtml(html, routePath, parsed.kind === 'home');
 
   const cleanRel = routePath.replace(/^\/+/, '').replace(/\/+$/, '');
   const outPath = cleanRel
@@ -105,30 +175,40 @@ async function writeNotFoundHtml(
   articlesZh: typeof ARTICLES,
   postersZh: typeof POSTER_EDITIONS,
 ) {
+  const notFoundRoute = { kind: 'not-found' as const, pathname: '/404' };
   const seo = computePageSeoMeta({
-    route: { kind: 'not-found', pathname: '/404' },
+    route: notFoundRoute,
     articlesEn: ARTICLES,
     articlesZh,
     postersEn: POSTER_EDITIONS,
     postersZh,
     locale: 'en',
-    origin: DEFAULT_SITE_ORIGIN,
+    origin: SITE_ORIGIN,
   });
-  const html = injectSeoIntoHtml(template, seo, 'en');
-  validateGeneratedHtml(html, '/404', false);
+  const prerendered = buildPrerenderedRootHtml({
+    route: notFoundRoute,
+    seo,
+    articles: ARTICLES,
+    posters: POSTER_EDITIONS,
+    locale: 'en',
+  });
+  const html = injectSeoIntoHtml(template, seo, 'en', prerendered);
+  await validateGeneratedHtml(html, '/404', false);
   await fs.writeFile(path.join(DIST_DIR, '404.html'), html, 'utf-8');
 }
 
 async function main() {
-  for (const favicon of REQUIRED_FAVICONS) {
-    const faviconPath = path.join(DIST_DIR, favicon);
+  for (const requiredAsset of REQUIRED_FAVICONS) {
+    const assetPath = path.join(DIST_DIR, requiredAsset);
     try {
-      const stat = await fs.stat(faviconPath);
+      const stat = await fs.stat(assetPath);
       if (stat.size <= 0) {
-        throw new Error(`Empty favicon file: ${favicon}`);
+        throw new Error(`Empty required asset: ${requiredAsset}`);
       }
     } catch {
-      throw new Error(`[generate-static-seo] Required favicon missing in dist/: ${favicon}`);
+      throw new Error(
+        `[generate-static-seo] Required asset missing in dist/: ${requiredAsset}`,
+      );
     }
   }
 
@@ -179,17 +259,17 @@ async function main() {
 
   await fs.writeFile(
     path.join(DIST_DIR, 'sitemap.xml'),
-    generateSitemapXml(ARTICLES, POSTER_EDITIONS, DEFAULT_SITE_ORIGIN),
+    generateSitemapXml(ARTICLES, POSTER_EDITIONS, SITE_ORIGIN),
     'utf-8',
   );
   await fs.writeFile(
     path.join(DIST_DIR, 'robots.txt'),
-    generateRobotsTxt(DEFAULT_SITE_ORIGIN),
+    generateRobotsTxt(SITE_ORIGIN),
     'utf-8',
   );
 
   console.log(
-    `[generate-static-seo] Validated favicons & generated ${generatedCount} static bilingual SEO route files + 404.html + sitemap.xml + robots.txt`,
+    `[generate-static-seo] Validated ${verifiedImageCache.size} unique OG/JSON-LD images & generated ${generatedCount} static pre-rendered bilingual SEO route files + 404.html + sitemap.xml + robots.txt`,
   );
 }
 

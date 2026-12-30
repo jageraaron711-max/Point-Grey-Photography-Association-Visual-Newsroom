@@ -8,8 +8,20 @@ import {
   getArticleSortTimestamp,
 } from '../utils/editorialLogic';
 import { buildContactHref } from '../config/siteConfig';
-import { getArticleCanonicalPath, getAuthorHref, getLocalizedPath } from '../utils/router';
+import { copyTextToClipboard } from '../utils/clipboard';
+import {
+  getArticleCanonicalPath,
+  getAuthorHref,
+  getLocalizedPath,
+  getSectionHref,
+} from '../utils/router';
 import { EditorialImage } from './EditorialImage';
+
+export const SELECTED_COVERAGE_FEATURED_IDS = [
+  'hero-stanford-sideline',
+  'pro-vfc-inter-toronto-3-3',
+  'pro-vancouver-canadians-g2',
+] as const;
 
 interface SelectedCoveragePageProps {
   articles: Article[];
@@ -31,9 +43,26 @@ export function getSelectedCoverageGroups(articles: Article[]): {
     return (a.selectedCoverageOrder ?? 999) - (b.selectedCoverageOrder ?? 999);
   };
 
-  const matchdayItems = selected
-    .filter((article) => article.selectedCoverageGroup !== 'supporter-culture')
+  const rawMatchday = selected.filter(
+    (article) => article.selectedCoverageGroup !== 'supporter-culture',
+  );
+  const byId = new Map(rawMatchday.map((item) => [item.id, item]));
+  const featured: Article[] = [];
+  const featuredSet = new Set<string>();
+
+  for (const id of SELECTED_COVERAGE_FEATURED_IDS) {
+    const found = byId.get(id);
+    if (found && !featuredSet.has(found.id)) {
+      featured.push(found);
+      featuredSet.add(found.id);
+    }
+  }
+
+  const remaining = rawMatchday
+    .filter((article) => !featuredSet.has(article.id))
     .sort(sortChronologically);
+
+  const matchdayItems = [...featured, ...remaining];
 
   const supporterItems = selected
     .filter((article) => article.selectedCoverageGroup === 'supporter-culture')
@@ -54,35 +83,15 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
   const { matchdayItems, supporterItems } = getSelectedCoverageGroups(articles);
   const aboutHref = getLocalizedPath('/about', locale);
   const contactHref = getLocalizedPath('/contact', locale);
+  const proSportsHref = getSectionHref('pro-sports', locale);
 
   const handleCopyPermalink = async (article: Article) => {
     if (typeof window === 'undefined') return;
     const shareUrl = buildArticleShareUrl(window.location.origin, article, undefined, locale);
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-        setCopiedId(article.id);
-        window.setTimeout(() => setCopiedId((prev) => (prev === article.id ? null : prev)), 2200);
-        return;
-      }
-    } catch {
-      // Fallback below
-    }
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = shareUrl;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      if (document.execCommand('copy')) {
-        setCopiedId(article.id);
-        window.setTimeout(() => setCopiedId((prev) => (prev === article.id ? null : prev)), 2200);
-      }
-      document.body.removeChild(textarea);
-    } catch {
-      // Ignore clipboard error
+    const copied = await copyTextToClipboard(shareUrl);
+    if (copied) {
+      setCopiedId(article.id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === article.id ? null : prev)), 2200);
     }
   };
 
@@ -91,6 +100,7 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
     const authorHref = getAuthorHref(article.author, locale);
     const formattedDate = formatVancouverDate(article.eventDate ?? article.publishedAt, locale);
     const frameCount = article.galleryFrames?.length ?? 1;
+    const isPhotoTribute = article.contentType === 'photo-tribute';
     const absoluteRef =
       typeof window !== 'undefined'
         ? buildArticleShareUrl(window.location.origin, article, undefined, locale)
@@ -105,23 +115,33 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
     return (
       <article
         key={article.id}
+        data-testid={`selected-card-${article.id}`}
         className="flex flex-col border-b border-[var(--rule-subtle)] pb-6"
       >
         <a
           href={href}
           onClick={(e) => onSelectArticle(article, e)}
-          className="group block overflow-hidden bg-[var(--bg-image-placeholder)] aspect-[16/10] mb-3.5"
+          className="group block overflow-hidden bg-[var(--bg-image-placeholder)] mb-3.5"
         >
           <EditorialImage
             src={article.imageUrl}
             alt={article.imageAlt}
+            aspect="16/9"
             sizes="(max-width: 768px) 100vw, 33vw"
-            className="w-full h-full object-cover object-center group-hover:scale-[1.015] transition-transform duration-500"
+            className="group-hover:scale-[1.015] transition-transform duration-500"
           />
         </a>
-        <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent-text)] mb-1.5">
-          {article.seriesLabel ?? article.categoryLabel}
-          {article.venue ? ` · ${article.venue}` : ''}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent-text)] mb-1.5">
+          <span>{article.seriesLabel ?? article.categoryLabel}</span>
+          {isPhotoTribute && (
+            <span
+              data-testid={`tribute-badge-${article.id}`}
+              className="border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] text-[var(--text-primary)]"
+            >
+              {isZh ? '影像纪念' : 'Photo tribute'}
+            </span>
+          )}
+          {article.venue && <span className="text-[var(--text-muted)]">· {article.venue}</span>}
         </div>
         <h3 className="font-serif text-[20px] font-bold leading-[1.22] text-[var(--text-primary)] mb-2">
           <a
@@ -152,7 +172,9 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
             )}
           </span>
           <span>·</span>
-          <span>{isZh ? `${frameCount} 帧` : `${frameCount} ${frameCount === 1 ? 'frame' : 'frames'}`}</span>
+          <span>
+            {isZh ? `${frameCount} 帧` : `${frameCount} ${frameCount === 1 ? 'frame' : 'frames'}`}
+          </span>
         </div>
         {article.coverageScope && (
           <p className="mt-2 font-mono text-[11px] text-[var(--text-muted)] border-t border-[var(--rule-subtle)] pt-2">
@@ -204,9 +226,35 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
         </h1>
         <p className="mt-4 text-[16px] leading-[1.65] text-[var(--text-secondary)]">
           {isZh
-            ? '本页汇总 PGPA 视觉新闻社在 BC Lions、Vancouver FC、Vancouver Canadians、Vancouver Rise FC 及 UBC Thunderbirds 赛场拍摄的原创报道，并将场外球迷游行街拍单独归类标注，便于俱乐部媒体部门核实摄影师署名、拍摄范围与永久链接。'
-            : 'A curated index of original PGPA matchday coverage across BC Lions, Vancouver FC, Vancouver Canadians, Vancouver Rise FC and UBC Thunderbirds, with pre-match street supporter culture separated clearly below for transparent credit and scope review.'}
+            ? '面向球队媒体部门、高校体育部与编辑合作方的精简作品索引：前列优先展示职业赛场边线实拍，纪念图集与场外街头球迷文化分区独立标注，每条均附摄影师署名、拍摄范围与永久链接。'
+            : 'A curated portfolio index for club media desks, university athletics and editorial partners: live matchday photography leads the grid, with photo tributes and outside-stadium supporter culture clearly labeled for credit and scope verification.'}
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11.5px]">
+          <a
+            href={proSportsHref}
+            onClick={(e) => onNavigate(proSportsHref, e)}
+            className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline underline-offset-4"
+          >
+            <span>{isZh ? '浏览全部职业体育' : 'All Pro Sports'}</span>
+            <ArrowRight className="w-3 h-3" aria-hidden="true" />
+          </a>
+          <a
+            href={aboutHref}
+            onClick={(e) => onNavigate(aboutHref, e)}
+            className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline underline-offset-4"
+          >
+            <span>{isZh ? '关于与准则' : 'About & Standards'}</span>
+            <ArrowRight className="w-3 h-3" aria-hidden="true" />
+          </a>
+          <a
+            href={contactHref}
+            onClick={(e) => onNavigate(contactHref, e)}
+            className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline underline-offset-4"
+          >
+            <span>{isZh ? '媒体核验联系' : 'Media Verification Contact'}</span>
+            <ArrowRight className="w-3 h-3" aria-hidden="true" />
+          </a>
+        </div>
       </header>
 
       {/* Matchday & Sideline Photography */}
@@ -219,7 +267,10 @@ export const SelectedCoveragePage: React.FC<SelectedCoveragePageProps> = ({
             {isZh ? `${matchdayItems.length} 篇原创报道` : `${matchdayItems.length} Original Dispatches`}
           </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+        <div
+          data-testid="selected-matchday-grid"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10"
+        >
           {matchdayItems.map(renderCard)}
         </div>
       </section>

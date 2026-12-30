@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ArrowUp, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import type {
   Article,
   VssaaAgeLevel,
@@ -58,6 +58,18 @@ export function VssaaSectionView({
     filters.ageLevel || filters.genderCategory || filters.season || filters.photographer,
   );
   const [filtersOpen, setFiltersOpen] = useState(hasSecondaryDropdownFilter);
+  const [visibleRemainingCount, setVisibleRemainingCount] = useState(15);
+
+  useEffect(() => {
+    setVisibleRemainingCount(15);
+  }, [
+    schoolSlug,
+    filters.sport,
+    filters.ageLevel,
+    filters.genderCategory,
+    filters.season,
+    filters.photographer,
+  ]);
 
   const activeSchools = useMemo(() => getActiveVssaaSchools(articles), [articles]);
   const currentSchool = schoolSlug ? getSchoolBySlug(schoolSlug) : undefined;
@@ -102,6 +114,8 @@ export function VssaaSectionView({
 
   const leadArticle = filteredArticles[0] ?? null;
   const remainingArticles = filteredArticles.slice(1);
+  const visibleRemainingArticles = remainingArticles.slice(0, visibleRemainingCount);
+  const hasMoreRemaining = visibleRemainingCount < remainingArticles.length;
   const contributeHref = getContributeHref(locale);
   const vssaaAllHref = getVssaaSchoolHref(undefined, locale);
 
@@ -731,7 +745,7 @@ export function VssaaSectionView({
                 data-testid="vssaa-articles-grid"
                 className="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-3"
               >
-                {remainingArticles.map((article) => {
+                {visibleRemainingArticles.map((article) => {
                   const href = getArticleCanonicalPath(article, locale);
                   const authorHref = getAuthorHref(article.author, locale);
                   const kicker = formatEditorialKicker(article, locale);
@@ -799,6 +813,36 @@ export function VssaaSectionView({
                   );
                 })}
               </div>
+
+              {(hasMoreRemaining || remainingArticles.length > 15) && (
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-5">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {isZh
+                      ? `已显示 ${visibleRemainingArticles.length} / ${remainingArticles.length} 篇报道`
+                      : `Showing ${visibleRemainingArticles.length} of ${remainingArticles.length} reports`}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    {hasMoreRemaining && (
+                      <button
+                        type="button"
+                        data-testid="vssaa-show-more"
+                        onClick={() => setVisibleRemainingCount((prev) => prev + 15)}
+                        className="inline-flex h-9 items-center justify-center rounded-[2px] border border-[var(--accent-blue)] px-4 text-xs font-semibold text-[var(--accent-blue)] transition-colors hover:bg-[var(--accent-button-bg)] hover:text-[var(--accent-button-text)] cursor-pointer"
+                      >
+                        {isZh ? '加载更多报道' : 'Show more'}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                      className="inline-flex h-9 items-center gap-1 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--accent-blue)] cursor-pointer"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{isZh ? '回到顶部' : 'Back to top'}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
