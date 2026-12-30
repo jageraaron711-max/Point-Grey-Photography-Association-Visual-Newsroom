@@ -4,7 +4,6 @@ import type { Article } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   formatPhotoCountLabel,
-  FRONT_PAGE_CURATION,
   getProTeamById,
 } from '../config/sections';
 import {
@@ -59,18 +58,8 @@ export function ProSportsSectionView({
       ? `收录全部 ${filteredArticles.length} 篇大温哥华职业体育赛场报道，涵盖 Vancouver Canadians、Vancouver Rise FC、Vancouver FC 与 BC Lions。`
       : `All ${filteredArticles.length} PGPA pro sports dispatches across Vancouver Canadians, Vancouver Rise FC, Vancouver FC and BC Lions.`;
 
-  const pinnedTeamLeadId = activeTeam
-    ? FRONT_PAGE_CURATION.preferredTeamArticleIds[activeTeam.id]
-    : undefined;
-  const leadArticle =
-    (pinnedTeamLeadId
-      ? filteredArticles.find((article) => article.id === pinnedTeamLeadId)
-      : undefined) ??
-    filteredArticles[0] ??
-    null;
-  const remainingArticles = leadArticle
-    ? filteredArticles.filter((article) => article.id !== leadArticle.id)
-    : [];
+  const leadArticle = filteredArticles[0] ?? null;
+  const remainingArticles = filteredArticles.slice(1);
 
   const formatMediaLabel = (article: Article) => {
     const clipCount = article.videoMeta?.clips?.length ?? (article.videoMeta?.videoUrl ? 1 : 0);

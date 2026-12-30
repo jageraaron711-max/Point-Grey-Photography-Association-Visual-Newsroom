@@ -773,6 +773,7 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
     season: '2026',
     headlineEn: 'In photos — BC Lions vs. Ottawa REDBLACKS at BC Place',
     headlineZh: '图集：温哥华 BC Place 球场 BC Lions 对阵 Ottawa REDBLACKS',
+    eventDate: '2026-10-09',
     venueEn: 'BC Place, Vancouver',
     venueZh: '温哥华 BC Place 球场',
     contentType: 'photo-gallery',

@@ -86,15 +86,6 @@ export function FrontPageView({
           data-testid="front-featured-coverage"
           className="border-b border-[var(--border-hairline)] pb-7 lg:pb-10"
         >
-          <div className="mb-3.5 flex items-baseline justify-between gap-2 border-t-2 border-[var(--accent-rule)] pt-2">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-blue)]">
-              {isZh ? '编辑精选 · 头版特写' : "Editor's Picks · Front Page Lead"}
-            </span>
-            <span className="hidden sm:inline font-mono text-[10.5px] text-[var(--text-muted)]">
-              {isZh ? '编辑部遴选代表报道' : 'Curated newsroom highlights'}
-            </span>
-          </div>
-
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-0">
           {/* Left Dominant Lead (7 cols) */}
           <article className="lg:col-span-7 lg:pr-8 lg:border-r lg:border-[var(--border-hairline)]">
@@ -249,20 +240,15 @@ export function FrontPageView({
           className="border-b border-[var(--border-hairline)] pb-8 lg:pb-10"
         >
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-t-2 border-[var(--accent-rule)] pt-2.5">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="font-serif text-[21px] sm:text-[23px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-                <a
-                  href={latestHref}
-                  onClick={(e) => onNavigate(latestHref, e)}
-                  className="hover:text-[var(--accent-blue)] transition-colors"
-                >
-                  {isZh ? '近期赛事与报道' : 'Latest Coverage'}
-                </a>
-              </h2>
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                {isZh ? '按已核实赛日与发布时间排序' : 'Ordered by verified event & publication dates'}
-              </span>
-            </div>
+            <h2 className="font-serif text-[21px] sm:text-[23px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+              <a
+                href={latestHref}
+                onClick={(e) => onNavigate(latestHref, e)}
+                className="hover:text-[var(--accent-blue)] transition-colors"
+              >
+                {isZh ? '近期赛事与报道' : 'Latest Coverage'}
+              </a>
+            </h2>
             <a
               href={latestHref}
               onClick={(e) => onNavigate(latestHref, e)}

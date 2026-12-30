@@ -243,8 +243,13 @@ test('all section feeds and homepage cards are sorted chronologically (newest fi
 
   const proAll = getProSportsArticles(ARTICLES);
   assertDescending(proAll, 'Pro Sports');
-  // Callum Irving (2026-11-12) must lead Pro Sports ahead of Nov 1 Rise FC and undated BC Lions
+  // Callum Irving (2026-11-12) leads Pro Sports, and BC Lions vs. Ottawa REDBLACKS (2026-10-09) sits between Oct 16 and Sep 23
   assert.equal(proAll[0]?.id, 'pro-vfc-callum-irving-retirement');
+  const lionsIndex = proAll.findIndex((a) => a.id === 'pro-bc-lions-redblacks');
+  const vfcFinaleIndex = proAll.findIndex((a) => a.id === 'pro-vancouver-fc-finale');
+  const vfcInterIndex = proAll.findIndex((a) => a.id === 'pro-vfc-inter-toronto-3-3');
+  assert.equal(proAll[lionsIndex]?.eventDate, '2026-10-09');
+  assert.ok(vfcFinaleIndex < lionsIndex && lionsIndex < vfcInterIndex);
 
   assertDescending(getProSportsArticles(ARTICLES, 'vancouver-canadians'), 'Canadians');
   assertDescending(getProSportsArticles(ARTICLES, 'vancouver-fc'), 'Vancouver FC');
@@ -257,6 +262,10 @@ test('all section feeds and homepage cards are sorted chronologically (newest fi
   assertDescending(
     model.proSportsSlots.map((s) => s.article),
     'Front Page proSportsSlots',
+  );
+  assert.deepEqual(
+    model.proSportsSlots.map((s) => s.article.id),
+    ['pro-vancouver-fc-finale', 'pro-bc-lions-redblacks', 'pro-vancouver-canadians-g3'],
   );
   assertDescending(model.vssaaReports, 'Front Page vssaaReports');
 });

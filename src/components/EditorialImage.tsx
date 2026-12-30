@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { Camera } from 'lucide-react';
 import { IMAGE_MANIFEST } from '../data/imageManifest';
 
+const OBJECT_POSITION_BY_SRC: Record<string, string> = {
+  '/assets/aistudio/-_f33493312_204d007b.jpg': 'object-[50%_24%]',
+};
+
 interface EditorialImageProps {
   src: string;
   alt: string;
@@ -11,6 +15,7 @@ interface EditorialImageProps {
   className?: string;
   constrainHeight?: boolean;
   fit?: 'cover' | 'contain';
+  objectPositionClass?: string;
 }
 
 export function EditorialImage({
@@ -22,6 +27,7 @@ export function EditorialImage({
   className = '',
   constrainHeight = false,
   fit = 'cover',
+  objectPositionClass,
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
   const [disableSrcSet, setDisableSrcSet] = useState(false);
@@ -44,6 +50,7 @@ export function EditorialImage({
   const isNatural = aspect === 'natural';
   const aspectClass =
     aspect === '16/9' ? 'aspect-video' : aspect === '4/3' ? 'aspect-[4/3]' : '';
+  const resolvedObjectPosition = objectPositionClass ?? OBJECT_POSITION_BY_SRC[src] ?? '';
 
   const imgClassName = isNatural
     ? constrainHeight
@@ -51,7 +58,7 @@ export function EditorialImage({
       : 'block h-auto w-full transition-transform duration-300 ease-out group-hover:scale-[1.015]'
     : fit === 'contain'
       ? 'h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.015]'
-      : 'h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.015]';
+      : `h-full w-full object-cover ${resolvedObjectPosition} transition-transform duration-300 ease-out group-hover:scale-[1.015]`.trim();
 
   const handleImageError = () => {
     if (srcSet && !disableSrcSet) {

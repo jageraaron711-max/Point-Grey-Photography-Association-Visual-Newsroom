@@ -234,10 +234,7 @@ export function buildFrontPageModel(
   for (const team of orderedTeams) {
     if (proSportsSlots.length >= 4) break;
     const teamArticles = proPool.filter((article) => article.teamId === team.id);
-    const chosen = pickPreferred(
-      teamArticles,
-      FRONT_PAGE_CURATION.preferredTeamArticleIds[team.id],
-    );
+    const chosen = pickPreferred(teamArticles);
     if (chosen) {
       proSportsSlots.push({ team, article: chosen });
       usedIds.add(chosen.id);
@@ -264,10 +261,10 @@ export function buildFrontPageModel(
     return a.article.minutesAgo - b.article.minutesAgo;
   });
 
-  // SECTION 4: VSSAA High School Sports
+  // SECTION 4: VSSAA High School Sports (strictly newest unused dispatch first)
   const vssaaPool = getVssaaArticles(articles);
   const vssaaSchools = getActiveVssaaSchools(articles);
-  const vssaaLead = pickPreferred(vssaaPool, FRONT_PAGE_CURATION.preferredVssaaLeadId);
+  const vssaaLead = pickPreferred(vssaaPool);
   if (vssaaLead) usedIds.add(vssaaLead.id);
 
   const vssaaReports: Article[] = [];
