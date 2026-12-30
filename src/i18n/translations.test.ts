@@ -236,7 +236,12 @@ test('Beijing Workers Stadium and Vancouver FC 3-3 draw localize cleanly to Simp
 test('all articles except Jerry Wang, Amber Hao, Tiger Zhao, Justin Zhang, Bruce Guo, Bela Hartmann, and Lyna Hu are credited to Aaron Peng in English and Chinese', () => {
   const jerryIds = new Set(['pro-whitecaps-playoff-march']);
   const amberIds = new Set(['pro-whitecaps-march-amber-hao']);
-  const tigerIds = new Set(['pro-vancouver-fc-finale']);
+  const tigerIds = new Set([
+    'pro-vancouver-fc-finale',
+    'vssaa-pg-2026-track-league-meet-3',
+    'vssaa-pg-2026-sr-boys-basketball-john-oliver',
+    'vssaa-pg-2026-track-city-championships',
+  ]);
   const bruceIds = new Set(['campus-cs-club-2026-27']);
   const belaIds = new Set([
     'campus-pg-magee-soccer',

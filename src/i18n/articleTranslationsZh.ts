@@ -26,6 +26,7 @@ export interface ArticleTranslationZh {
     }
   >;
   videoChapters?: Record<string, string>;
+  videoClipChapters?: Record<string, Record<string, string>>;
 }
 
 export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
@@ -1208,6 +1209,45 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     footerByline: '摄影与报道：Aaron Peng',
   },
 
+  'pro-vancouver-canadians-g3': {
+    categoryLabel: '职业体育',
+    seriesLabel: 'NWL 总冠军 · 第三场',
+    headline: '第九局两出局轰出追平两分炮！温哥华加拿大人队十二局 9–8 客场逆转横扫尤金，夺得 2026 西北联盟总冠军',
+    deck: '9 月 11 日客战尤金 PK Park 球场，温哥华队在第九局上半落后 5–7 且仅剩最后一个出局数的绝境下，由 David Calabrese 轰出 103.3 英里初速、412 英尺中左外野追平两分全垒打，最终凭借 Ryan Sprock 第十二局超前安打 9–8 逆转夺得队史第六座西北联盟总冠军。',
+    authorRole: '棒球与赛场报道 · PGPA 视觉新闻社',
+    photoCredit: '比赛视频来源：MiLB.TV · 报道：Aaron Peng / PGPA 视觉新闻社',
+    photoCaption: '绝境一击：第九局上半两出局落后两分，温哥华加拿大人队 24 号 David Calabrese 抓住尤金投手 Liam Simon（45 号）0–1 球数挥棒，轰出 103.3 英里初速、412 英尺中坚全垒打追平比分。',
+    topics: ['温哥华加拿大人队', '棒球'],
+    body: [
+      '在 Nat Bailey 球场以十局再见安打惊险拿下第二战、大比分 2–0 拿到赛点之后，温哥华加拿大人队于 2026 年 9 月 11 日飞赴美国俄勒冈州尤金市 PK Park 球场，力争一举横扫夺得队史第六座西北联盟（Northwest League）总冠军。然而前七局战罢，背水一战的尤金翡翠队一路建立起 7–3 的四分优势，眼看就要把系列赛拖入第四场。',
+      '逆风之下的温哥华没有放弃：球队先在第八局追回一分、第九局再添一分将分差迫近至 5–7，随后在第九局上半两出局、二垒有人的最后关头把希望交到了加拿大籍外野手 David Calabrese（24 号）手中。面对尤金右投 Liam Simon（45 号）投出的 0–1 球数，Calabrese 果断挥棒，一记出棒初速高达 103.3 英里/小时、飞行距离 412 英尺的深远飞球越过中外野手 Jose Ortiz 与黄色全垒打墙，硬生生将比分扳成 7–7 平！',
+      '上方两段 MiLB.TV 现场转播视频完整记录了这场载入队史的逆转时刻：在第一段视频（0:25）中，小白球刚飞越全垒打墙，Calabrese 绕过一垒便高举右手指天庆祝，温哥华板凳席全体冲到栏杆前振臂欢呼，随后他在本垒与队友紧紧相拥，将比分扳成 7–7 平。',
+      '进入延长赛后悬念拉满：双方在第十局各得一分战成 8–8，第十一局互交白卷。在第二段视频（0:19）中，第十二局上半 Ryan Sprock 果断攻击尤金投手 Nabholz 的首球，敲出穿越中线的关键一垒安打；中外野手 Jose Ortiz 奋力回传本垒，但二垒跑者 JoJo Parker（13 号）以一记干脆利落的头部扑垒率先触垒得分，帮助温哥华 9–8 反超！下半局 Jack Eshleman 稳稳守住最后三个出局数，温哥华加拿大人队在客场完成荡气回肠的 3–0 横扫，成功捧起 2026 赛季西北联盟总冠军奖杯！',
+    ],
+    pullQuote: {
+      text: '九局两出局 412 英尺追平两分炮，十二局首球穿越中线制胜安打——两记荡气回肠的挥棒，为温哥华加拿大人队带回队史第六座西北联盟总冠军。',
+      attribution: 'PGPA 棒球新闻组 · 9 月 11 日尤金 PK Park 球场',
+    },
+    videoChapters: {
+      '0:00': '九局上两出局：Calabrese 0–1 果断出棒',
+      '0:06': '412 英尺两分炮飞越中外野追平 7–7',
+      '0:20': '本垒相拥沸腾，吹响十二局逆转夺冠号角',
+    },
+    videoClipChapters: {
+      'calabrese-9th-hr': {
+        '0:00': '九局上两出局：Calabrese 0–1 果断出棒',
+        '0:06': '412 英尺两分炮飞越中外野追平 7–7',
+        '0:20': '本垒相拥沸腾，将比赛拖入延长赛',
+      },
+      'sprock-12th-rbi': {
+        '0:00': '十二局上（8–8）：Sprock 果断攻击首球穿越中线',
+        '0:08': 'JoJo Parker 头部扑垒安全回本垒，9–8 反超',
+        '0:14': '温哥华休息区沸腾庆祝制胜超前分',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
   'city-lead': {
     categoryLabel: '城市风貌',
     seriesLabel: '冬日雪山 · 海岸山脉',
@@ -1246,6 +1286,27 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
     pullQuote: {
       text: '烈日破云，旗帜高扬——矗立在北京工人体育场外的雄伟剪影，永远致敬伟大的工人阶级。',
       attribution: 'Aaron Peng · 北京工人体育场',
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'city-changsha-orange-isle': {
+    categoryLabel: '城市风貌',
+    seriesLabel: '长沙 · 橘子洲头',
+    headline: '湘江暮色映橘洲：金色薄雾下遥望橘子洲头青年雕塑与江面孤舟',
+    deck: '落日熔金铺满湘江江面，薄雾轻笼岳麓层峦；在长沙橘子洲头，巍然矗立的青年毛泽东艺术雕塑与江心一叶轻舟同框入画。',
+    authorRole: '城市地标与风光摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · 长沙橘子洲头',
+    photoCaption: '金色暮雾轻笼湘江与岳麓山峦，长沙橘子洲头青年毛泽东艺术雕塑巍然挺立，前景江面一叶小舟静静驶过。',
+    topics: ['橘子洲头', '长沙'],
+    body: [
+      '如一道长长的绿洲静卧于湘江江心，橘子洲头始终是长沙最具辨识度的城市天际线与历史坐标。洲头南端，高耸的青年毛泽东艺术雕塑面朝江水远眺，见证着这座山水洲城日复一日的晨昏流转。',
+      '在这幅以长焦空间压缩定格的黄金时刻画面里，温暖的琥珀色霞光透过江面薄雾，将背后绵延的岳麓山脊晕染成层叠的金色水墨，让花岗岩雕塑刚毅的轮廓与洲畔郁郁葱葱的林木愈发沉静厚重。',
+      '洲岸长堤之下，开阔的湘江江面泛起细碎金波，唯有一叶深色小舟悄然划过水面——宏阔的城市丰碑与江上悠然的烟火气息在此刻达成微妙平衡，凝结成一幅极具诗意的长沙江景切片。',
+    ],
+    pullQuote: {
+      text: '湘江金晖、岳麓轻雾与江心孤舟，在橘子洲头的暮色里汇成一幅沉静而壮阔的山水洲城画卷。',
+      attribution: 'Aaron Peng · 长沙橘子洲头',
     },
     footerByline: '摄影与报道：Aaron Peng',
   },
@@ -2015,5 +2076,159 @@ export const ARTICLE_TRANSLATIONS_ZH: Record<string, ArticleTranslationZh> = {
       },
     },
     footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-2025-killarney-championship-final': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA 总决赛 · 1–2',
+    headline: '11 月 6 日 VSSAA 男足总决赛：Point Grey（2A）任意球破门，雨战 1–2 惜败 Killarney（3A）',
+    deck: '2025 年 11 月 6 日周四温哥华 Jericho 球场三帧雨战纪实：2A 级别 Point Grey 高年级男足在 VSSAA 总决赛中直面 3A 劲旅 Killarney，凭借一记任意球破门紧咬比分，最终 1–2 遗憾惜败。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Aaron Peng / PGPA 视觉新闻社 · 温哥华 Jericho 球场',
+    photoCaption: '2025 年 11 月 6 日 VSSAA 总决赛赛后，Point Grey 高年级男子足球队全体成员在暮色灯光下的 Jericho 球场并肩合影。',
+    topics: ['VSSAA', '足球', 'Point Grey 中学'],
+    body: [
+      '2025 年 11 月 6 日周四，温哥华 Jericho 球场在十一月骤雨与斜阳交织的戏剧天气中迎来 VSSAA 高年级男子足球总决赛——2A 级别 Point Grey 中学越级挑战 3A 劲旅 Killarney Cougars，灰狗队在雨战中通过一记任意球攻破对手球门，最终以 1–2 遗憾惜败。',
+      '面对高一级别的 3A 对手与倾盆太阳雨，Point Grey 全场寸土不让，在边线贴身拼抢中展现顽强斗志，并凭借定位球机会扳回一城。尽管 VSSAA 联赛归档页面误将比分记为 0–2，场边实地记录确认本场实际比分为 1–2。',
+      '三帧现场影像完整定格了这场总决赛的起伏瞬间：逆光太阳雨中与 Killarney 23 号在边线的激烈身体纠缠、雨幕下 Killarney 队员高举冠军奖杯沿边线致意，以及夜幕初降时 Point Grey 全队在 Jericho 球场明亮灯光下昂首并肩的动人合影。',
+    ],
+    galleryFrames: {
+      'pg-2025-killarney-final-team': {
+        caption: '灯光与暮色下的昂首合影：2025 赛季 Point Grey 高年级男子足球队在 1–2 惜败 Killarney 的 VSSAA 总决赛后于 Jericho 球场并肩留影。',
+        exif: '温哥华 Jericho 球场 · 2025 年 11 月 6 日 · VSSAA 总决赛 · Point Grey 1–2 Killarney',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-killarney-final-duel': {
+        caption: '骤雨斜阳中的边线肉搏：Point Grey 白蓝队服球员与 Killarney Cougars 23 号在漫天雨丝中寸土必争。',
+        exif: '温哥华 Jericho 球场 · 2025 年 11 月 6 日 · VSSAA 总决赛 · Point Grey 1–2 Killarney',
+        photographer: 'Aaron Peng',
+      },
+      'pg-2025-killarney-final-celebration': {
+        caption: '雨中捧杯时刻：终场哨响后，3A 对手 Killarney Cougars 手捧 VSSAA 冠军奖杯沿 Jericho 边线走过，场边教练与观众撑伞注视。',
+        exif: '温哥华 Jericho 球场 · 2025 年 11 月 6 日 · VSSAA 总决赛 · Point Grey 1–2 Killarney',
+        photographer: 'Aaron Peng',
+      },
+    },
+    footerByline: '摄影与报道：Aaron Peng',
+  },
+
+  'vssaa-pg-2026-track-league-meet-3': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 田径 · 联赛第 3 站',
+    headline: '4 月 24 日 VSSAA 田径联赛第 3 站（Point Grey 中学主场）',
+    deck: '摄影师 Tiger Zhao 于 2026 年 4 月 24 日在 Point Grey 中学蓝色跑道拍摄的三帧 VSSAA 田径联赛第 3 站影像——从接力冲刺加速、慢门速度残影，到暮色下手持接力棒的赛后相拥。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Tiger Zhao / PGPA 视觉新闻社 · Point Grey 中学田径场',
+    photoCaption: '2026 年 4 月 24 日 VSSAA 田径联赛第 3 站赛后，两位身穿灰狗蓝色背心的 Point Grey 队员在暮色跑道上手持接力棒微笑相拥。',
+    topics: ['VSSAA', '田径', 'Point Grey 中学'],
+    body: [
+      '2026 年 4 月 24 日，VSSAA 田径春季联赛第 3 站在温哥华 Point Grey 中学标志性的蓝色塑胶跑道展开，包括东道主 Point Grey、Lord Byng 与 David Thompson 在内的多所温哥华中学田径队齐聚凯里斯代尔赛场。',
+      '摄影师 Tiger Zhao 使用 Sony A6700 搭配 Sigma 16–300mm 镜头在跑道边线跟拍，将凝结瞬间的动作特写与富有张力的慢门追拍融为一组三帧纪实：既有穿着亮黄色钉鞋的 Point Grey 女队员持棒俯身加速冲刺，也有红蓝两位跑者在铁丝网与斜阳阴影间化作疾驰残影的慢门画面，最终定格在暮色里两位灰狗队员手持接力棒相拥而笑的温暖瞬间。',
+    ],
+    galleryFrames: {
+      'pg-2026-track-meet3-embrace': {
+        caption: '赛后相拥：暮色柔和光线洒在蓝色跑道上，两位身穿 Point Grey 灰狗蓝色背心的队员仍握着银色接力棒，露出灿烂笑容紧紧拥抱。',
+        exif: 'Sony A6700 · Sigma 16–300mm · Point Grey 中学田径场 · 2026 年 4 月 24 日',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-track-meet3-relay': {
+        caption: '接力加速：身穿亮黄色钉鞋的 Point Grey 女队员紧握接力棒在蓝色直道全力提速，内场草坪上 Lord Byng 与 David Thompson 队员及裁判注视赛况。',
+        exif: 'Sony A6700 · Sigma 16–300mm · Point Grey 中学田径场 · 2026 年 4 月 24 日',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-track-meet3-motion': {
+        caption: '慢门速度实验：刻意放慢快门将身穿红色背心的对手与身穿蓝色背心、黄鞋的 Point Grey 跑者在铁丝网边拉出充满动能的疾驰残影。',
+        exif: 'Sony A6700 · Sigma 16–300mm · Point Grey 中学田径场 · 2026 年 4 月 24 日',
+        photographer: 'Tiger Zhao',
+      },
+    },
+    footerByline: '摄影与报道：Tiger Zhao',
+  },
+
+  'vssaa-pg-2026-sr-boys-basketball-john-oliver': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 高年级男子篮球 · 49–77',
+    headline: '1 月 26 日毕业年级主场夜：Point Grey 高年级男篮主场 49–77 迎战 John Oliver',
+    deck: '2026 年 1 月 26 日周一 Point Grey 中学体育馆四帧竖幅场边影像，由 Tiger Zhao 拍摄：灰狗高年级男篮在 Senior Night 毕业年级主场夜迎战 John Oliver，虽以 49–77 告负，仍在全场拼抢中展现攻防韧性。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Tiger Zhao / PGPA 视觉新闻社 · Point Grey 中学体育馆',
+    photoCaption: '2026 年 1 月 26 日 Senior Night 主场比赛中，Point Grey 24 号在 HOUNDS 墙垫前高高跃起，越过 John Oliver 24 号与 12 号防线完成空中分球。',
+    topics: ['VSSAA', '篮球', 'Point Grey 中学'],
+    body: [
+      '2026 年 1 月 26 日周一，Point Grey 中学高年级男子篮球队在主场体育馆迎来 Senior Night 毕业年级主场夜，于 VSSAA 常规赛对阵来访的 John Oliver，最终以 49–77 结束这场主场之战。',
+      '作为摄影师 Tiger Zhao 首次执镜篮球场边纪实，四帧竖幅实拍精准定格了灰狗队在主场全力以赴的进攻瞬间：24 号在 HOUNDS 蓝墙前腾空而起、越过对手 24 号与 12 号完成空中分球；82 号在客队替补席前扛住 John Oliver 9 号贴防强硬突破；21 号压低重心变向甩开防守；以及 0 号在技术台前护球观察全场节奏。',
+    ],
+    galleryFrames: {
+      'pg-2026-sr-boys-bball-jo-24': {
+        caption: '篮下腾空分球：Point Grey 24 号在 HOUNDS 墙垫前高高跃起，在 John Oliver 24 号与 12 号包夹中将球传向队友。',
+        exif: 'Point Grey 中学体育馆 · 2026 年 1 月 26 日 · Senior Night · Point Grey 49–77 John Oliver',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-sr-boys-bball-jo-82': {
+        caption: '强硬突破对抗：Point Grey 82 号护球加速绕过 John Oliver 9 号贴身防守，身后客队替补席紧盯战局。',
+        exif: 'Point Grey 中学体育馆 · 2026 年 1 月 26 日 · Senior Night · Point Grey 49–77 John Oliver',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-sr-boys-bball-jo-21': {
+        caption: '翼侧低重心变向：Point Grey 21 号在蓝色几何墙线前蹬地变向运球，迅速甩开 John Oliver 防守球员。',
+        exif: 'Point Grey 中学体育馆 · 2026 年 1 月 26 日 · Senior Night · Point Grey 49–77 John Oliver',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-sr-boys-bball-jo-0': {
+        caption: '外线梳理进攻：Point Grey 0 号在技术台前保持运球并观察场上跑位，与 John Oliver 15 号正面周旋。',
+        exif: 'Point Grey 中学体育馆 · 2026 年 1 月 26 日 · Senior Night · Point Grey 49–77 John Oliver',
+        photographer: 'Tiger Zhao',
+      },
+    },
+    footerByline: '摄影与报道：Tiger Zhao',
+  },
+
+  'vssaa-pg-2026-track-city-championships': {
+    categoryLabel: 'VSSAA 校际体育',
+    seriesLabel: 'VSSAA · 田径 · 温哥华市锦标赛',
+    headline: '刷新四项赛会纪录、团体总分亚军：Point Grey 闪耀 2026 VSSAA 田径市锦标赛',
+    deck: '摄影师 Tiger Zhao 于本拿比斯旺加德体育场拍摄的六帧 2026 VSSAA 田径市锦标赛现场纪实：Point Grey 中学一举打破四项赛会纪录（含一项 VSSAA 历史第一成绩），夺得团体总分亚军、八年级女子组与低年级男子组总冠军以及高年级男女双季军。',
+    authorRole: 'VSSAA 校园体育摄影 · PGPA 视觉新闻社',
+    photoCredit: '摄影：Tiger Zhao / PGPA 视觉新闻社 · 本拿比斯旺加德体育场',
+    photoCaption: '2026 年 VSSAA 田径市锦标赛落幕后，Point Grey 田径校队与教练团队在斯旺加德体育场阳光草坪上手捧奖杯合影留念。',
+    topics: ['VSSAA', '田径', 'Point Grey 中学'],
+    body: [
+      '在本拿比斯旺加德体育场（Swangard Stadium）举行的 2026 年 VSSAA 温哥华中学田径市锦标赛上，Point Grey 中学田径队表现惊艳，全队共打破四项赛会纪录（并创下一项 VSSAA 历史第一成绩），最终斩获赛事团体总分亚军（第 2 名）。',
+      '各年龄组全面开花成为灰狗队强势登台的关键：Point Grey 一举包揽八年级女子组（Grade 8 Girls）与低年级男子组（Junior Boys）两项组别总冠军，同时高年级女子组与高年级男子组双双收获组别季军（第 3 名），以昂扬状态剑指分区赛（Zones）。',
+      '摄影师 Tiger Zhao 使用 Sony A6700 搭配 Sigma 16–300mm 镜头全程跟拍六帧赛场亮点：长焦穿透重重红白 Polanik 跨栏架定格起跑器前的蓄势瞬间、396 号与 Tupper 482 号在绿灰相间跑道并驾齐驱的短跑对决、371 号在本拿比横幅前充分引臂投掷粉色标枪、357 号与 171 号等队员赛后击掌相拥的喜悦，以及八年级女子组（369 号、399 号、412 号等）高举组别冠军奖杯与全队阳光草坪大合影。',
+    ],
+    galleryFrames: {
+      'pg-2026-track-city-champs-team': {
+        caption: '满载而归：Point Grey 田径全队与教练在本拿比斯旺加德体育场草坪手捧 2026 VSSAA 市锦标赛奖杯，在晴朗蓝天下合影庆祝团体总分亚军。',
+        exif: 'Sony A6700 · Sigma 16–300mm · 本拿比斯旺加德体育场 · 2026 年 5 月 VSSAA 田径市锦标赛',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-track-city-champs-trophy': {
+        caption: '八年级女子组总冠军：Point Grey 369 号、399 号、412 号及队友在本拿比市帐篷下与教练一同高举 VSSAA 田径八年级女子组团体总分冠军奖杯。',
+        exif: 'Sony A6700 · Sigma 16–300mm · 本拿比斯旺加德体育场 · 2026 年 5 月 VSSAA 田径市锦标赛',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-track-city-champs-sprint': {
+        caption: '直道并肩冲刺：Point Grey 396 号在斯旺加德体育场绿灰跑道上步幅强劲，领先身旁 Sir Charles Tupper 482 号全力加速。',
+        exif: 'Sony A6700 · Sigma 16–300mm · 本拿比斯旺加德体育场 · 2026 年 5 月 VSSAA 田径市锦标赛',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-track-city-champs-javelin': {
+        caption: '助跑引臂展姿：Point Grey 371 号在本拿比村博物馆标语背景前高举粉色标枪，充分舒展身体准备发力投掷。',
+        exif: 'Sony A6700 · Sigma 16–300mm · 本拿比斯旺加德体育场 · 2026 年 5 月 VSSAA 田径市锦标赛',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-track-city-champs-hurdles': {
+        caption: '栏架纵深透视：长焦镜头穿过一排排红白 Polanik 跨栏架，锁定起跑线前低伏蓄力的 Point Grey 跨栏选手。',
+        exif: 'Sony A6700 · Sigma 16–300mm · 本拿比斯旺加德体育场 · 2026 年 5 月 VSSAA 田径市锦标赛',
+        photographer: 'Tiger Zhao',
+      },
+      'pg-2026-track-city-champs-celebration': {
+        caption: '赛后击掌相拥：Point Grey 357 号、171 号与队友在阳光明媚的斯旺加德跑道上击掌拥抱，分享市锦标赛的喜悦时刻。',
+        exif: 'Sony A6700 · Sigma 16–300mm · 本拿比斯旺加德体育场 · 2026 年 5 月 VSSAA 田径市锦标赛',
+        photographer: 'Tiger Zhao',
+      },
+    },
+    footerByline: '摄影与报道：Tiger Zhao',
   },
 };

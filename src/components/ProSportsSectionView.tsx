@@ -4,6 +4,7 @@ import type { Article } from '../types/editorial';
 import { useLocale } from '../i18n/LocaleContext';
 import {
   formatPhotoCountLabel,
+  FRONT_PAGE_CURATION,
   getProTeamById,
 } from '../config/sections';
 import {
@@ -58,8 +59,29 @@ export function ProSportsSectionView({
       ? `收录全部 ${filteredArticles.length} 篇大温哥华职业体育赛场报道，涵盖 Vancouver Canadians、Vancouver Rise FC、Vancouver FC 与 BC Lions。`
       : `All ${filteredArticles.length} PGPA pro sports dispatches across Vancouver Canadians, Vancouver Rise FC, Vancouver FC and BC Lions.`;
 
-  const leadArticle = filteredArticles[0] ?? null;
-  const remainingArticles = filteredArticles.slice(1);
+  const pinnedTeamLeadId = activeTeam
+    ? FRONT_PAGE_CURATION.preferredTeamArticleIds[activeTeam.id]
+    : undefined;
+  const leadArticle =
+    (pinnedTeamLeadId
+      ? filteredArticles.find((article) => article.id === pinnedTeamLeadId)
+      : undefined) ??
+    filteredArticles[0] ??
+    null;
+  const remainingArticles = leadArticle
+    ? filteredArticles.filter((article) => article.id !== leadArticle.id)
+    : [];
+
+  const formatMediaLabel = (article: Article) => {
+    const clipCount = article.videoMeta?.clips?.length ?? (article.videoMeta?.videoUrl ? 1 : 0);
+    if (clipCount > 0 && (!article.galleryFrames || article.galleryFrames.length <= 1)) {
+      if (isZh) {
+        return clipCount > 1 ? `${clipCount} 段视频` : `视频 ${article.videoMeta?.duration ?? ''}`.trim();
+      }
+      return clipCount > 1 ? `${clipCount} videos` : `Video ${article.videoMeta?.duration ?? ''}`.trim();
+    }
+    return formatPhotoCountLabel(getArticlePhotoCount(article), locale);
+  };
 
   return (
     <section data-testid="pro-sports-section" className="py-8 sm:py-10">
@@ -135,7 +157,7 @@ export function ProSportsSectionView({
                     t.archiveDateFallback}
                 </span>
                 <span>·</span>
-                <span>{formatPhotoCountLabel(getArticlePhotoCount(leadArticle), locale)}</span>
+                <span>{formatMediaLabel(leadArticle)}</span>
               </div>
               <div className="pt-2">
                 <a
@@ -234,7 +256,7 @@ export function ProSportsSectionView({
                 {formatVancouverDate(leadArticle.eventDate ?? leadArticle.publishedAt, locale) ??
                   t.archiveDateFallback}
                 {' · '}
-                {formatPhotoCountLabel(getArticlePhotoCount(leadArticle), locale)}
+                {formatMediaLabel(leadArticle)}
               </p>
             </div>
           </article>
@@ -251,7 +273,6 @@ export function ProSportsSectionView({
                 article.eventDate ?? article.publishedAt,
                 locale,
               );
-              const photoCount = getArticlePhotoCount(article);
 
               return (
                 <article
@@ -303,7 +324,7 @@ export function ProSportsSectionView({
                     <span>·</span>
                     <span>{dateLabel ?? t.archiveDateFallback}</span>
                     <span>·</span>
-                    <span>{formatPhotoCountLabel(photoCount, locale)}</span>
+                    <span>{formatMediaLabel(article)}</span>
                   </div>
                 </article>
               );

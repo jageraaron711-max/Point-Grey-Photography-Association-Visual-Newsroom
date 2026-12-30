@@ -168,7 +168,20 @@ export interface GalleryFrame {
 
 export interface VideoChapter {
   timestamp: string;
+  seconds?: number;
   label: string;
+}
+
+export interface VideoClip {
+  id: string;
+  title: string;
+  titleZh?: string;
+  duration: string;
+  videoUrl: string;
+  posterUrl?: string;
+  credit?: string;
+  creditZh?: string;
+  chapters: VideoChapter[];
 }
 
 export interface ArticleTributeStat {
@@ -274,7 +287,12 @@ export interface Article {
   videoMeta?: {
     duration: string;
     director: string;
+    videoUrl?: string;
+    posterUrl?: string;
+    credit?: string;
+    creditZh?: string;
     chapters: VideoChapter[];
+    clips?: VideoClip[];
   };
 }
 

@@ -20,8 +20,8 @@ import {
 import { getVssaaArticles } from './vssaaLogic';
 import { getArticleSortTimestamp } from './editorialLogic';
 
-test('all 53 articles are explicitly classified across VSSAA (23), School Life (5), Pro Sports (12), UBC (1), Supporter Culture (2), and Cityscapes (10)', () => {
-  assert.equal(ARTICLES.length, 53);
+test('all 59 articles are explicitly classified across VSSAA (27), School Life (5), Pro Sports (13), UBC (1), Supporter Culture (2), and Cityscapes (11)', () => {
+  assert.equal(ARTICLES.length, 59);
 
   const vssaa = getVssaaArticles(ARTICLES);
   const schoolLife = getCampusArticles(ARTICLES);
@@ -30,12 +30,13 @@ test('all 53 articles are explicitly classified across VSSAA (23), School Life (
   const supporters = getSupporterArticles(ARTICLES);
   const photoEssays = ARTICLES.filter((a) => a.primarySection === 'photo-essays');
 
-  assert.equal(vssaa.length, 23);
+  assert.equal(vssaa.length, 27);
   assert.equal(schoolLife.length, 5);
-  assert.equal(proSports.length, 12);
+  assert.equal(proSports.length, 13);
   assert.equal(ubc.length, 1);
   assert.equal(supporters.length, 2);
-  assert.equal(photoEssays.length, 10);
+  assert.equal(photoEssays.length, 11);
+  assert.ok(photoEssays.some((a) => a.id === 'city-changsha-orange-isle'));
   assert.equal(
     vssaa.length +
       schoolLife.length +
@@ -77,13 +78,24 @@ test('Pro Sports teams expose strict team filtering across Canadians, Rise FC, V
   const Lions = getProSportsArticles(ARTICLES, 'bc-lions');
   const AllPro = getProSportsArticles(ARTICLES);
 
-  assert.equal(Canadians.length, 4);
+  assert.equal(Canadians.length, 5);
   assert.equal(Rise.length, 1);
   assert.equal(Vfc.length, 6);
   assert.equal(Lions.length, 1);
-  assert.equal(AllPro.length, 12);
+  assert.equal(AllPro.length, 13);
 
   assert.ok(Canadians.every((a) => a.teamId === 'vancouver-canadians'));
+  assert.equal(Canadians[0]?.id, 'pro-vancouver-canadians-g3');
+  assert.equal(
+    Canadians[0]?.videoMeta?.videoUrl,
+    '/assets/aistudio/vc-2026-nwl-finals-g3-calabrese-hr.mp4',
+  );
+  assert.equal(Canadians[0]?.videoMeta?.clips?.length, 2);
+  assert.equal(
+    Canadians[0]?.videoMeta?.clips?.[1]?.videoUrl,
+    '/assets/aistudio/vc-2026-nwl-finals-g3-sprock-rbi.mp4',
+  );
+  assert.equal(Canadians[0]?.galleryFrames, undefined);
   assert.ok(Rise.every((a) => a.teamId === 'vancouver-rise-fc'));
   assert.ok(Vfc.every((a) => a.teamId === 'vancouver-fc'));
   assert.equal(Lions[0]?.id, 'pro-bc-lions-redblacks');

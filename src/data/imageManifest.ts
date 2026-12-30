@@ -25,6 +25,20 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       }
     ]
   },
+  "/assets/aistudio/1040g2sg31m7e4upq58e05olbbbhmt7ri6fmnt90_nd_dft_wgth_jpg_3_a13f367e.jpeg": {
+    "width": 1733,
+    "height": 1080,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/1040g2sg31m7e4upq58e05olbbbhmt7ri6fmnt90_nd_dft_wgth_jpg_3_a13f367e-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/1040g2sg31m7e4upq58e05olbbbhmt7ri6fmnt90_nd_dft_wgth_jpg_3_a13f367e-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/2f8a58dff728e3944dd516e0422a8580_c4d0ba74.jpg": {
     "width": 1216,
     "height": 804,
@@ -2258,6 +2272,48 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       }
     ]
   },
+  "/assets/aistudio/pg-2025-killarney-final-celebration.jpg": {
+    "width": 1600,
+    "height": 1069,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-killarney-final-celebration-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-killarney-final-celebration-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-killarney-final-duel.jpg": {
+    "width": 1069,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-killarney-final-duel-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-killarney-final-duel-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2025-killarney-final-team.jpg": {
+    "width": 1600,
+    "height": 1069,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2025-killarney-final-team-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2025-killarney-final-team-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/pg-2025-king-george-soccer-carry.jpg": {
     "width": 1080,
     "height": 1616,
@@ -2342,6 +2398,188 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       }
     ]
   },
+  "/assets/aistudio/pg-2026-sr-boys-bball-jo-0.jpg": {
+    "width": 1200,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-sr-boys-bball-jo-0-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-sr-boys-bball-jo-0-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-sr-boys-bball-jo-21.jpg": {
+    "width": 960,
+    "height": 1280,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-sr-boys-bball-jo-21-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-sr-boys-bball-jo-21-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-sr-boys-bball-jo-24.jpg": {
+    "width": 1200,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-sr-boys-bball-jo-24-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-sr-boys-bball-jo-24-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-sr-boys-bball-jo-82.jpg": {
+    "width": 1200,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-sr-boys-bball-jo-82-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-sr-boys-bball-jo-82-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-city-champs-celebration.jpg": {
+    "width": 1600,
+    "height": 1066,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-city-champs-celebration-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-city-champs-celebration-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-city-champs-hurdles.jpg": {
+    "width": 1600,
+    "height": 1066,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-city-champs-hurdles-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-city-champs-hurdles-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-city-champs-javelin.jpg": {
+    "width": 1600,
+    "height": 1066,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-city-champs-javelin-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-city-champs-javelin-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-city-champs-sprint.jpg": {
+    "width": 1600,
+    "height": 1064,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-city-champs-sprint-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-city-champs-sprint-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-city-champs-team.jpg": {
+    "width": 1600,
+    "height": 1067,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-city-champs-team-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-city-champs-team-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-city-champs-trophy.jpg": {
+    "width": 1600,
+    "height": 1067,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-city-champs-trophy-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-city-champs-trophy-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-meet3-embrace.jpg": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-meet3-embrace-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-meet3-embrace-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-meet3-motion.jpg": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-meet3-motion-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-meet3-motion-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/pg-2026-track-meet3-relay.jpg": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/pg-2026-track-meet3-relay-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/pg-2026-track-meet3-relay-640w.jpg"
+      }
+    ]
+  },
   "/assets/aistudio/pg-girls-soccer-byng-coach.jpg": {
     "width": 843,
     "height": 471,
@@ -2423,6 +2661,34 @@ export const IMAGE_MANIFEST: Record<string, ImageManifestEntry> = {
       {
         "width": 640,
         "src": "/assets/responsive/pg-girls-soccer-magee-keeper-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/vc-2026-nwl-finals-g3-calabrese-swing.jpg": {
+    "width": 1280,
+    "height": 720,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/vc-2026-nwl-finals-g3-calabrese-swing-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/vc-2026-nwl-finals-g3-calabrese-swing-640w.jpg"
+      }
+    ]
+  },
+  "/assets/aistudio/vc-2026-nwl-finals-g3-sprock-swing.jpg": {
+    "width": 1280,
+    "height": 720,
+    "variants": [
+      {
+        "width": 320,
+        "src": "/assets/responsive/vc-2026-nwl-finals-g3-sprock-swing-320w.jpg"
+      },
+      {
+        "width": 640,
+        "src": "/assets/responsive/vc-2026-nwl-finals-g3-sprock-swing-640w.jpg"
       }
     ]
   }

@@ -546,7 +546,7 @@ test('Google Search optimization: official identity, homepage meta, non-duplicat
   assert.equal(sitemap.includes('/latest'), false);
   assert.equal(sitemap.includes('/authors/aaron-peng'), true);
   assert.equal(sitemap.includes('/authors/amber-hao'), false);
-  assert.equal(sitemap.includes('/authors/tiger-zhao'), false);
+  assert.equal(sitemap.includes('/authors/tiger-zhao'), true);
 
   // 6. injectSeoIntoHtml preserves google-site-verification, emits og:site_name + robots, and avoids duplicate JSON-LD
   const templateWithVerification =

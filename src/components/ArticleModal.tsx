@@ -77,7 +77,9 @@ export function ArticleModal({
   const [activeFrameIndex, setActiveFrameIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
+  const [activeClipIdx, setActiveClipIdx] = useState(0);
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
+  const [mediaMode, setMediaMode] = useState<'video' | 'stills'>('stills');
   const [shareStatus, setShareStatus] = useState<ShareStatus>('idle');
   const [frameLinkCopied, setFrameLinkCopied] = useState(false);
 
@@ -86,6 +88,7 @@ export function ArticleModal({
   const zoomDialogRef = useRef<HTMLDivElement>(null);
   const zoomExitBtnRef = useRef<HTMLButtonElement>(null);
   const zoomTriggerBtnRef = useRef<HTMLButtonElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const shareResetTimerRef = useRef<number | null>(null);
   const frameCopyTimerRef = useRef<number | null>(null);
   const touchStartXRef = useRef<number | null>(null);
@@ -111,6 +114,25 @@ export function ArticleModal({
   const totalFrames = frames.length;
   const safeFrameIndex = clampFrameIndex(activeFrameIndex, totalFrames);
   const currentFrame = frames[safeFrameIndex];
+
+  const videoClips = article?.videoMeta?.clips?.length
+    ? article.videoMeta.clips
+    : article?.videoMeta?.videoUrl
+      ? [
+          {
+            id: 'primary-clip',
+            title: article.headline,
+            duration: article.videoMeta.duration,
+            videoUrl: article.videoMeta.videoUrl,
+            posterUrl: article.videoMeta.posterUrl || article.imageUrl,
+            credit: article.videoMeta.credit || article.photoCredit,
+            chapters: article.videoMeta.chapters,
+          },
+        ]
+      : [];
+  const hasPlayableVideo = videoClips.length > 0;
+  const activeClip = videoClips[activeClipIdx] ?? videoClips[0];
+  const activeVideoChapters = activeClip?.chapters ?? article?.videoMeta?.chapters ?? [];
 
   const selectFrame = useCallback(
     (nextIndex: number) => {
@@ -204,11 +226,13 @@ export function ArticleModal({
       setActiveFrameIndex(clamped);
       setZoomOpen(false);
       setVideoPlaying(false);
+      setActiveClipIdx(0);
       setActiveChapterIdx(0);
+      setMediaMode(hasPlayableVideo && initialFrameIndex === 0 ? 'video' : 'stills');
       setShareStatus('idle');
       setFrameLinkCopied(false);
     }
-  }, [article?.id, initialFrameIndex, totalFrames]);
+  }, [article?.id, hasPlayableVideo, initialFrameIndex, totalFrames]);
 
   // Sync external ?frame=N updates without ever closing full-screen zoom
   useEffect(() => {
@@ -566,7 +590,25 @@ export function ArticleModal({
                   </>
                 )}
                 <span aria-hidden="true">·</span>
-                <span>{formatPhotoCountLabel(totalFrames, locale)}</span>
+                <span>
+                  {hasPlayableVideo
+                    ? article.galleryFrames && article.galleryFrames.length > 1
+                      ? videoClips.length > 1
+                        ? isZh
+                          ? `${videoClips.length} 段视频 · ${totalFrames} 张关键帧`
+                          : `${videoClips.length} Videos · ${totalFrames} frames`
+                        : isZh
+                          ? `视频 ${activeClip?.duration ?? article.videoMeta?.duration} · ${totalFrames} 张关键帧`
+                          : `Video ${activeClip?.duration ?? article.videoMeta?.duration} · ${totalFrames} frames`
+                      : videoClips.length > 1
+                        ? isZh
+                          ? `${videoClips.length} 段视频`
+                          : `${videoClips.length} Videos`
+                        : isZh
+                          ? `视频 ${activeClip?.duration ?? article.videoMeta?.duration}`
+                          : `Video ${activeClip?.duration ?? article.videoMeta?.duration}`
+                    : formatPhotoCountLabel(totalFrames, locale)}
+                </span>
                 {formattedUpdatedDate && (
                   <>
                     <span aria-hidden="true">·</span>
@@ -630,176 +672,318 @@ export function ArticleModal({
             )}
           </header>
 
-          {/* Primary Visual & Multi-Frame Gallery */}
+          {/* Primary Visual: Native Video Player or Multi-Frame Gallery */}
           <figure className="mt-7">
-            <div
-              className="relative select-none"
-              onTouchStart={(e) => {
-                touchStartXRef.current = e.touches[0]?.clientX ?? null;
-              }}
-              onTouchEnd={(e) => {
-                if (totalFrames <= 1 || touchStartXRef.current === null) return;
-                const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
-                const delta = endX - touchStartXRef.current;
-                touchStartXRef.current = null;
-                if (Math.abs(delta) > 45) {
-                  selectFrame(delta < 0 ? safeFrameIndex + 1 : safeFrameIndex - 1);
-                }
-              }}
-            >
-              <EditorialImage
-                src={currentFrame.imageUrl}
-                alt={currentFrameAlt}
-                aspect={article.preserveAspectRatio || currentFrame.orientation === 'portrait' ? 'natural' : '16/9'}
-                constrainHeight
-                sizes="(max-width: 920px) 100vw, 840px"
-                priority
-              />
-
-              {/* Gallery Prev/Next Controls */}
-              {totalFrames > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => selectFrame(safeFrameIndex - 1)}
-                    aria-label={t.prevFrameAria}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-black/55 text-white hover:bg-black/80 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                  >
-                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => selectFrame(safeFrameIndex + 1)}
-                    aria-label={t.nextFrameAria}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-black/55 text-white hover:bg-black/80 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-                  >
-                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                </>
-              )}
-
-              {/* Full-Size Aspect-Preserving Zoom Trigger */}
-              <button
-                ref={zoomTriggerBtnRef}
-                type="button"
-                data-testid="article-zoom-open"
-                onClick={() => setZoomOpen(true)}
-                aria-label={t.zoomFrameLabel}
-                className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 bg-black/65 px-2.5 py-1.5 font-mono text-[11px] text-white hover:bg-black/85 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
-              >
-                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">{t.zoomFrameLabel}</span>
-              </button>
-
-              {article.videoMeta && (
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 py-3.5 text-white">
-                  <button
-                    type="button"
-                    onClick={() => setVideoPlaying((prev) => !prev)}
-                    className="inline-flex items-center gap-2 rounded-[2px] border border-white/60 bg-black/50 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white hover:text-[#0F4C97] cursor-pointer"
-                  >
-                    {videoPlaying ? (
-                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                    )}
-                    <span>
-                      {videoPlaying
-                        ? `${t.playingVideoPrefix} ${article.videoMeta.chapters[activeChapterIdx]?.label ?? t.dispatchFallback}`
-                        : t.previewVideoLabel(article.videoMeta.duration)}
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {currentFrameCredit && (
-              <figcaption
-                data-testid="article-frame-caption"
-                className="mt-2.5 flex justify-end border-b border-[var(--border-hairline)] pb-3 font-mono text-[11px] text-[var(--text-muted)]"
-              >
-                <span>{currentFrameCredit}</span>
-              </figcaption>
-            )}
-
-            {/* Multi-Frame Contact Sheet */}
-            {totalFrames > 1 && (
-              <div className="mt-3 space-y-2.5 border-b border-[var(--border-hairline)] pb-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
-                  <span data-testid="article-frame-counter">
-                    {t.frameCounter(safeFrameIndex + 1, totalFrames)}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {currentFrame.exif && <span>{currentFrame.exif}</span>}
-                    <button
-                      type="button"
-                      onClick={handleCopyFrameLink}
-                      className="inline-flex items-center gap-1 text-[var(--accent-blue)] hover:underline underline-offset-2 cursor-pointer"
-                    >
-                      <Link2 className="h-3 w-3" aria-hidden="true" />
-                      <span>
-                        {frameLinkCopied ? t.frameLinkCopiedLabel : t.copyFrameLinkLabel}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-                <div
-                  className={`grid gap-2 ${
-                    totalFrames >= 7
-                      ? 'grid-cols-4 sm:grid-cols-7'
-                      : totalFrames >= 5
-                        ? 'grid-cols-3 sm:grid-cols-6'
-                        : totalFrames === 4
-                          ? 'grid-cols-4 sm:max-w-xl'
-                          : totalFrames === 2
-                            ? 'grid-cols-2 sm:max-w-xs'
-                            : 'grid-cols-3 sm:max-w-md'
+            {hasPlayableVideo && totalFrames > 1 && (
+              <div className="mb-3 flex items-center gap-5 border-b border-[var(--border-hairline)]">
+                <button
+                  type="button"
+                  onClick={() => setMediaMode('video')}
+                  aria-pressed={mediaMode === 'video'}
+                  className={`-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.07em] transition-colors cursor-pointer ${
+                    mediaMode === 'video'
+                      ? 'border-[var(--accent-blue)] text-[var(--accent-blue)]'
+                      : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {frames.map((frame, index) => (
-                    <button
-                      key={frame.id}
-                      type="button"
-                      onClick={() => selectFrame(index)}
-                      aria-label={t.viewFrameAria(index + 1)}
-                      aria-current={index === safeFrameIndex ? 'true' : undefined}
-                      className={`overflow-hidden border transition-opacity cursor-pointer ${
-                        index === safeFrameIndex
-                          ? 'border-[var(--accent-blue)] opacity-100'
-                          : 'border-[var(--border-hairline)] opacity-60 hover:opacity-100'
-                      }`}
-                    >
-                      <EditorialImage
-                        src={frame.imageUrl}
-                        alt={frame.alt || frame.caption}
-                        aspect="16/9"
-                        sizes="96px"
-                        fit={frame.orientation === 'portrait' ? 'contain' : 'cover'}
-                      />
-                    </button>
-                  ))}
-                </div>
+                  <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                  <span>
+                    {videoClips.length > 1
+                      ? isZh
+                        ? `比赛视频 (${videoClips.length})`
+                        : `Game Videos (${videoClips.length})`
+                      : isZh
+                        ? `比赛视频 (${activeClip?.duration ?? article.videoMeta?.duration})`
+                        : `Game Video (${activeClip?.duration ?? article.videoMeta?.duration})`}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    videoRef.current?.pause();
+                    setMediaMode('stills');
+                  }}
+                  aria-pressed={mediaMode === 'stills'}
+                  className={`-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.07em] transition-colors cursor-pointer ${
+                    mediaMode === 'stills'
+                      ? 'border-[var(--accent-blue)] text-[var(--accent-blue)]'
+                      : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span>
+                    {isZh ? `关键帧 (${totalFrames})` : `Key Frames (${totalFrames})`}
+                  </span>
+                </button>
               </div>
             )}
 
-            {/* Video Chapter Index */}
-            {article.videoMeta && article.videoMeta.chapters.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-3.5">
-                {article.videoMeta.chapters.map((chapter, idx) => (
+            {hasPlayableVideo && activeClip && mediaMode === 'video' ? (
+              <>
+                {videoClips.length > 1 && (
+                  <div
+                    role="tablist"
+                    aria-label={isZh ? '选择比赛视频片段' : 'Select game video clip'}
+                    className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
+                  >
+                    {videoClips.map((clip, idx) => {
+                      const isCurrentClip = idx === activeClipIdx;
+                      return (
+                        <button
+                          key={clip.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isCurrentClip}
+                          data-testid={`video-clip-tab-${idx}`}
+                          onClick={() => {
+                            if (idx === activeClipIdx) return;
+                            setActiveClipIdx(idx);
+                            setActiveChapterIdx(0);
+                            setVideoPlaying(false);
+                          }}
+                          className={`flex items-center justify-between gap-2.5 border px-3 py-2 text-left transition-colors cursor-pointer ${
+                            isCurrentClip
+                              ? 'border-[var(--accent-blue)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                              : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              className={`font-mono text-[10.5px] font-semibold ${
+                                isCurrentClip ? 'text-[var(--accent-blue)]' : 'text-[var(--text-muted)]'
+                              }`}
+                            >
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span className="truncate text-xs font-medium">{clip.title}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-[10.5px] text-[var(--text-muted)]">
+                            {clip.duration}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="overflow-hidden border border-[var(--border-hairline)] bg-black">
+                  <video
+                    key={activeClip.id}
+                    ref={videoRef}
+                    data-testid="article-video-player"
+                    src={activeClip.videoUrl}
+                    poster={activeClip.posterUrl || article.imageUrl}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    onPlay={() => setVideoPlaying(true)}
+                    onPause={() => setVideoPlaying(false)}
+                    onEnded={() => setVideoPlaying(false)}
+                    className="block aspect-video w-full bg-black object-contain"
+                  />
+                </div>
+                <figcaption
+                  data-testid="article-frame-caption"
+                  className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3 font-mono text-[11px] text-[var(--text-muted)]"
+                >
+                  <span>
+                    {activeVideoChapters[activeChapterIdx]
+                      ? `${activeVideoChapters[activeChapterIdx].timestamp} · ${activeVideoChapters[activeChapterIdx].label}`
+                      : activeClip.title}
+                  </span>
+                  <span>{activeClip.credit || article.videoMeta?.credit || article.photoCredit}</span>
+                </figcaption>
+              </>
+            ) : (
+              <>
+                <div
+                  className="relative select-none"
+                  onTouchStart={(e) => {
+                    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (totalFrames <= 1 || touchStartXRef.current === null) return;
+                    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+                    const delta = endX - touchStartXRef.current;
+                    touchStartXRef.current = null;
+                    if (Math.abs(delta) > 45) {
+                      selectFrame(delta < 0 ? safeFrameIndex + 1 : safeFrameIndex - 1);
+                    }
+                  }}
+                >
+                  <EditorialImage
+                    src={currentFrame.imageUrl}
+                    alt={currentFrameAlt}
+                    aspect={article.preserveAspectRatio || currentFrame.orientation === 'portrait' ? 'natural' : '16/9'}
+                    constrainHeight
+                    sizes="(max-width: 920px) 100vw, 840px"
+                    priority
+                  />
+
+                  {/* Gallery Prev/Next Controls */}
+                  {totalFrames > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => selectFrame(safeFrameIndex - 1)}
+                        aria-label={t.prevFrameAria}
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-black/55 text-white hover:bg-black/80 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+                      >
+                        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => selectFrame(safeFrameIndex + 1)}
+                        aria-label={t.nextFrameAria}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center bg-black/55 text-white hover:bg-black/80 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+                      >
+                        <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
+
+                  {/* Full-Size Aspect-Preserving Zoom Trigger */}
                   <button
-                    key={chapter.timestamp}
+                    ref={zoomTriggerBtnRef}
+                    type="button"
+                    data-testid="article-zoom-open"
+                    onClick={() => setZoomOpen(true)}
+                    aria-label={t.zoomFrameLabel}
+                    className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 bg-black/65 px-2.5 py-1.5 font-mono text-[11px] text-white hover:bg-black/85 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">{t.zoomFrameLabel}</span>
+                  </button>
+
+                  {article.videoMeta && !article.videoMeta.videoUrl && (
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-4 py-3.5 text-white">
+                      <button
+                        type="button"
+                        onClick={() => setVideoPlaying((prev) => !prev)}
+                        className="inline-flex items-center gap-2 rounded-[2px] border border-white/60 bg-black/50 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white hover:text-[#0F4C97] cursor-pointer"
+                      >
+                        {videoPlaying ? (
+                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                        )}
+                        <span>
+                          {videoPlaying
+                            ? `${t.playingVideoPrefix} ${article.videoMeta.chapters[activeChapterIdx]?.label ?? t.dispatchFallback}`
+                            : t.previewVideoLabel(article.videoMeta.duration)}
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {currentFrameCredit && (
+                  <figcaption
+                    data-testid="article-frame-caption"
+                    className="mt-2.5 flex justify-end border-b border-[var(--border-hairline)] pb-3 font-mono text-[11px] text-[var(--text-muted)]"
+                  >
+                    <span>{currentFrameCredit}</span>
+                  </figcaption>
+                )}
+
+                {/* Multi-Frame Contact Sheet */}
+                {totalFrames > 1 && (
+                  <div className="mt-3 space-y-2.5 border-b border-[var(--border-hairline)] pb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
+                      <span data-testid="article-frame-counter">
+                        {t.frameCounter(safeFrameIndex + 1, totalFrames)}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-3">
+                        {currentFrame.exif && <span>{currentFrame.exif}</span>}
+                        <button
+                          type="button"
+                          onClick={handleCopyFrameLink}
+                          className="inline-flex items-center gap-1 text-[var(--accent-blue)] hover:underline underline-offset-2 cursor-pointer"
+                        >
+                          <Link2 className="h-3 w-3" aria-hidden="true" />
+                          <span>
+                            {frameLinkCopied ? t.frameLinkCopiedLabel : t.copyFrameLinkLabel}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                    <div
+                      className={`grid gap-2 ${
+                        totalFrames >= 7
+                          ? 'grid-cols-4 sm:grid-cols-7'
+                          : totalFrames >= 5
+                            ? 'grid-cols-3 sm:grid-cols-6'
+                            : totalFrames === 4
+                              ? 'grid-cols-4 sm:max-w-xl'
+                              : totalFrames === 2
+                                ? 'grid-cols-2 sm:max-w-xs'
+                                : 'grid-cols-3 sm:max-w-md'
+                      }`}
+                    >
+                      {frames.map((frame, index) => (
+                        <button
+                          key={frame.id}
+                          type="button"
+                          onClick={() => selectFrame(index)}
+                          aria-label={t.viewFrameAria(index + 1)}
+                          aria-current={index === safeFrameIndex ? 'true' : undefined}
+                          className={`overflow-hidden border transition-opacity cursor-pointer ${
+                            index === safeFrameIndex
+                              ? 'border-[var(--accent-blue)] opacity-100'
+                              : 'border-[var(--border-hairline)] opacity-60 hover:opacity-100'
+                          }`}
+                        >
+                          <EditorialImage
+                            src={frame.imageUrl}
+                            alt={frame.alt || frame.caption}
+                            aspect="16/9"
+                            sizes="96px"
+                            fit={frame.orientation === 'portrait' ? 'contain' : 'cover'}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Video Chapter Index */}
+            {article.videoMeta && activeVideoChapters.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-3.5">
+                {activeVideoChapters.map((chapter, idx) => (
+                  <button
+                    key={`${activeClip?.id ?? 'default'}-${chapter.timestamp}`}
                     type="button"
                     onClick={() => {
                       setActiveChapterIdx(idx);
-                      setVideoPlaying(true);
+                      if (hasPlayableVideo) {
+                        setMediaMode('video');
+                        const targetSec =
+                          typeof chapter.seconds === 'number'
+                            ? chapter.seconds
+                            : chapter.timestamp
+                                .split(':')
+                                .reduce((acc, part) => acc * 60 + Number(part || 0), 0);
+                        window.requestAnimationFrame(() => {
+                          const el = videoRef.current;
+                          if (el) {
+                            el.currentTime = targetSec;
+                            void el.play().catch(() => {});
+                          }
+                        });
+                      } else {
+                        setVideoPlaying(true);
+                      }
                     }}
-                    className={`rounded-[2px] border px-2.5 py-1 text-[11px] transition-colors cursor-pointer ${
-                      idx === activeChapterIdx && videoPlaying
+                    className={`rounded-[2px] border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                      idx === activeChapterIdx && (videoPlaying || mediaMode === 'video')
                         ? 'border-[var(--accent-button-bg)] bg-[var(--accent-button-bg)] text-[var(--accent-button-text)]'
                         : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent-blue)]'
                     }`}
                   >
-                    <span>{chapter.label}</span>
+                    <span>
+                      {chapter.timestamp} · {chapter.label}
+                    </span>
                   </button>
                 ))}
               </div>

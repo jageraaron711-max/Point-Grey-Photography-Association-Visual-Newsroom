@@ -1050,9 +1050,22 @@ export function localizeArticle(article: Article, locale: Locale): Article {
     videoMeta: article.videoMeta
       ? {
           ...article.videoMeta,
+          credit: article.videoMeta.creditZh ?? article.videoMeta.credit,
           chapters: article.videoMeta.chapters.map((chapter) => ({
             ...chapter,
             label: tr?.videoChapters?.[chapter.timestamp] ?? chapter.label,
+          })),
+          clips: article.videoMeta.clips?.map((clip) => ({
+            ...clip,
+            title: clip.titleZh ?? clip.title,
+            credit: clip.creditZh ?? clip.credit,
+            chapters: clip.chapters.map((chapter) => ({
+              ...chapter,
+              label:
+                tr?.videoClipChapters?.[clip.id]?.[chapter.timestamp] ??
+                tr?.videoChapters?.[chapter.timestamp] ??
+                chapter.label,
+            })),
           })),
         }
       : undefined,

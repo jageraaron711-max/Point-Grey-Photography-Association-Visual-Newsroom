@@ -213,7 +213,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   );
 
   const campusSports = filterArticles(ARTICLES, { channel: 'campus-sports' });
-  assert.equal(campusSports.length, 24);
+  assert.equal(campusSports.length, 28);
   assert.deepEqual(
     campusSports.map((a) => a.id),
     [
@@ -241,6 +241,10 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
       'vssaa-pg-2025-track-and-field-meet',
       'vssaa-pg-2025-jr-boys-volleyball-magee',
       'vssaa-pg-2025-badminton-churchill',
+      'vssaa-pg-2025-killarney-championship-final',
+      'vssaa-pg-2026-track-league-meet-3',
+      'vssaa-pg-2026-sr-boys-basketball-john-oliver',
+      'vssaa-pg-2026-track-city-championships',
     ],
   );
 
@@ -422,7 +426,7 @@ test('filterArticles supports channel, topic, and keyword queries and excludes r
   assert.ok(WEEKLY_MATCH_REPORTS.length >= 6);
 
   const cityscapes = filterArticles(ARTICLES, { channel: 'cityscapes' });
-  assert.equal(cityscapes.length, 10);
+  assert.equal(cityscapes.length, 11);
 
   assert.equal(
     ARTICLES.some((a) => a.seriesLabel === 'Swiss Poster Systems'),
@@ -667,6 +671,7 @@ test('All Sports archive places Pacific FC, Ottawa, and Vancouver Rise FC outsid
     'pro-vancouver-fc-pacific',
     'pro-vancouver-fc-ottawa',
     'hero-stanford-sideline',
+    'pro-vancouver-canadians-g3',
   ]);
   for (const removedId of ['latest-3', 'pro-lead', 'pro-c3', 'pro-c4']) {
     assert.equal(
@@ -720,6 +725,7 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
     cityLayout.compact.map((s) => s.id),
     [
       'city-beijing-workers-stadium',
+      'city-changsha-orange-isle',
       'city-alpine-mist-ridge',
       'city-lions-gate-aerial',
       'city-stanley-park-may-2025',
@@ -727,13 +733,13 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
       'city-justin-woodland-cascade',
       'city-justin-vancouver-aerial',
       'city-justin-seattle-rainier',
-      'city-justin-burrard-inlet',
     ],
   );
   assert.deepEqual(
     cityLayout.compact.map((s) => s.imageUrl),
     [
       '/assets/aistudio/_____20261126213013_657_169_9b3d2506.jpg',
+      '/assets/aistudio/1040g2sg31m7e4upq58e05olbbbhmt7ri6fmnt90_nd_dft_wgth_jpg_3_a13f367e.jpeg',
       '/assets/aistudio/IMG_9457_a2b936c5.JPG',
       '/assets/aistudio/IMG_9129_93561283.JPG',
       '/assets/aistudio/city-stanley-park-sunset-cruise.jpg',
@@ -741,13 +747,12 @@ test('Cityscapes channel replaces AI lead with snow mountain glacier lake and su
       '/assets/aistudio/IMG_0313_2213d903.JPG',
       '/assets/aistudio/IMG_7535_1__9a2d0dcf.JPG',
       '/assets/aistudio/IMG_7536_d58ae1d8.jpg',
-      '/assets/aistudio/7DDBC34D-8F56-4104-9D9E-F696DF167E61_7446102e.jpg',
     ],
   );
   for (const story of cityLayout.compact) {
     assert.equal(story.preserveAspectRatio, true);
   }
-  const justinStories = cityLayout.compact.slice(4);
+  const justinStories = cityLayout.compact.slice(5);
   for (const story of justinStories) {
     assert.equal(story.author, 'Justin Zhang');
     assert.match(story.photoCredit, /Justin Zhang/);
@@ -990,7 +995,7 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   const vssaaSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'VSSAA',
   });
-  assert.equal(vssaaSearch.articles.length, 23);
+  assert.equal(vssaaSearch.articles.length, 27);
 
   const mageeSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'Magee',
