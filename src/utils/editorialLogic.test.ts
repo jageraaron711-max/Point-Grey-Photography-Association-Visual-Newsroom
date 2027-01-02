@@ -995,7 +995,7 @@ test('Unified bilingual search returns consistent EN+ZH results and finds STORMF
   const vssaaSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'VSSAA',
   });
-  assert.equal(vssaaSearch.articles.length, 27);
+  assert.equal(vssaaSearch.articles.length, 28);
 
   const mageeSearch = searchNewsroom(ARTICLES, articlesZh, POSTER_EDITIONS, postersZh, 'en', {
     query: 'Magee',

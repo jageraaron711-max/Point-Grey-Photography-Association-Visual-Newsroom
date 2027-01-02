@@ -282,11 +282,13 @@ export const ARTICLE_EDITORIAL_META: Record<string, ArticleEditorialMeta> = {
 
   'campus-pg-field-hockey-bela': {
     slug: 'point-grey-girls-field-hockey-portraits-double-exposure',
-    primarySection: 'campus',
+    primarySection: 'vssaa',
     schools: ['point-grey'],
+    competition: 'VSSAA',
     sport: 'field-hockey',
+    division: 'Girls Field Hockey',
+    divisionZh: '女子曲棍球',
     genderCategory: 'girls',
-    schoolLifeCategory: 'creative-photography',
     season: '2026–27',
     headlineEn: 'In photos — Point Grey girls field hockey portraits and double exposure',
     headlineZh: '图集：Point Grey 女子曲棍球人物特写与双重曝光创作',

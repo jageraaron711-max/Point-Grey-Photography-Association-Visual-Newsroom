@@ -46,8 +46,7 @@ export type SchoolLifeCategoryId =
   | 'student-features'
   | 'school-traditions'
   | 'graduation'
-  | 'team-portraits'
-  | 'creative-photography';
+  | 'team-portraits';
 
 export interface SchoolConfig {
   slug: string;

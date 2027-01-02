@@ -241,16 +241,15 @@ export const VSSAA_GENDERS_CONFIG: readonly {
  * UI navigation ONLY renders categories with >= 1 published School Life article.
  */
 export const SCHOOL_LIFE_CATEGORIES_CONFIG: readonly SchoolLifeCategoryConfig[] = [
-  { id: 'student-council', labelEn: 'Student Council', labelZh: '学生会' },
+  { id: 'student-council', labelEn: 'PG StuCo', labelZh: 'PG StuCo' },
   { id: 'school-events', labelEn: 'School Events', labelZh: '校园活动' },
-  { id: 'clubs', labelEn: 'Clubs & Societies', labelZh: '社团组织' },
+  { id: 'clubs', labelEn: 'Clubs', labelZh: '社团' },
   { id: 'arts-performances', labelEn: 'Arts & Performances', labelZh: '艺术与演出' },
   { id: 'school-concerts', labelEn: 'School Concerts', labelZh: '校园音乐会' },
   { id: 'student-features', labelEn: 'Student Features', labelZh: '学生特写' },
   { id: 'school-traditions', labelEn: 'School Traditions', labelZh: '校园传统' },
   { id: 'graduation', labelEn: 'Graduation', labelZh: '毕业季' },
   { id: 'team-portraits', labelEn: 'Team Portraits', labelZh: '校队肖像' },
-  { id: 'creative-photography', labelEn: 'Creative Photography', labelZh: '创意摄影' },
 ] as const;
 
 export function getSchoolLifeCategoryById(

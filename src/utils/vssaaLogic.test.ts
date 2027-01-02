@@ -24,37 +24,36 @@ import {
   isActiveVssaaSchoolSlug,
 } from './vssaaLogic';
 
-test('VSSAA & School Life partition the 32 school-related articles accurately into 27 VSSAA dispatches and 5 School Life dispatches', () => {
+test('VSSAA & School Life partition the 32 school-related articles accurately into 28 VSSAA dispatches and 4 School Life dispatches', () => {
   const vssaa = getVssaaArticles(ARTICLES);
   const schoolLife = getSchoolLifeArticles(ARTICLES);
 
-  assert.equal(vssaa.length, 27);
-  assert.equal(schoolLife.length, 5);
+  assert.equal(vssaa.length, 28);
+  assert.equal(schoolLife.length, 4);
   assert.equal(vssaa.length + schoolLife.length, 32);
 
-  // Non-competition creative feature & student life items stay in School Life (never VSSAA)
+  // Student life, clubs and campus events stay in School Life (never VSSAA)
   assert.deepEqual(
     schoolLife.map((a) => a.id).sort(),
     [
       'campus-cs-club-2026-27',
       'campus-pg-2025-hounds-game',
-      'campus-pg-field-hockey-bela',
       'campus-pg-stuco-fall-fiesta',
       'campus-pg-stuco-pumpkin-pie',
     ],
   );
   assert.equal(
     vssaa.some((a) => a.id === 'campus-pg-field-hockey-bela'),
-    false,
-    'Creative double-exposure study without confirmed opponent stays in School Life',
+    true,
+    'Point Grey Girls Field Hockey gallery lives in VSSAA rather than School Life',
   );
 });
 
-test('Point Grey holds 22 VSSAA dispatches and Magee holds 5 dispatches sorted chronologically (Dec 4, Nov 27, Nov 6, Oct 6, Jan 23)', () => {
+test('Point Grey holds 23 VSSAA dispatches and Magee holds 5 dispatches sorted chronologically (Dec 4, Nov 27, Nov 6, Oct 6, Jan 23)', () => {
   const pgArticles = getVssaaArticlesForSchool(ARTICLES, 'point-grey');
   const mageeArticles = getVssaaArticlesForSchool(ARTICLES, 'magee');
 
-  assert.equal(pgArticles.length, 22);
+  assert.equal(pgArticles.length, 23);
   assert.equal(mageeArticles.length, 5);
 
   const hockeyMediaDay = mageeArticles[0]!;
@@ -296,7 +295,11 @@ test('VSSAA and School Life filter options expose only non-empty categories and 
   const schoolLifeCats = getAvailableSchoolLifeCategories(ARTICLES);
   assert.deepEqual(
     schoolLifeCats.map((c) => c.id),
-    ['student-council', 'school-events', 'clubs', 'creative-photography'],
+    ['student-council', 'school-events', 'clubs'],
+  );
+  assert.deepEqual(
+    schoolLifeCats.map((c) => c.labelEn),
+    ['PG StuCo', 'School Events', 'Clubs'],
   );
 });
 
@@ -355,7 +358,7 @@ test('findMatchingActiveSchools supports school abbreviations with word-boundary
   assert.deepEqual(findMatchingActiveSchools('upgrade', ARTICLES), []);
 });
 
-test('School Life splits into Point Grey (5 chronological dispatches) and Magee (empty awaiting uploads)', () => {
+test('School Life splits into Point Grey (4 chronological dispatches) and Magee (empty awaiting uploads)', () => {
   const activeSchools = getActiveSchoolLifeSchools(ARTICLES);
   assert.deepEqual(
     activeSchools.map((s) => s.slug),
@@ -367,7 +370,7 @@ test('School Life splits into Point Grey (5 chronological dispatches) and Magee 
 
   const pgSchoolLife = getSchoolLifeArticlesForSchool(ARTICLES, 'point-grey');
   const mageeSchoolLife = getSchoolLifeArticlesForSchool(ARTICLES, 'magee');
-  assert.equal(pgSchoolLife.length, 5);
+  assert.equal(pgSchoolLife.length, 4);
   assert.equal(mageeSchoolLife.length, 0);
 
   // Strictly newest-first chronological ordering (Oct 29 -> Oct 26 -> undated archive)
@@ -385,7 +388,7 @@ test('School Life splits into Point Grey (5 chronological dispatches) and Magee 
   // Category filters scoped to each school
   assert.deepEqual(
     getAvailableSchoolLifeCategories(ARTICLES, 'point-grey').map((c) => c.id),
-    ['student-council', 'school-events', 'clubs', 'creative-photography'],
+    ['student-council', 'school-events', 'clubs'],
   );
   assert.deepEqual(getAvailableSchoolLifeCategories(ARTICLES, 'magee'), []);
   assert.equal(getSchoolLifeArticles(ARTICLES, 'student-council', 'point-grey').length, 2);
